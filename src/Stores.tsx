@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, Store as StoreIcon, MapPin, ArrowRight, RefreshCw } from "lucide-react";
+import { Search, ChevronDown, X, Store as StoreIcon, MapPin, ArrowRight, RefreshCw } from "lucide-react";
 import { supabase } from "./lib/supabase";
 
 type Store = {
@@ -62,18 +62,73 @@ export default function Stores() {
           <StoreIcon className="text-emerald-600" size={34}/>
         </div>
 
-        <section className="mb-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:grid-cols-3">
-          <div className="relative sm:col-span-1">
-            <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" size={18}/>
-            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="ابحث عن متجر أو نشاط..." className="w-full rounded-xl border border-slate-200 py-3 pr-10 pl-3 text-sm outline-none focus:border-emerald-500" />
+        <div className="mb-6 space-y-3">
+          <div className="flex flex-col gap-3 md:flex-row">
+            <div className="flex h-12 min-w-0 flex-1 items-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/80 shadow-sm transition-all focus-within:border-emerald-400 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-50">
+              <Search size={19} className="mr-4 shrink-0 text-emerald-600" />
+              <input
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400"
+                placeholder="ابحث عن متجر أو نشاط..."
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  className="mx-2 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                >
+                  مسح
+                </button>
+              )}
+            </div>
+
+            <div className="flex min-w-0 items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-2 shadow-sm md:w-[390px] md:shrink-0">
+              <div className="relative min-w-0 flex-1">
+                <select
+                  value={governorate}
+                  onChange={e => {
+                    setGovernorate(e.target.value);
+                    setCity("");
+                  }}
+                  className="h-11 w-full appearance-none rounded-xl border border-transparent bg-slate-50 px-3 pl-9 text-xs font-semibold text-slate-700 outline-none transition-all hover:bg-emerald-50/60 focus:border-emerald-300 focus:bg-white focus:ring-2 focus:ring-emerald-500/10"
+                >
+                  <option value="">كل المحافظات</option>
+                  {governorates.map(g => <option key={g} value={g}>{g}</option>)}
+                </select>
+                <ChevronDown size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              </div>
+
+              <div className="relative min-w-0 flex-1">
+                <select
+                  value={city}
+                  onChange={e => setCity(e.target.value)}
+                  className="h-11 w-full appearance-none rounded-xl border border-transparent bg-slate-50 px-3 pl-9 text-xs font-semibold text-slate-700 outline-none transition-all hover:bg-emerald-50/60 focus:border-emerald-300 focus:bg-white focus:ring-2 focus:ring-emerald-500/10"
+                >
+                  <option value="">كل المدن</option>
+                  {cities.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
+                <ChevronDown size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              </div>
+
+              {(search || governorate || city) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setGovernorate("");
+                    setCity("");
+                  }}
+                  title="مسح البحث والفلاتر"
+                  aria-label="مسح البحث والفلاتر"
+                  className="flex h-11 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-500 transition-all hover:bg-rose-100 active:scale-95"
+                >
+                  <X size={17} />
+                </button>
+              )}
+            </div>
           </div>
-          <select value={governorate} onChange={e => { setGovernorate(e.target.value); setCity(""); }} className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-emerald-500">
-            <option value="">كل المحافظات</option>{governorates.map(g => <option key={g} value={g}>{g}</option>)}
-          </select>
-          <select value={city} onChange={e => setCity(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-emerald-500">
-            <option value="">كل المدن</option>{cities.map(c => <option key={c} value={c}>{c}</option>)}
-          </select>
-        </section>
+        </div>
 
         {loading ? <div className="flex items-center justify-center gap-2 py-20 text-slate-500"><RefreshCw className="animate-spin" size={18}/> جارٍ تحميل المتاجر...</div>
           : filtered.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center text-slate-500">لا توجد متاجر مطابقة للبحث حالياً</div>
@@ -96,3 +151,5 @@ export default function Stores() {
     </main>
   );
 }
+
+

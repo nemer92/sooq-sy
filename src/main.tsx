@@ -36,8 +36,8 @@ import PushNotificationsSetup from "./PushNotificationsSetup";
 import LiveUpdateReady from "./LiveUpdateReady";
 import FeaturedCampaign from "./FeaturedCampaign.tsx";
 import Subscriptions from "./Subscriptions.tsx";
-import AllAds from "./AllAds.tsx";
 import PublicAds from "./PublicAds.tsx";
+import PublicDonations from "./PublicDonations.tsx";
 import Stores from "./Stores";
 import StoreDetails from "./StoreDetails";
 import MyStores from "./MyStores";
@@ -679,7 +679,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/subscriptions" element={<Subscriptions />} />
           <Route path="/featured-ads" element={<PublicAds />} />
           <Route path="/regular-ads" element={<PublicAds />} />
-          <Route path="/donations" element={<AllAds />} />
+          <Route path="/donations" element={<PublicDonations />} />
           <Route path="/stores" element={<Stores />} />
           <Route path="/store/:id" element={<StoreDetails />} />
           <Route path="/my-stores" element={<MyStores />} />

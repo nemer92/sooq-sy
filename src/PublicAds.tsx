@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+﻿import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, MapPin, Car } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import { loadAdsCached, subscribeToAdsUpdates } from "./lib/adCache";
+import PublicAdFilters from "./PublicAdFilters";
 
 type Ad = {
   id: string;
@@ -13,6 +14,7 @@ type Ad = {
   created_at: string;
   category_name: string;
   city_name: string;
+  city_id: number | null;
   images: string[];
   is_featured: boolean;
 };
@@ -22,6 +24,10 @@ export default function PublicAds() {
   const navigate = useNavigate();
   const featuredOnly = location.pathname === "/featured-ads";
   const [ads, setAds] = useState<Ad[]>([]);
+  const [filteredAds, setFilteredAds] = useState<Ad[]>([]);
+  const handleFilteredAds = useCallback((items: Ad[]) => {
+    setFilteredAds(items);
+  }, []);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -37,7 +43,7 @@ export default function PublicAds() {
             const { data, error: queryError } = await supabase
               .from("ads")
               .select(`
-                id, title, description, price, currency, created_at, is_featured,
+                id, title, description, price, currency, created_at, is_featured, city_id,
                 categories(name_ar), cities(name_ar),
                 ad_images(image_path, sort_order)
               `)
@@ -75,6 +81,7 @@ export default function PublicAds() {
                   created_at: ad.created_at,
                   category_name: ad.categories?.name_ar ?? "",
                   city_name: ad.cities?.name_ar ?? "",
+                  city_id: ad.city_id == null ? null : Number(ad.city_id),
                   images: images.filter(Boolean),
                   is_featured: ad.is_featured ?? false,
                 } as Ad;
@@ -130,15 +137,19 @@ export default function PublicAds() {
         </p>
       </div>
 
+      <PublicAdFilters ads={ads} onFilteredAds={handleFilteredAds} />
+
       {loading ? (
         <div className="py-16 text-center text-slate-500">جاري تحميل الإعلانات...</div>
       ) : error ? (
         <div className="py-16 text-center text-red-600">{error}</div>
       ) : ads.length === 0 ? (
         <div className="py-16 text-center text-slate-500">لا توجد إعلانات حالياً.</div>
+      ) : filteredAds.length === 0 ? (
+        <div className="py-16 text-center text-slate-500">لا توجد نتائج مطابقة للبحث والفلاتر.</div>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {ads.map((ad) => (
+          {filteredAds.map((ad) => (
             <article
               key={ad.id}
               onClick={() => navigate(`/ad/${ad.id}`)}
@@ -186,3 +197,9 @@ export default function PublicAds() {
     </main>
   );
 }
+
+
+
+
+
+

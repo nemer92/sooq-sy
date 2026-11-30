@@ -41,6 +41,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "./lib/supabase";
+import { addSooqWatermark } from "./lib/imageWatermark";
 import "./App.css";
 declare global {
   interface Window {
@@ -85,6 +86,12 @@ type Category = {
 type City = {
   id: number;
   name_ar: string;
+  is_active: boolean;
+};
+type AdCity = {
+  id: number;
+  name_ar: string;
+  governorate_id: number;
   is_active: boolean;
 };
 type Governorate = {
@@ -208,6 +215,9 @@ type Ad = {
   category_id: number;
   city_id: number;
   is_featured: boolean;
+  is_team_ad: boolean;
+  is_demo: boolean;
+  expected_image_count?: number | null;
   profiles: Related<Profile>;
   categories: Related<NamedItem>;
   cities: Related<NamedItem>;
@@ -398,6 +408,29 @@ const [accountVerificationRequestsError, setAccountVerificationRequestsError] =
   const [ads, setAds] = useState<Ad[]>([]);
   const [approvedAds, setApprovedAds] = useState<Ad[]>([]);
   const [approvedAdsLoading, setApprovedAdsLoading] = useState(false);
+  const [demoAdsFilter, setDemoAdsFilter] = useState("all");
+  const [showTeamAdForm, setShowTeamAdForm] = useState(false);
+  const [teamAdSaving, setTeamAdSaving] = useState(false);
+  const [teamAdError, setTeamAdError] = useState("");
+  const [teamAdTitle, setTeamAdTitle] = useState("");
+  const [teamAdDescription, setTeamAdDescription] = useState("");
+  const [teamAdPrice, setTeamAdPrice] = useState("0");
+  const [teamAdCurrency, setTeamAdCurrency] = useState("USD");
+  const [teamAdCondition, setTeamAdCondition] = useState("used");
+  const [teamAdListingType, setTeamAdListingType] = useState<"sale" | "donation">("sale");
+  const [teamAdIsDemo, setTeamAdIsDemo] = useState(false);
+  const [teamAdParentCategoryId, setTeamAdParentCategoryId] = useState("");
+  const [teamAdCategoryId, setTeamAdCategoryId] = useState("");
+  const [teamAdGovernorateId, setTeamAdGovernorateId] = useState("");
+  const [teamAdCityId, setTeamAdCityId] = useState("");
+  const [teamAdCities, setTeamAdCities] = useState<AdCity[]>([]);
+  const [teamAdImages, setTeamAdImages] = useState<File[]>([]);
+  const [teamAdLoadingData, setTeamAdLoadingData] = useState(false);
+
+  const [teamDraftAds, setTeamDraftAds] = useState<Ad[]>([]);
+  const [teamDraftAdsLoading, setTeamDraftAdsLoading] = useState(false);
+  const [teamDraftAdsError, setTeamDraftAdsError] = useState("");
+  const [teamDraftActionLoading, setTeamDraftActionLoading] = useState<string | null>(null);
   const [archivedAds, setArchivedAds] = useState<Ad[]>([]);
   const [archivedAdsLoading, setArchivedAdsLoading] = useState(false);
   const reportStats = {
@@ -848,6 +881,8 @@ async function handleLogin(
           created_at,
           category_id,
           city_id,
+          is_demo,
+          is_team_ad,
 
           profiles (
             display_name,
@@ -969,6 +1004,8 @@ const loadApprovedAds = useCallback(async () => {
         condition,
         created_at,
         is_featured,
+        is_team_ad,
+        is_demo,
         category_id,
         city_id,
 
@@ -1049,6 +1086,166 @@ const loadApprovedAds = useCallback(async () => {
   }
 }, []);
 
+const loadTeamDraftAds = useCallback(async () => {
+  setTeamDraftAdsLoading(true);
+  setTeamDraftAdsError("");
+
+  try {
+    const { data, error } = await supabase
+      .from("ads")
+      .select(`
+        id,
+        user_id,
+        title,
+        listing_type,
+        description,
+        price,
+        currency,
+        condition,
+        created_at,
+        is_featured,
+        is_team_ad,
+        is_demo,
+        expected_image_count,
+        category_id,
+        city_id,
+        profiles(display_name, avatar_url),
+        categories(name_ar),
+        cities(name_ar),
+        ad_images(image_path, sort_order)
+      `)
+      .eq("status", "uploading")
+      .eq("is_team_ad", true)
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    if (error) throw error;
+
+    const draftsWithImages: Ad[] = await Promise.all(
+      (data ?? []).map(async (rawAd) => {
+        const ad = rawAd as unknown as Ad;
+
+        const sortedImages = [...(ad.ad_images ?? [])].sort(
+          (a, b) => a.sort_order - b.sort_order
+        );
+
+        const imagesWithUrls = await Promise.all(
+          sortedImages.map(async (image) => {
+            try {
+              const { data: imageData, error: imageError } =
+                await supabase.storage
+                  .from("ad-images")
+                  .createSignedUrl(image.image_path, 3600);
+
+              if (imageError) {
+                console.error("تعذر إنشاء رابط صورة المسودة:", imageError);
+                return { ...image, signedUrl: null };
+              }
+
+              return { ...image, signedUrl: imageData.signedUrl };
+            } catch (err) {
+              console.error("حدث خطأ أثناء تحميل صورة المسودة:", err);
+              return { ...image, signedUrl: null };
+            }
+          })
+        );
+
+        return {
+          ...ad,
+          ad_images: imagesWithUrls,
+        };
+      })
+    );
+
+    setTeamDraftAds(draftsWithImages);
+  } catch (err) {
+    setTeamDraftAdsError(
+      err instanceof Error
+        ? err.message
+        : "تعذر تحميل مسودات إعلانات الفريق."
+    );
+  } finally {
+    setTeamDraftAdsLoading(false);
+  }
+}, []);
+
+const retryPublishTeamDraft = async (ad: Ad) => {
+  const confirmed = await window.sooqConfirm(
+    `هل تريد إعادة التحقق من صور الإعلان "${ad.title}" ومحاولة نشره؟`
+  );
+
+  if (!confirmed) return;
+
+  setTeamDraftActionLoading(ad.id);
+  setTeamDraftAdsError("");
+
+  try {
+    const { data, error } = await supabase.functions.invoke(
+      "admin-create-ad",
+      {
+        body: {
+          action: "publish",
+          ad_id: ad.id,
+        },
+      }
+    );
+
+    if (error) throw error;
+    if (data?.error) throw new Error(data.error);
+
+    await loadTeamDraftAds();
+    await loadApprovedAds();
+  } catch (err) {
+    console.error("خطأ إعادة نشر مسودة إعلان الفريق:", err);
+
+    setTeamDraftAdsError(
+      err instanceof Error
+        ? err.message
+        : "تعذرت إعادة محاولة نشر المسودة."
+    );
+  } finally {
+    setTeamDraftActionLoading(null);
+  }
+};
+
+const cancelTeamDraft = async (ad: Ad) => {
+  const confirmed = await window.sooqConfirm(
+    `هل أنت متأكد من إلغاء مسودة الإعلان "${ad.title}" وحذف صورها؟ لا يمكن التراجع عن هذه العملية.`
+  );
+
+  if (!confirmed) return;
+
+  setTeamDraftActionLoading(ad.id);
+  setTeamDraftAdsError("");
+
+  try {
+    const { data, error } = await supabase.functions.invoke(
+      "admin-create-ad",
+      {
+        body: {
+          action: "cancel",
+          ad_id: ad.id,
+        },
+      }
+    );
+
+    if (error) throw error;
+    if (data?.error) throw new Error(data.error);
+
+    await loadTeamDraftAds();
+  } catch (err) {
+    console.error("خطأ إلغاء مسودة إعلان الفريق:", err);
+
+    setTeamDraftAdsError(
+      err instanceof Error
+        ? err.message
+        : "تعذر إلغاء مسودة الإعلان."
+    );
+  } finally {
+    setTeamDraftActionLoading(null);
+  }
+};
+
 const toggleFeaturedAd = async (ad: Ad) => {
   setActionLoading(ad.id);
 
@@ -1102,6 +1299,8 @@ const loadArchivedAds = useCallback(async () => {
         currency,
         condition,
         created_at,
+        is_team_ad,
+        is_demo,
         category_id,
         city_id,
 
@@ -1193,6 +1392,11 @@ useEffect(() => {
     loadArchivedAds();
   }
 }, [admin, activeMenu, loadArchivedAds]);
+useEffect(() => {
+  if (admin && activeMenu === "مسودات إعلانات الفريق") {
+    loadTeamDraftAds();
+  }
+}, [admin, activeMenu, loadTeamDraftAds]);
   // تحميل البيانات بعد دخول المدير
   useEffect(() => {
     if (admin) {
@@ -2621,6 +2825,20 @@ const loadCities = useCallback(async () => {
     setCitiesLoading(false);
   }
 }, []);
+const loadTeamAdCities = useCallback(async () => {
+  const { data, error } = await supabase
+    .from("cities")
+    .select("id,name_ar,governorate_id,is_active")
+    .eq("is_active", true)
+    .order("name_ar", { ascending: true });
+
+  if (error) {
+    setTeamAdError("تعذر تحميل المدن: " + error.message);
+    return;
+  }
+
+  setTeamAdCities((data ?? []) as AdCity[]);
+}, []);
 const loadSettings = useCallback(async () => {
   setSettingsLoading(true);
   setSettingsError("");
@@ -2839,6 +3057,262 @@ const loadGovernorates = useCallback(async () => {
   setGovernorates((data ?? []) as Governorate[]);
 }, []);
 
+async function openTeamAdForm() {
+  setTeamAdError("");
+  setTeamAdLoadingData(true);
+
+  setTeamAdTitle("");
+  setTeamAdDescription("");
+  setTeamAdPrice("0");
+  setTeamAdCurrency("USD");
+  setTeamAdCondition("used");
+  setTeamAdListingType("sale");
+  setTeamAdIsDemo(false);
+  setTeamAdParentCategoryId("");
+  setTeamAdCategoryId("");
+  setTeamAdGovernorateId("");
+  setTeamAdCityId("");
+  setTeamAdImages([]);
+
+  try {
+    await Promise.all([
+      loadCategories(),
+      loadGovernorates(),
+      loadTeamAdCities(),
+    ]);
+    setShowTeamAdForm(true);
+  } finally {
+    setTeamAdLoadingData(false);
+  }
+}
+function handleTeamAdImages(event: React.ChangeEvent<HTMLInputElement>) {
+  const selectedFiles = Array.from(event.target.files ?? []);
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+  const validFiles = selectedFiles.filter(
+    (file) =>
+      allowedTypes.includes(file.type) &&
+      file.size <= 5 * 1024 * 1024
+  );
+
+  const remainingSlots = Math.max(0, 3 - teamAdImages.length);
+  const filesToAdd = validFiles.slice(0, remainingSlots);
+
+  setTeamAdImages((current) => [...current, ...filesToAdd].slice(0, 3));
+
+  if (validFiles.length !== selectedFiles.length) {
+    setTeamAdError(
+      "الصور يجب أن تكون JPG أو PNG أو WEBP، وبحجم لا يتجاوز 5 ميغابايت للصورة."
+    );
+  } else if (validFiles.length > remainingSlots) {
+    setTeamAdError("الحد الأقصى المسموح به هو 3 صور للإعلان الواحد.");
+  } else {
+    setTeamAdError("");
+  }
+
+  event.target.value = "";
+}
+
+function removeTeamAdImage(index: number) {
+  setTeamAdImages((current) => current.filter((_, i) => i !== index));
+}
+function handleTeamAdParentCategoryChange(selectedParentId: string) {
+  setTeamAdParentCategoryId(selectedParentId);
+
+  const hasSubcategories = categories.some(
+    (category) =>
+      category.parent_id === Number(selectedParentId) &&
+      category.is_active
+  );
+
+  setTeamAdCategoryId(
+    selectedParentId && !hasSubcategories
+      ? selectedParentId
+      : ""
+  );
+}
+async function handleSaveTeamAd(event: FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+
+  if (teamAdSaving) return;
+
+  const title = teamAdTitle.trim();
+  const description = teamAdDescription.trim();
+  const numericPrice =
+    teamAdListingType === "donation" ? 0 : Number(teamAdPrice);
+
+  if (title.length < 5 || title.length > 150) {
+    setTeamAdError("عنوان الإعلان يجب أن يكون بين 5 و150 حرفاً.");
+    return;
+  }
+
+  if (description.length < 10 || description.length > 10000) {
+    setTeamAdError("وصف الإعلان يجب أن يكون بين 10 و10000 حرف.");
+    return;
+  }
+
+  if (!Number.isFinite(numericPrice) || numericPrice < 0) {
+    setTeamAdError("يرجى إدخال سعر صحيح.");
+    return;
+  }
+
+  if (!teamAdCategoryId || !teamAdCityId) {
+    setTeamAdError("يرجى اختيار التصنيف والمدينة.");
+    return;
+  }
+
+  if (teamAdImages.length < 1 || teamAdImages.length > 3) {
+    setTeamAdError("يجب اختيار صورة واحدة على الأقل وبحد أقصى 3 صور.");
+    return;
+  }
+
+  setTeamAdSaving(true);
+  setTeamAdError("");
+
+  let createdAdId: string | null = null;
+  let shouldCancelDraft = false;
+
+  try {
+    const {
+      data: { user },
+      error: userError,
+    } = await supabase.auth.getUser();
+
+    if (userError) throw userError;
+    if (!user) throw new Error("انتهت جلسة الدخول. يرجى تسجيل الدخول مجدداً.");
+
+    const payload = {
+      category_id: Number(teamAdCategoryId),
+      city_id: Number(teamAdCityId),
+      title,
+      description,
+      price: numericPrice,
+      currency: teamAdCurrency,
+      listing_type: teamAdListingType,
+      condition: teamAdCondition,
+      is_demo: teamAdIsDemo,
+    };
+
+    const { data: created, error: createError } =
+      await supabase.functions.invoke("admin-create-ad", {
+        body: {
+          action: "create",
+          payload,
+          image_count: teamAdImages.length,
+        },
+      });
+
+    if (createError) throw createError;
+
+    if (
+      !created?.ad_id ||
+      typeof created.ad_id !== "string" ||
+      !created?.submission_key ||
+      typeof created.submission_key !== "string"
+    ) {
+      throw new Error("لم يتم استلام بيانات مسودة الإعلان بشكل صحيح.");
+    }
+
+    const adId: string = created.ad_id;
+    createdAdId = adId;
+    shouldCancelDraft = true;
+
+    const imageRecords: {
+      ad_id: string;
+      image_path: string;
+      sort_order: number;
+    }[] = [];
+
+    for (let index = 0; index < teamAdImages.length; index++) {
+      const watermarkedFile = await addSooqWatermark(teamAdImages[index]);
+
+      const imagePath =
+        `${user.id}/${adId}/${created.submission_key}-${index}.jpg`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("ad-images")
+        .upload(imagePath, watermarkedFile, {
+          contentType: "image/jpeg",
+          upsert: false,
+        });
+
+      if (uploadError) throw uploadError;
+
+      imageRecords.push({
+        ad_id: adId,
+        image_path: imagePath,
+        sort_order: index,
+      });
+    }
+
+    const { error: recordsError } = await supabase
+      .from("ad_images")
+      .insert(imageRecords);
+
+    if (recordsError) throw recordsError;
+
+    shouldCancelDraft = false;
+
+    const { error: publishError } =
+      await supabase.functions.invoke("admin-create-ad", {
+        body: {
+          action: "publish",
+          ad_id: adId,
+        },
+      });
+
+    if (publishError) throw publishError;
+
+    setShowTeamAdForm(false);
+    setTeamAdImages([]);
+    await loadApprovedAds();
+
+    alert("تم إنشاء الإعلان ونشره باسم فريق Sooq.Sy بنجاح.");
+  } catch (error) {
+    console.error("TEAM_AD_SAVE_ERROR:", error);
+
+    let message =
+      error instanceof Error
+        ? error.message
+        : "حدث خطأ غير متوقع.";
+
+    const errorContext = (error as { context?: unknown })?.context;
+
+    if (errorContext instanceof Response) {
+      try {
+        const responseText = await errorContext.clone().text();
+
+        console.error("TEAM_AD_EDGE_RESPONSE:", responseText);
+
+        if (responseText) {
+          message += " | تفاصيل الخادم: " + responseText;
+        }
+      } catch (readError) {
+        console.error("TEAM_AD_RESPONSE_READ_ERROR:", readError);
+      }
+    }
+
+    if (createdAdId && shouldCancelDraft) {
+      const { error: cancelError } =
+        await supabase.functions.invoke("admin-create-ad", {
+          body: {
+            action: "cancel",
+            ad_id: createdAdId,
+          },
+        });
+
+      if (cancelError) {
+        console.error("TEAM_AD_CANCEL_ERROR:", cancelError);
+      }
+    }
+
+    setTeamAdError(
+      "تعذر إنشاء الإعلان: " + message
+    );
+  } finally {
+    setTeamAdSaving(false);
+  }
+}
 async function addCategory() {
   const name = newCategoryName.trim();
 
@@ -3998,6 +4472,10 @@ function getSubCategories(categoryId: number) {
     },
     {
       label: "مراجعة الإعلانات",
+      icon: Megaphone,
+    },
+    {
+      label: "مسودات إعلانات الفريق",
       icon: Megaphone,
     },
     {
@@ -6366,27 +6844,64 @@ function getSubCategories(categoryId: number) {
         </p>
       </div>
 
-      <button
-        className="refresh-button"
-        onClick={loadApprovedAds}
-        disabled={approvedAdsLoading}
-      >
-        <RefreshCw size={17} />
-        تحديث
-      </button>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          className="refresh-button"
+          onClick={openTeamAdForm}
+          disabled={teamAdLoadingData}
+        >
+          <Plus size={17} />
+          {teamAdLoadingData ? "جاري التحضير..." : "إنشاء إعلان أولي"}
+        </button>
+
+        <button
+          className="refresh-button"
+          onClick={loadApprovedAds}
+          disabled={approvedAdsLoading}
+        >
+          <RefreshCw size={17} />
+          تحديث
+        </button>
+      </div>
     </div>
 
+    <div className="flex flex-wrap gap-2 mb-4">
+      <button
+        type="button"
+        className="refresh-button"
+        onClick={() => setDemoAdsFilter("all")}
+      >
+        كل الإعلانات
+      </button>
+
+      <button
+        type="button"
+        className="refresh-button"
+        onClick={() => setDemoAdsFilter("demo")}
+      >
+        التجريبية فقط
+      </button>
+
+      <button
+        type="button"
+        className="refresh-button"
+        onClick={() => setDemoAdsFilter("real")}
+      >
+        الحقيقية فقط
+      </button>
+    </div>
     {approvedAdsLoading ? (
       <div className="loading-state">
         جاري تحميل الإعلانات...
       </div>
-    ) : approvedAds.length === 0 ? (
+    ) : approvedAds.filter((ad) => demoAdsFilter === "all" || (demoAdsFilter === "demo" ? ad.is_demo : !ad.is_demo)).length === 0 ? (
       <div className="empty-state">
         لا توجد إعلانات منشورة حالياً
       </div>
     ) : (
       <div className="ads-grid">
-        {approvedAds.map((ad) => (
+        {approvedAds.filter((ad) => demoAdsFilter === "all" || (demoAdsFilter === "demo" ? ad.is_demo : !ad.is_demo)).map((ad) => (
           <div
             className="admin-ad-card"
             key={ad.id}
@@ -6406,6 +6921,24 @@ function getSubCategories(categoryId: number) {
             )}
 
             <h3>{ad.title}</h3>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {ad.is_team_ad && (
+                  <span className="rounded-md bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-800">
+                    فريق Sooq.Sy
+                  </span>
+                )}
+                {ad.is_demo && (
+                  <span className="rounded-md bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">
+                    إعلان تجريبي
+                  </span>
+                )}
+              </div>
+
+            {ad.is_demo && (
+              <span className="inline-block rounded-md bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">
+                إعلان تجريبي
+              </span>
+            )}
 
             {ad.price !== null && (
               <p className="admin-ad-price">
@@ -6422,7 +6955,7 @@ function getSubCategories(categoryId: number) {
             </p>
 
             <p>
-              {getOne(ad.profiles)?.display_name || "مستخدم"}
+              {ad.is_team_ad ? "فريق Sooq.Sy" : (getOne(ad.profiles)?.display_name || "مستخدم")}
             </p>
 
             <p>
@@ -6504,9 +7037,27 @@ function getSubCategories(categoryId: number) {
             key={ad.id}
           >
             <h3>{ad.title}</h3>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {ad.is_team_ad && (
+                  <span className="rounded-md bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-800">
+                    فريق Sooq.Sy
+                  </span>
+                )}
+                {ad.is_demo && (
+                  <span className="rounded-md bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">
+                    إعلان تجريبي
+                  </span>
+                )}
+              </div>
+
+            {ad.is_demo && (
+              <span className="inline-block rounded-md bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">
+                إعلان تجريبي
+              </span>
+            )}
 
             <p>
-              {getOne(ad.profiles)?.display_name || "مستخدم"}
+              {ad.is_team_ad ? "فريق Sooq.Sy" : (getOne(ad.profiles)?.display_name || "مستخدم")}
             </p>
 
             <p>
@@ -6541,6 +7092,116 @@ function getSubCategories(categoryId: number) {
           {activeMenu === "التبرعات" && (
             <Donations />
  )}
+
+
+{/* قسم مسودات إعلانات الفريق */}
+{activeMenu === "مسودات إعلانات الفريق" && (
+  <>
+    <div className="section-heading">
+      <div>
+        <h2>مسودات إعلانات الفريق</h2>
+        <p>
+          متابعة الإعلانات التي لم تكتمل عملية رفعها أو نشرها
+        </p>
+      </div>
+
+      <button
+        className="refresh-button"
+        onClick={loadTeamDraftAds}
+        disabled={teamDraftAdsLoading}
+      >
+        <RefreshCw size={17} />
+        {teamDraftAdsLoading ? "جاري التحديث..." : "تحديث"}
+      </button>
+    </div>
+
+    {teamDraftAdsError && (
+      <div className="data-error">
+        {teamDraftAdsError}
+      </div>
+    )}
+
+    {teamDraftAdsLoading ? (
+      <div className="empty-state">
+        جاري تحميل المسودات...
+      </div>
+    ) : teamDraftAds.length === 0 ? (
+      <div className="empty-state">
+        لا توجد مسودات إعلانات للفريق حالياً.
+      </div>
+    ) : (
+      <div className="ads-grid">
+        {teamDraftAds.map((ad) => (
+          <div
+            key={ad.id}
+            className="admin-ad-card"
+          >
+            <div className="flex flex-wrap gap-2 mb-3">
+              <span className="rounded-md bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-800">
+                فريق Sooq.Sy
+              </span>
+
+              {ad.is_demo && (
+                <span className="rounded-md bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">
+                  إعلان تجريبي
+                </span>
+              )}
+
+              <span className="rounded-md bg-gray-100 px-2 py-1 text-xs font-bold text-gray-700">
+                مسودة غير منشورة
+              </span>
+            </div>
+
+            <h3>{ad.title}</h3>
+
+            <p>{ad.description}</p>
+
+            <p className="text-sm mt-2">
+              الصور: {ad.ad_images?.length ?? 0}
+              {" / "}
+              {ad.expected_image_count ?? "غير محدد"}
+            </p>
+
+            {ad.ad_images && ad.ad_images.length > 0 && (
+              <div className="flex flex-wrap gap-2 mt-3">
+                {ad.ad_images.map((image, index) => (
+                  <img
+                    key={`${image.image_path}-${index}`}
+                    src={(image as any).signedUrl || ""}
+                    alt={`صورة الإعلان ${index + 1}`}
+                    className="w-20 h-20 rounded-lg object-cover"
+                  />
+                ))}
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-2 mt-4">
+              <button
+                className="refresh-button"
+                onClick={() => retryPublishTeamDraft(ad)}
+                disabled={teamDraftActionLoading === ad.id}
+              >
+                {teamDraftActionLoading === ad.id
+                  ? "جاري التنفيذ..."
+                  : "إعادة محاولة النشر"}
+              </button>
+
+              <button
+                className="refresh-button"
+                onClick={() => cancelTeamDraft(ad)}
+                disabled={teamDraftActionLoading === ad.id}
+              >
+                إلغاء المسودة
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    )}
+  </>
+)}
+
+
 {/* قسم المستخدمين */}
 {activeMenu === "المستخدمون" && (
   <>
@@ -8169,6 +8830,7 @@ onClick={() => {
 {![
   "الرئيسية",
   "مراجعة الإعلانات",
+  "مسودات إعلانات الفريق",
   "طلبات الاشتراك",
   "طلبات حملات التمييز",
   "طلبات مندوبي التوصيل",
@@ -8264,6 +8926,291 @@ onClick={() => {
     onSave={editingCity ? updateCity : addCity}
   />
 )}
+{showTeamAdForm && (
+  <div className="ad-modal-overlay">
+    <div className="ad-modal">
+      <div className="ad-modal-header">
+        <div>
+          <h2>إنشاء إعلان أولي</h2>
+          <p>سيظهر الإعلان باسم فريق Sooq.Sy</p>
+        </div>
+
+        <button
+          type="button"
+          className="ad-modal-close"
+          onClick={() => {
+            if (!teamAdSaving) setShowTeamAdForm(false);
+          }}
+          disabled={teamAdSaving}
+          aria-label="إغلاق"
+        >
+          <X size={21} />
+        </button>
+      </div>
+
+      <form className="ad-modal-body" onSubmit={handleSaveTeamAd}>
+        <div className="data-error" style={{ background: "#eff6ff", color: "#1e40af" }}>
+          استخدم هذه النافذة للعروض الحقيقية أو المأذون بنشرها فقط. سيظهر اسم فريق Sooq.Sy بوضوح للزوار.
+        </div>
+
+        <div className="category-form-field">
+          <label htmlFor="team-ad-parent-category">التصنيف الرئيسي</label>
+          <select
+            id="team-ad-parent-category"
+            value={teamAdParentCategoryId}
+            onChange={(event) =>
+              handleTeamAdParentCategoryChange(event.target.value)
+            }
+            required
+          >
+            <option value="">اختر التصنيف الرئيسي</option>
+            {mainCategories.filter((category) => category.is_active).map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name_ar}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {teamAdParentCategoryId &&
+          getSubCategories(Number(teamAdParentCategoryId)).some((category) => category.is_active) && (
+            <div className="category-form-field">
+              <label htmlFor="team-ad-sub-category">التصنيف الفرعي</label>
+              <select
+                id="team-ad-sub-category"
+                value={teamAdCategoryId}
+                onChange={(event) => setTeamAdCategoryId(event.target.value)}
+                required
+              >
+                <option value="">اختر التصنيف الفرعي</option>
+                {getSubCategories(Number(teamAdParentCategoryId)).filter((category) => category.is_active).map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name_ar}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+        <div className="category-form-field">
+          <label htmlFor="team-ad-governorate">المحافظة</label>
+          <select
+            id="team-ad-governorate"
+            value={teamAdGovernorateId}
+            onChange={(event) => {
+              setTeamAdGovernorateId(event.target.value);
+              setTeamAdCityId("");
+            }}
+            required
+          >
+            <option value="">اختر المحافظة</option>
+            {governorates
+              .filter((governorate) => governorate.is_active)
+              .map((governorate) => (
+                <option key={governorate.id} value={governorate.id}>
+                  {governorate.name_ar}
+                </option>
+              ))}
+          </select>
+        </div>
+
+        <div className="category-form-field">
+          <label htmlFor="team-ad-city">المدينة</label>
+          <select
+            id="team-ad-city"
+            value={teamAdCityId}
+            onChange={(event) => setTeamAdCityId(event.target.value)}
+            disabled={!teamAdGovernorateId}
+            required
+          >
+            <option value="">
+              {!teamAdGovernorateId
+                ? "اختر المحافظة أولاً"
+                : "اختر المدينة"}
+            </option>
+            {teamAdCities
+              .filter(
+                (city) =>
+                  city.is_active &&
+                  city.governorate_id === Number(teamAdGovernorateId)
+              )
+              .map((city) => (
+                <option key={city.id} value={city.id}>
+                  {city.name_ar}
+                </option>
+              ))}
+          </select>
+        </div>
+
+        <div className="category-form-field">
+          <label htmlFor="team-ad-title">عنوان الإعلان</label>
+          <input
+            id="team-ad-title"
+            type="text"
+            value={teamAdTitle}
+            onChange={(event) => setTeamAdTitle(event.target.value)}
+            minLength={5}
+            maxLength={150}
+            placeholder="اكتب عنوان الإعلان"
+            required
+          />
+        </div>
+
+        <div className="category-form-field">
+          <label htmlFor="team-ad-description">وصف الإعلان</label>
+          <textarea
+            id="team-ad-description"
+            value={teamAdDescription}
+            onChange={(event) => setTeamAdDescription(event.target.value)}
+            minLength={10}
+            maxLength={10000}
+            rows={5}
+            placeholder="اكتب تفاصيل الإعلان"
+            required
+          />
+        </div>
+
+        <div className="category-form-field">
+          <label htmlFor="team-ad-listing-type">نوع الإعلان</label>
+          <select
+            id="team-ad-listing-type"
+            value={teamAdListingType}
+            onChange={(event) =>
+              setTeamAdListingType(event.target.value as "sale" | "donation")
+            }
+          >
+            <option value="sale">للبيع</option>
+            <option value="donation">للتبرع</option>
+          </select>
+        </div>
+
+        {teamAdListingType === "sale" && (
+          <>
+            <div className="category-form-field">
+              <label htmlFor="team-ad-price">السعر</label>
+              <input
+                id="team-ad-price"
+                type="number"
+                min="0"
+                step="any"
+                value={teamAdPrice}
+                onChange={(event) => setTeamAdPrice(event.target.value)}
+                required
+              />
+            </div>
+
+            <div className="category-form-field">
+              <label htmlFor="team-ad-currency">العملة</label>
+              <select
+                id="team-ad-currency"
+                value={teamAdCurrency}
+                onChange={(event) => setTeamAdCurrency(event.target.value)}
+              >
+                <option value="USD">دولار أمريكي</option>
+                <option value="SYP">ليرة سورية</option>
+              </select>
+            </div>
+          </>
+        )}
+
+        <div className="category-form-field">
+          <label htmlFor="team-ad-condition">حالة المنتج</label>
+          <select
+            id="team-ad-condition"
+            value={teamAdCondition}
+            onChange={(event) => setTeamAdCondition(event.target.value)}
+          >
+            <option value="new">جديد</option>
+            <option value="used">مستعمل</option>
+            <option value="refurbished">مجدد</option>
+          </select>
+        </div>
+
+        <div className="category-form-field">
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={teamAdIsDemo}
+              onChange={(event) => setTeamAdIsDemo(event.target.checked)}
+            />
+            هذا الإعلان تجريبي
+          </label>
+          {teamAdIsDemo && (
+            <p className="text-sm text-amber-700">
+              سيظهر الإعلان للزوار مع شارة واضحة بأنه إعلان تجريبي.
+            </p>
+          )}
+        </div>
+
+        <div className="category-form-field">
+          <label htmlFor="team-ad-images">صور الإعلان (من 1 إلى 3)</label>
+          <input
+            id="team-ad-images"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            onChange={handleTeamAdImages}
+            disabled={teamAdImages.length >= 3}
+          />
+
+          <p className="text-sm text-slate-500">
+            JPG أو PNG أو WEBP، بحد أقصى 5 ميغابايت للصورة.
+          </p>
+
+          {teamAdImages.map((file, index) => (
+            <div
+              key={`${file.name}-${index}`}
+              className="flex items-center justify-between gap-2 rounded-lg border p-2"
+            >
+              <span className="min-w-0 truncate text-sm">
+                {file.name}
+              </span>
+              <button
+                type="button"
+                className="reject-button"
+                onClick={() => removeTeamAdImage(index)}
+                disabled={teamAdSaving}
+              >
+                <X size={15} />
+                حذف
+              </button>
+            </div>
+          ))}
+        </div>
+
+        {teamAdError && (
+          <div className="data-error">
+            {teamAdError}
+          </div>
+        )}
+
+        <div className="ad-modal-footer">
+          <button
+            type="button"
+            className="reject-button"
+            onClick={() => setShowTeamAdForm(false)}
+            disabled={teamAdSaving}
+          >
+            إلغاء
+          </button>
+
+          <button
+            type="submit"
+            className="approve-button"
+            disabled={teamAdSaving || teamAdImages.length < 1}
+          >
+            {teamAdSaving ? (
+              <LoaderCircle size={17} className="spin" />
+            ) : (
+              <ImageIcon size={17} />
+            )}
+            {teamAdSaving ? "جارٍ إنشاء الإعلان..." : "إنشاء ونشر الإعلان"}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+)}
     </div>
   );
 }
@@ -8288,6 +9235,11 @@ function AdsList({
   formatDate: (date: string) => string;
   formatCondition: (condition: string | null) => string;
 }) {
+  const [demoFilter, setDemoFilter] = useState<"all" | "demo" | "real">("all");
+  const filteredAds = ads.filter((ad) =>
+    demoFilter === "all" || (demoFilter === "demo" ? ad.is_demo : !ad.is_demo)
+  );
+
   if (loading) {
     return (
       <div className="empty-state">
@@ -8316,8 +9268,28 @@ function AdsList({
   }
 
   return (
-    <div className="ads-list">
-      {ads.map((ad) => {
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={() => setDemoFilter("all")} className={`rounded-xl px-4 py-2 text-sm font-bold transition ${demoFilter === "all" ? "bg-slate-800 text-white" : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
+          كل الإعلانات
+        </button>
+        <button type="button" onClick={() => setDemoFilter("demo")} className={`rounded-xl px-4 py-2 text-sm font-bold transition ${demoFilter === "demo" ? "bg-amber-600 text-white" : "border border-amber-200 bg-white text-amber-800 hover:bg-amber-50"}`}>
+          التجريبية فقط
+        </button>
+        <button type="button" onClick={() => setDemoFilter("real")} className={`rounded-xl px-4 py-2 text-sm font-bold transition ${demoFilter === "real" ? "bg-emerald-700 text-white" : "border border-emerald-200 bg-white text-emerald-800 hover:bg-emerald-50"}`}>
+          الحقيقية فقط
+        </button>
+      </div>
+
+      {filteredAds.length === 0 ? (
+        <div className="empty-state">
+          <CheckCircle size={30} />
+          <h3>لا توجد إعلانات ضمن هذا الفرز</h3>
+          <p>جرّب اختيار نوع آخر من الإعلانات.</p>
+        </div>
+      ) : (
+        <div className="ads-list">
+      {filteredAds.map((ad) => {
         const profile = getOne(ad.profiles);
         const category = getOne(ad.categories);
         const city = getOne(ad.cities);
@@ -8343,6 +9315,18 @@ function AdsList({
           >
             <div className="ad-details">
               <h3>{ad.title}</h3>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {ad.is_team_ad && (
+                  <span className="rounded-md bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-800">
+                    فريق Sooq.Sy
+                  </span>
+                )}
+                {ad.is_demo && (
+                  <span className="rounded-md bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">
+                    إعلان تجريبي
+                  </span>
+                )}
+              </div>
 
               <p>
                 {ad.description ||
@@ -8447,6 +9431,8 @@ function AdsList({
           </article>
         );
       })}
+        </div>
+      )}
     </div>
   );
 }
@@ -9518,3 +10504,21 @@ function CityFormModal({
   );
 }
 export default App;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

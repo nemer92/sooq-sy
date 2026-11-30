@@ -137,8 +137,7 @@ async function sendToDevice(
   title: string,
   body: string,
   data: Record<string, string>,
-) {
-
+): Promise<{ sent: boolean; unregister: boolean }> {
   const response = await fetch(
     `https://fcm.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/messages:send`,
     {
@@ -160,10 +159,55 @@ async function sendToDevice(
     },
   );
 
-  const result = await response.json();
+  const responseText = await response.text();
+  let result: any = {};
+
+  try {
+    result = responseText ? JSON.parse(responseText) : {};
+  } catch {
+    result = {};
+  }
 
   if (!response.ok) {
-    console.error("FCM delivery failed:", result);
+    const unregister =
+      result?.error?.message === "NotRegistered" ||
+      result?.error?.details?.some(
+        (detail: any) => detail?.errorCode === "UNREGISTERED",
+      ) === true;
+
+    console.error("FCM delivery failed:", {
+      status: response.status,
+      unregister,
+      errorCode: result?.error?.status ?? null,
+    });
+
+    return { sent: false, unregister };
+  }
+
+  return { sent: true, unregister: false };
+}
+
+async function deletePushToken(
+  deviceId: string,
+  serviceKey: string,
+  supabaseUrl: string,
+): Promise<boolean> {
+  const response = await fetch(
+    `${supabaseUrl}/rest/v1/push_tokens?id=eq.${encodeURIComponent(deviceId)}`,
+    {
+      method: "DELETE",
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        Prefer: "return=minimal",
+      },
+    },
+  );
+
+  if (!response.ok) {
+    console.error("Invalid push token cleanup failed:", {
+      status: response.status,
+    });
     return false;
   }
 
@@ -357,12 +401,24 @@ if (secretsMatch !== true) {
     const accessToken = await getFirebaseAccessToken(serviceAccount);
 
     const results = await Promise.all(
-      devices.map((device: { token: string }) =>
-        sendToDevice(device.token, accessToken, title, body, data)
-      ),
+      devices.map(async (device: { id: string; token: string }) => {
+        const result = await sendToDevice(
+          device.token,
+          accessToken,
+          title,
+          body,
+          data,
+        );
+
+        if (result.unregister) {
+          await deletePushToken(device.id, serviceKey, supabaseUrl);
+        }
+
+        return result;
+      }),
     );
 
-    const sent = results.filter(Boolean).length;
+    const sent = results.filter((result) => result.sent).length;
 
     return Response.json({
       success: true,

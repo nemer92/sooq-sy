@@ -17,6 +17,8 @@ type Ad = {
   city_id: number | null;
   images: string[];
   is_featured: boolean;
+  is_team_ad: boolean;
+  is_demo: boolean;
 };
 
 export default function PublicAds() {
@@ -43,7 +45,7 @@ export default function PublicAds() {
             const { data, error: queryError } = await supabase
               .from("ads")
               .select(`
-                id, title, description, price, currency, created_at, is_featured, city_id,
+                id, title, description, price, currency, created_at, is_featured, is_team_ad, is_demo, city_id,
                 categories(name_ar), cities(name_ar),
                 ad_images(image_path, sort_order)
               `)
@@ -84,6 +86,8 @@ export default function PublicAds() {
                   city_id: ad.city_id == null ? null : Number(ad.city_id),
                   images: images.filter(Boolean),
                   is_featured: ad.is_featured ?? false,
+                  is_team_ad: ad.is_team_ad ?? false,
+                  is_demo: ad.is_demo ?? false,
                 } as Ad;
               })
             );
@@ -167,6 +171,16 @@ export default function PublicAds() {
                     <Car size={38} />
                   </div>
                 )}
+                {ad.is_team_ad && (
+                  <span className="absolute left-2 top-2 rounded-md bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800">
+                    فريق Sooq.Sy
+                  </span>
+                )}
+                {ad.is_demo && (
+                  <span className="absolute left-2 top-10 rounded-md bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-900">
+                    إعلان تجريبي
+                  </span>
+                )}
                 {featuredOnly && (
                   <span className="absolute right-2 top-2 rounded-md bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-900">
                     ⭐ إعلان مميز
@@ -197,6 +211,9 @@ export default function PublicAds() {
     </main>
   );
 }
+
+
+
 
 
 

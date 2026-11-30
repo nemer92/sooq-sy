@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useRef } from "react";
 import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
 import { PushNotifications } from "@capacitor/push-notifications";
@@ -104,12 +104,17 @@ const actionListener = await PushNotifications.addListener(
     if (!link) return;
 
     try {
-      const url = new URL(link);
+      const url = new URL(link, window.location.origin);
 
-      if (url.hostname !== "nemer92.github.io") return;
+      const isTrustedHost =
+        url.origin === window.location.origin ||
+        (url.protocol === "https:" &&
+          ["sooq-sy.pages.dev", "nemer92.github.io"].includes(url.hostname));
+
+      if (!isTrustedHost) return;
 
       const match = url.pathname.match(
-        /^\/sooq-sy\/ad\/([^/]+)\/?$/
+        /\/ad\/([^/]+)\/?$/
       );
 
       if (!match) return;
@@ -172,3 +177,5 @@ const actionListener = await PushNotifications.addListener(
 
   return null;
 }
+
+

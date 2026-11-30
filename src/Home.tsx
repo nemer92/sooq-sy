@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { supabase } from "./lib/supabase";
 import { loadAdsCached, subscribeToAdsUpdates, invalidateAdsCache } from "./lib/adCache";
 import { useNavigate } from "react-router-dom";
@@ -1588,23 +1588,23 @@ const matchesCondition = selectedConditions.includes(
               if (!link) return;
 
               try {
-                if (/^https?:\/\//i.test(link)) {
-                  const url = new URL(link);
+                const url = new URL(link, window.location.origin);
+                const isOwnHost =
+                  url.origin === window.location.origin ||
+                  url.hostname === "sooq-sy.pages.dev" ||
+                  url.hostname === "nemer92.github.io";
 
-                  if (
-                    url.hostname === "nemer92.github.io" &&
-                    url.pathname.startsWith("/sooq-sy/ad/")
-                  ) {
-                    const adId = url.pathname
-                      .replace("/sooq-sy/ad/", "")
-                      .replace(/\/$/, "");
+                if (!isOwnHost) {
+                  window.open(link, "_blank", "noopener,noreferrer");
+                  return;
+                }
 
-                    navigate(`/ad/${encodeURIComponent(adId)}`);
-                  } else {
-                    window.open(link, "_blank", "noopener,noreferrer");
-                  }
+                const adMatch = url.pathname.match(/\/ad\/([^/]+)\/?$/i);
+
+                if (adMatch) {
+                  navigate(`/ad/${encodeURIComponent(adMatch[1])}`);
                 } else {
-                  navigate(link.startsWith("/") ? link : `/${link}`);
+                  navigate(url.pathname + url.search + url.hash);
                 }
               } catch (error) {
                 console.error("Invalid notification link:", error);
@@ -2327,23 +2327,23 @@ const matchesCondition = selectedConditions.includes(
                 if (!link) return;
 
                 try {
-                  if (/^https?:\/\//i.test(link)) {
-                    const url = new URL(link);
+                  const url = new URL(link, window.location.origin);
+                  const isOwnHost =
+                    url.origin === window.location.origin ||
+                    url.hostname === "sooq-sy.pages.dev" ||
+                    url.hostname === "nemer92.github.io";
 
-                    if (
-                      url.hostname === "nemer92.github.io" &&
-                      url.pathname.startsWith("/sooq-sy/ad/")
-                    ) {
-                      const adId = url.pathname
-                        .replace("/sooq-sy/ad/", "")
-                        .replace(/\/$/, "");
+                  if (!isOwnHost) {
+                    window.open(link, "_blank", "noopener,noreferrer");
+                    return;
+                  }
 
-                      navigate(`/ad/${encodeURIComponent(adId)}`);
-                    } else {
-                      window.open(link, "_blank", "noopener,noreferrer");
-                    }
+                  const adMatch = url.pathname.match(/\/ad\/([^/]+)\/?$/i);
+
+                  if (adMatch) {
+                    navigate(`/ad/${encodeURIComponent(adMatch[1])}`);
                   } else {
-                    navigate(link.startsWith("/") ? link : `/${link}`);
+                    navigate(url.pathname + url.search + url.hash);
                   }
                 } catch (error) {
                   console.error("Invalid notification link:", error);
@@ -4128,6 +4128,7 @@ onClick={(e) => {
     </div>
   );
 }
+
 
 
 

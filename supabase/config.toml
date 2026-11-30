@@ -1,4 +1,4 @@
-
+﻿
 [functions.send-push]
 enabled = true
 verify_jwt = false
@@ -27,3 +27,8 @@ entrypoint = "./functions/ads-cleanup/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/topup-email-notification/index.ts"
+[functions.admin-create-ad]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/admin-create-ad/index.ts"
+

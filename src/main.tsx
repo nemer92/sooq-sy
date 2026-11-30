@@ -1,4 +1,4 @@
-
+﻿
 import {
   StrictMode,
   useEffect,
@@ -626,7 +626,7 @@ function MobileBottomNav() {
   const active = (target: string) => target === "/" ? path === "/" : path === target || (target === "/messages" && path.startsWith("/messages"));
   const nav = (target: string) => navigate(target);
   return (
-  <nav dir="rtl" className="fixed inset-x-0 bottom-0 z-[90] border-t border-slate-100 bg-white/95 px-2 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md md:hidden">
+  <nav dir="rtl" className="fixed inset-x-0 bottom-0 z-[90] border-t border-slate-100/90 bg-white/95 px-2 pt-0 pb-[calc(env(safe-area-inset-bottom)+0.15rem)] shadow-[0_-5px_18px_rgba(15,23,42,0.06)] backdrop-blur-md md:hidden">
 
     <style>{`
       .sooq-nav-indicator {
@@ -645,8 +645,8 @@ function MobileBottomNav() {
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 38px;
-        height: 32px;
+        width: 36px;
+        height: 28px;
         border-radius: 15px;
         transition: background .28s ease, color .28s ease;
       }
@@ -655,7 +655,13 @@ function MobileBottomNav() {
       .sooq-nav-icon.is-chat { animation: sooqChat .72s ease both; }
       .sooq-nav-icon.is-ads { animation: sooqAds .72s ease both; }
       .sooq-nav-icon.is-user { animation: sooqUser .72s ease both; }
-      .sooq-nav-plus { animation: sooqPlus .65s cubic-bezier(.2,.8,.2,1) both; }
+      .sooq-nav-plus {
+        transition: transform .3s cubic-bezier(.2,.8,.2,1);
+      }
+
+      button[aria-label="Add advertisement"]:active .sooq-nav-plus {
+        transform: rotate(45deg) scale(1.07);
+      }
 
       @keyframes sooqHome {
         0% { transform: translateY(0) scale(1); }
@@ -711,18 +717,18 @@ function MobileBottomNav() {
 
       {/* الرئيسية */}
       <button type="button" onClick={() => nav("/")} aria-label="Home"
-        className={`relative z-10 flex min-w-0 flex-col items-center justify-center gap-1 py-1 transition-all duration-200 active:scale-[0.97] ${active("/") ? "text-emerald-700" : "text-slate-500 hover:text-emerald-600"}`}>
+        className={`relative z-10 flex min-w-0 flex-col items-center justify-center gap-0.5 py-0 transition-all duration-200 active:scale-[0.97] ${active("/") ? "text-emerald-700" : "text-slate-500 hover:text-emerald-600"}`}>
         <span className={`sooq-nav-icon ${active("/") ? "is-home" : ""}`}>
-          <HomeIcon size={20} strokeWidth={active("/") ? 2.7 : 2} />
+          <HomeIcon size={19} strokeWidth={active("/") ? 2.7 : 2} />
         </span>
         <span className={`text-[10px] transition-all duration-300 ${active("/") ? "font-black" : "font-semibold"}`}>&#x627;&#x644;&#x631;&#x626;&#x64A;&#x633;&#x64A;&#x629;</span>
       </button>
 
       {/* المحادثات */}
       <button type="button" onClick={() => nav(loggedIn ? "/messages" : "/auth")} aria-label="Messages"
-        className={`relative z-10 flex min-w-0 flex-col items-center justify-center gap-1 py-1 transition-all duration-200 active:scale-[0.97] ${active("/messages") ? "text-emerald-700" : "text-slate-500 hover:text-emerald-600"}`}>
+        className={`relative z-10 flex min-w-0 flex-col items-center justify-center gap-0.5 py-0 transition-all duration-200 active:scale-[0.97] ${active("/messages") ? "text-emerald-700" : "text-slate-500 hover:text-emerald-600"}`}>
         <span className={`sooq-nav-icon ${active("/messages") ? "is-chat" : ""}`}>
-          <MessageCircle size={20} strokeWidth={active("/messages") ? 2.7 : 2} />
+          <MessageCircle size={19} strokeWidth={active("/messages") ? 2.7 : 2} />
         </span>
         <span className={`text-[10px] transition-all duration-300 ${active("/messages") ? "font-black" : "font-semibold"}`}>&#x627;&#x644;&#x645;&#x62D;&#x627;&#x62F;&#x62B;&#x627;&#x62A;</span>
       </button>
@@ -730,7 +736,7 @@ function MobileBottomNav() {
       {/* نشر إعلان */}
       <button type="button" onClick={() => nav("/add-ad")} aria-label="Add advertisement"
         className="relative z-10 -mt-6 flex min-w-0 flex-col items-center justify-center gap-1 text-emerald-700 transition-all duration-200 active:scale-[0.97]">
-        <span className={`sooq-nav-plus flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-white bg-gradient-to-br from-emerald-400 via-emerald-600 to-emerald-800 text-white shadow-[0_3px_10px_rgba(5,150,105,0.22)] ${active("/add-ad") ? "ring-2 ring-emerald-100" : ""}`}>
+        <span className={`sooq-nav-plus flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-white bg-gradient-to-br from-emerald-400 via-emerald-600 to-emerald-800 text-white shadow-[0_4px_13px_rgba(5,150,105,0.30)] ${active("/add-ad") ? "ring-2 ring-emerald-100" : ""}`}>
           <Plus size={24} strokeWidth={2.4} />
         </span>
         <span className={`text-[10px] transition-all duration-300 ${active("/add-ad") ? "font-black" : "font-bold"}`}>&#x627;&#x646;&#x634;&#x631; &#x625;&#x639;&#x644;&#x627;&#x646;&#x643;</span>
@@ -738,18 +744,18 @@ function MobileBottomNav() {
 
       {/* إعلاناتي */}
       <button type="button" onClick={() => nav(loggedIn ? "/my-ads" : "/auth")} aria-label="My advertisements"
-        className={`relative z-10 flex min-w-0 flex-col items-center justify-center gap-1 py-1 transition-all duration-200 active:scale-[0.97] ${active("/my-ads") ? "text-emerald-700" : "text-slate-500 hover:text-emerald-600"}`}>
+        className={`relative z-10 flex min-w-0 flex-col items-center justify-center gap-0.5 py-0 transition-all duration-200 active:scale-[0.97] ${active("/my-ads") ? "text-emerald-700" : "text-slate-500 hover:text-emerald-600"}`}>
         <span className={`sooq-nav-icon ${active("/my-ads") ? "is-ads" : ""}`}>
-          <Megaphone size={20} strokeWidth={active("/my-ads") ? 2.7 : 2} />
+          <Megaphone size={19} strokeWidth={active("/my-ads") ? 2.7 : 2} />
         </span>
         <span className={`text-[10px] transition-all duration-300 ${active("/my-ads") ? "font-black" : "font-semibold"}`}>&#x625;&#x639;&#x644;&#x627;&#x646;&#x627;&#x62A;&#x64A;</span>
       </button>
 
       {/* حسابي */}
       <button type="button" onClick={() => nav("/account")} aria-label="My account"
-        className={`relative z-10 flex min-w-0 flex-col items-center justify-center gap-1 py-1 transition-all duration-200 active:scale-[0.97] ${active("/account") || active("/profile") ? "text-emerald-700" : "text-slate-500 hover:text-emerald-600"}`}>
+        className={`relative z-10 flex min-w-0 flex-col items-center justify-center gap-0.5 py-0 transition-all duration-200 active:scale-[0.97] ${active("/account") || active("/profile") ? "text-emerald-700" : "text-slate-500 hover:text-emerald-600"}`}>
         <span className={`sooq-nav-icon ${active("/account") || active("/profile") ? "is-user" : ""}`}>
-          <UserRound size={20} strokeWidth={active("/account") || active("/profile") ? 2.7 : 2} />
+          <UserRound size={19} strokeWidth={active("/account") || active("/profile") ? 2.7 : 2} />
         </span>
         <span className={`text-[10px] transition-all duration-300 ${active("/account") || active("/profile") ? "font-black" : "font-semibold"}`}>&#x62D;&#x633;&#x627;&#x628;&#x64A;</span>
       </button>

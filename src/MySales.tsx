@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { supabase } from "./lib/supabase";
 import DeliveryRequestModal from "./DeliveryRequestModal";
 import {
@@ -69,6 +69,8 @@ type SaleRequest = {
 
 export default function MySales() {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const backTo = location.state?.from === "/" ? "/" : location.state?.from === "/my-ads" ? "/my-ads" : "/profile";
   const targetRequestId = searchParams.get("request_id");
 
   const [requests, setRequests] = useState<SaleRequest[]>([]);
@@ -577,9 +579,9 @@ export default function MySales() {
       <header className="sticky top-0 z-30 border-b border-slate-100/80 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-4xl items-center gap-3 px-4 py-3.5">
           <Link
-            to="/profile"
+            to={backTo}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700"
-            aria-label="العودة إلى الملف الشخصي"
+            aria-label="العودة إلى الصفحة السابقة"
           >
             <ArrowRight size={20} />
           </Link>

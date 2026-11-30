@@ -1085,7 +1085,7 @@ export default function Profile() {
         </Link>
 
         <Link
-          to="/my-sales"
+          to="/my-sales" state={{ from: "/profile" }}
           className="mb-2 flex items-center gap-2.5 rounded-xl border border-blue-100 bg-white p-3 shadow-sm transition hover:border-blue-300 hover:shadow-md active:scale-[0.99]"
         >
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-700">

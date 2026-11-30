@@ -32,3 +32,8 @@ enabled = true
 verify_jwt = false
 entrypoint = "./functions/admin-create-ad/index.ts"
 
+
+[functions.admin-delete-archived-ads]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/admin-delete-archived-ads/index.ts"

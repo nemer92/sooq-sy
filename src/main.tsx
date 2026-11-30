@@ -48,6 +48,8 @@ import MySales from "./MySales";
 import DeliveryDriver from "./DeliveryDriver";
 import DeviceKeyTest from "./DeviceKeyTest";
 import Support from "./Support.tsx";
+import Account, { NotificationsPage, AppGuidePage } from "./Account";
+import { Home as HomeIcon, MessageCircle, Plus, Megaphone, UserRound } from "lucide-react";
 import { processPendingAdUploads } from "./lib/adUploadQueue";
 
 
@@ -579,14 +581,6 @@ function MaintenanceGuard({
       </div>
     );
   }
-
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <p className="font-bold text-slate-500">ط¸ظ¹ط·آ±ط·آ¬ط¸â€° ط·آ§ط¸â€‍ط·آ§ط¸â€ ط·ع¾ط·آ¸ط·آ§ط·آ±...</p>
-      </div>
-    );
-  }
   if (maintenanceMode) {
     return (
       <main
@@ -614,6 +608,155 @@ function MaintenanceGuard({
   }
 
   return <>{children}</>;
+}
+
+function MobileBottomNav() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [loggedIn, setLoggedIn] = useState(false);
+  useEffect(() => {
+    const sync = async () => { const { data } = await supabase.auth.getSession(); setLoggedIn(Boolean(data.session)); };
+    void sync();
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => setLoggedIn(Boolean(session)));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  const path = location.pathname;
+  const visible = path === "/" || path === "/messages" || /^\/messages\/[^/]+$/.test(path) || path === "/add-ad" || path === "/my-ads" || path === "/account" || path === "/profile" || path === "/notifications" || path === "/app-guide";
+  if (!visible) return null;
+  const active = (target: string) => target === "/" ? path === "/" : path === target || (target === "/messages" && path.startsWith("/messages"));
+  const nav = (target: string) => navigate(target);
+  return (
+  <nav dir="rtl" className="fixed inset-x-0 bottom-0 z-[90] border-t border-slate-100 bg-white/95 px-2 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md md:hidden">
+
+    <style>{`
+      .sooq-nav-indicator {
+        position: absolute;
+        top: 2px;
+        bottom: 2px;
+        width: 20%;
+        border-radius: 17px;
+        background: linear-gradient(145deg, rgba(16,185,129,.13), rgba(5,150,105,.07));
+        border: 1px solid rgba(16,185,129,.08);
+        transition: right .55s cubic-bezier(.22,1,.36,1);
+        pointer-events: none;
+      }
+
+      .sooq-nav-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 32px;
+        border-radius: 15px;
+        transition: background .28s ease, color .28s ease;
+      }
+
+      .sooq-nav-icon.is-home { animation: sooqHome .72s cubic-bezier(.2,.8,.2,1) both; }
+      .sooq-nav-icon.is-chat { animation: sooqChat .72s ease both; }
+      .sooq-nav-icon.is-ads { animation: sooqAds .72s ease both; }
+      .sooq-nav-icon.is-user { animation: sooqUser .72s ease both; }
+      .sooq-nav-plus { animation: sooqPlus .65s cubic-bezier(.2,.8,.2,1) both; }
+
+      @keyframes sooqHome {
+        0% { transform: translateY(0) scale(1); }
+        35% { transform: translateY(-3px) scale(1.06) rotate(-3deg); }
+        65% { transform: translateY(1px) scale(.98) rotate(1deg); }
+        100% { transform: translateY(0) scale(1); }
+      }
+
+      @keyframes sooqChat {
+        0% { transform: scale(1) rotate(0); }
+        30% { transform: scale(1.07) rotate(-3deg); }
+        55% { transform: scale(.98) rotate(2deg); }
+        100% { transform: scale(1) rotate(0); }
+      }
+
+      @keyframes sooqAds {
+        0% { transform: rotate(0) translateY(0); }
+        30% { transform: rotate(-6deg) translateY(-2px); }
+        60% { transform: rotate(3deg) translateY(0); }
+        100% { transform: rotate(0) translateY(0); }
+      }
+
+      @keyframes sooqUser {
+        0% { transform: translateY(0) scale(1); }
+        35% { transform: translateY(-3px) scale(1.06); }
+        65% { transform: translateY(0) scale(.98); }
+        100% { transform: translateY(0) scale(1); }
+      }
+
+      @keyframes sooqPlus {
+        0% { transform: scale(1) rotate(0); }
+        45% { transform: scale(1.07) rotate(90deg); }
+        75% { transform: scale(.98) rotate(180deg); }
+        100% { transform: scale(1) rotate(180deg); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .sooq-nav-icon, .sooq-nav-plus, .sooq-nav-indicator {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    `}</style>
+
+    <div className="relative mx-auto grid max-w-xl grid-cols-5 items-end">
+
+      <span className="sooq-nav-indicator" style={{
+        right: active("/") ? "0%" :
+          active("/messages") ? "20%" :
+          active("/add-ad") ? "40%" :
+          active("/my-ads") ? "60%" : "80%"
+      }} />
+
+      {/* الرئيسية */}
+      <button type="button" onClick={() => nav("/")} aria-label="Home"
+        className={`relative z-10 flex min-w-0 flex-col items-center justify-center gap-1 py-1 transition-all duration-200 active:scale-[0.97] ${active("/") ? "text-emerald-700" : "text-slate-500 hover:text-emerald-600"}`}>
+        <span className={`sooq-nav-icon ${active("/") ? "is-home" : ""}`}>
+          <HomeIcon size={20} strokeWidth={active("/") ? 2.7 : 2} />
+        </span>
+        <span className={`text-[10px] transition-all duration-300 ${active("/") ? "font-black" : "font-semibold"}`}>&#x627;&#x644;&#x631;&#x626;&#x64A;&#x633;&#x64A;&#x629;</span>
+      </button>
+
+      {/* المحادثات */}
+      <button type="button" onClick={() => nav(loggedIn ? "/messages" : "/auth")} aria-label="Messages"
+        className={`relative z-10 flex min-w-0 flex-col items-center justify-center gap-1 py-1 transition-all duration-200 active:scale-[0.97] ${active("/messages") ? "text-emerald-700" : "text-slate-500 hover:text-emerald-600"}`}>
+        <span className={`sooq-nav-icon ${active("/messages") ? "is-chat" : ""}`}>
+          <MessageCircle size={20} strokeWidth={active("/messages") ? 2.7 : 2} />
+        </span>
+        <span className={`text-[10px] transition-all duration-300 ${active("/messages") ? "font-black" : "font-semibold"}`}>&#x627;&#x644;&#x645;&#x62D;&#x627;&#x62F;&#x62B;&#x627;&#x62A;</span>
+      </button>
+
+      {/* نشر إعلان */}
+      <button type="button" onClick={() => nav("/add-ad")} aria-label="Add advertisement"
+        className="relative z-10 -mt-6 flex min-w-0 flex-col items-center justify-center gap-1 text-emerald-700 transition-all duration-200 active:scale-[0.97]">
+        <span className={`sooq-nav-plus flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-white bg-gradient-to-br from-emerald-400 via-emerald-600 to-emerald-800 text-white shadow-[0_3px_10px_rgba(5,150,105,0.22)] ${active("/add-ad") ? "ring-2 ring-emerald-100" : ""}`}>
+          <Plus size={24} strokeWidth={2.4} />
+        </span>
+        <span className={`text-[10px] transition-all duration-300 ${active("/add-ad") ? "font-black" : "font-bold"}`}>&#x627;&#x646;&#x634;&#x631; &#x625;&#x639;&#x644;&#x627;&#x646;&#x643;</span>
+      </button>
+
+      {/* إعلاناتي */}
+      <button type="button" onClick={() => nav(loggedIn ? "/my-ads" : "/auth")} aria-label="My advertisements"
+        className={`relative z-10 flex min-w-0 flex-col items-center justify-center gap-1 py-1 transition-all duration-200 active:scale-[0.97] ${active("/my-ads") ? "text-emerald-700" : "text-slate-500 hover:text-emerald-600"}`}>
+        <span className={`sooq-nav-icon ${active("/my-ads") ? "is-ads" : ""}`}>
+          <Megaphone size={20} strokeWidth={active("/my-ads") ? 2.7 : 2} />
+        </span>
+        <span className={`text-[10px] transition-all duration-300 ${active("/my-ads") ? "font-black" : "font-semibold"}`}>&#x625;&#x639;&#x644;&#x627;&#x646;&#x627;&#x62A;&#x64A;</span>
+      </button>
+
+      {/* حسابي */}
+      <button type="button" onClick={() => nav("/account")} aria-label="My account"
+        className={`relative z-10 flex min-w-0 flex-col items-center justify-center gap-1 py-1 transition-all duration-200 active:scale-[0.97] ${active("/account") || active("/profile") ? "text-emerald-700" : "text-slate-500 hover:text-emerald-600"}`}>
+        <span className={`sooq-nav-icon ${active("/account") || active("/profile") ? "is-user" : ""}`}>
+          <UserRound size={20} strokeWidth={active("/account") || active("/profile") ? 2.7 : 2} />
+        </span>
+        <span className={`text-[10px] transition-all duration-300 ${active("/account") || active("/profile") ? "font-black" : "font-semibold"}`}>&#x62D;&#x633;&#x627;&#x628;&#x64A;</span>
+      </button>
+
+    </div>
+  </nav>
+);
 }
 
 // ==========================================
@@ -676,6 +819,9 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/my-ads" element={<MyAds />} />
           <Route path="/favorites" element={<Favorites />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/account" element={<Account />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/app-guide" element={<AppGuidePage />} />
           <Route path="/subscriptions" element={<Subscriptions />} />
           <Route path="/featured-ads" element={<PublicAds />} />
           <Route path="/regular-ads" element={<PublicAds />} />
@@ -691,15 +837,12 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/delivery-driver" element={<DeliveryDriver />} />
           <Route path="/store-subscription/:id" element={<StoreSubscription />} />
 <Route path="/store-subscription" element={<StoreSubscription />} />
-          <Route
-  path="/store-subscription"
-  element={<StoreSubscription />}
-/>
-          <Route
+<Route
             path="/featured-campaign/:adId"
             element={<FeaturedCampaign />}
           />
         </Routes>
+        <MobileBottomNav />
       </MaintenanceGuard>
 
       <CustomAlertHost />

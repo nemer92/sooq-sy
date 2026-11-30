@@ -471,7 +471,7 @@ export default function Messages() {
         <div className="flex flex-col items-center gap-4 rounded-3xl bg-white px-10 py-9 shadow-sm">
           <div className="h-11 w-11 animate-spin rounded-full border-4 border-emerald-100 border-t-emerald-600" />
           <p className="text-sm font-bold text-slate-600">
-            جارٍ تحميل المحادثة...
+            جارٍ تحميل المحادثات...
           </p>
         </div>
       </main>
@@ -637,13 +637,18 @@ export default function Messages() {
       {/* رأس الصفحة */}
       <header className="z-10 shrink-0 border-b border-slate-100 bg-white/95 shadow-sm backdrop-blur">
         <div className="mx-auto flex h-[62px] w-full max-w-5xl items-center justify-between px-4 sm:h-[70px] sm:px-6">
-          <Link
-            to="/"
+          <button
+            type="button"
+            onClick={() =>
+              window.history.state?.idx > 0
+                ? navigate(-1)
+                : navigate("/messages")
+            }
             className="flex items-center gap-2 rounded-xl px-2 py-2 text-sm font-bold text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700"
           >
             <ArrowRight size={20} />
-            <span className="hidden sm:inline">الرئيسية</span>
-          </Link>
+            <span className="hidden sm:inline">{ "\u0631\u062C\u0648\u0639" }</span>
+          </button>
 
           <Link
             to="/"

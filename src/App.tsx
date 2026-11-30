@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useState, useCallback } from "react";
 import type { FormEvent } from "react";
 import Donations from "./Donations";
@@ -433,6 +433,7 @@ const [accountVerificationRequestsError, setAccountVerificationRequestsError] =
   const [teamDraftActionLoading, setTeamDraftActionLoading] = useState<string | null>(null);
   const [archivedAds, setArchivedAds] = useState<Ad[]>([]);
   const [archivedAdsLoading, setArchivedAdsLoading] = useState(false);
+  const [deleteArchivedAdsLoading, setDeleteArchivedAdsLoading] = useState(false);
   const reportStats = {
   all: reports.length,
   pending: reports.filter((r) => r.status === "pending").length,
@@ -1382,6 +1383,50 @@ const loadArchivedAds = useCallback(async () => {
 }, []);
 
 
+async function deleteAllArchivedAds() {
+  const confirmed = await window.sooqConfirm(
+    "هل أنت متأكد من حذف جميع الإعلانات المؤرشفة غير المرتبطة بطلبات شراء أو توصيل؟ سيتم تسجيل صورها في طابور التنظيف لحذفها لاحقاً، ولا يمكن التراجع عن حذف الإعلانات."
+  );
+
+  if (!confirmed) return;
+
+  setDeleteArchivedAdsLoading(true);
+
+  try {
+    const { data, error } = await supabase.functions.invoke(
+      "admin-delete-archived-ads"
+    );
+
+    if (error) throw error;
+
+    if (!data || data.success !== true) {
+      throw new Error("لم يتم تأكيد نجاح عملية الحذف.");
+    }
+
+    const deleted = Number(data.deletedAdsCount ?? 0);
+    const remaining = Number(data.skippedAdsCount ?? 0);
+    const queuedImages = Number(data.queuedImagesCount ?? 0);
+
+    const message =
+      `تم حذف ${deleted} إعلان مؤرشف.\n` +
+      `الإعلانات التي بقيت مؤرشفة: ${remaining}.\n` +
+      `الصور التي أُضيفت لطابور التنظيف: ${queuedImages}.\n` +
+      `سيتم تنظيف الصور لاحقاً بواسطة خدمة التنظيف المجدولة.`;
+
+    window.alert(message);
+  } catch (error) {
+    console.error("خطأ حذف الإعلانات المؤرشفة:", error);
+
+    window.alert(
+      error instanceof Error
+        ? error.message
+        : "تعذر حذف الإعلانات المؤرشفة."
+    );
+  } finally {
+    await loadArchivedAds();
+    setDeleteArchivedAdsLoading(false);
+  }
+}
 useEffect(() => {
   if (admin && activeMenu === "إدارة الإعلانات") {
     loadApprovedAds();
@@ -7011,14 +7056,27 @@ function getSubCategories(categoryId: number) {
         </p>
       </div>
 
-      <button
-        className="refresh-button"
-        onClick={loadArchivedAds}
-        disabled={archivedAdsLoading}
-      >
-        <RefreshCw size={17} />
-        تحديث
-      </button>
+      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+        <button
+          className="refresh-button"
+          onClick={loadArchivedAds}
+          disabled={archivedAdsLoading || deleteArchivedAdsLoading}
+        >
+          <RefreshCw size={17} />
+          تحديث
+        </button>
+
+        <button
+          className="refresh-button"
+          onClick={deleteAllArchivedAds}
+          disabled={deleteArchivedAdsLoading || archivedAdsLoading}
+          style={{ background: "#dc2626", color: "#fff" }}
+        >
+          {deleteArchivedAdsLoading
+            ? "جاري حذف الإعلانات..."
+            : "حذف جميع الإعلانات المؤرشفة"}
+        </button>
+      </div>
     </div>
 
     {archivedAdsLoading ? (
@@ -10504,6 +10562,13 @@ function CityFormModal({
   );
 }
 export default App;
+
+
+
+
+
+
+
 
 
 

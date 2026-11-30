@@ -395,13 +395,24 @@ export default function MyAds() {
               </p>
             </div>
 
-            <Link
-              to="/add-ad"
-              className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold leading-none text-white shadow-sm transition hover:bg-emerald-700 sm:px-5 sm:py-3 sm:text-sm"
-            >
-              <Plus size={17} />
-              أضف إعلاناً جديداً
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                to="/my-sales"
+                state={{ from: "/my-ads" }}
+                className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-[11px] font-semibold leading-none text-blue-700 transition hover:bg-blue-100 sm:px-4 sm:py-3 sm:text-sm"
+              >
+                <Store size={17} />
+                مبيعاتي وطلبات الشراء
+              </Link>
+
+              <Link
+                to="/add-ad"
+                className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold leading-none text-white shadow-sm transition hover:bg-emerald-700 sm:px-5 sm:py-3 sm:text-sm"
+              >
+                <Plus size={17} />
+                أضف إعلاناً جديداً
+              </Link>
+            </div>
           </div>
 
           {!loading && !error && (

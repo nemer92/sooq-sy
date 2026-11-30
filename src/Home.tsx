@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { supabase } from "./lib/supabase";
 import { loadAdsCached, subscribeToAdsUpdates, invalidateAdsCache } from "./lib/adCache";
 import { useNavigate } from "react-router-dom";
@@ -169,6 +169,25 @@ const [favoriteAdIds, setFavoriteAdIds] = useState<string[]>([]);
 const [notifications, setNotifications] = useState<any[]>([]);
 const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
 const [showNotifications, setShowNotifications] = useState(false);
+const [isClosingNotifications, setIsClosingNotifications] = useState(false);
+
+const closeNotifications = () => {
+  setIsClosingNotifications(true);
+  window.setTimeout(() => {
+    setShowNotifications(false);
+    setIsClosingNotifications(false);
+  }, 220);
+};
+
+const toggleNotifications = () => {
+  if (showNotifications) {
+    closeNotifications();
+  } else {
+    setIsClosingNotifications(false);
+    setShowNotifications(true);
+  }
+};
+
 const [hasUnreadSupport, setHasUnreadSupport] = useState(false);
 const [deleteTarget, setDeleteTarget] = useState<{
   type: "one" | "all";
@@ -1285,7 +1304,7 @@ const matchesCondition = selectedConditions.includes(
           {/* الإشعارات */}
           <div className="absolute left-3 top-3 z-[80]">
             <button
-              onClick={() => setShowNotifications(!showNotifications)}
+              onClick={toggleNotifications}
               aria-label="الإشعارات"
               title="الإشعارات"
               className={`relative flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-200 ${showNotifications ? "bg-emerald-50 text-emerald-700" : "text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"}`}
@@ -1299,7 +1318,7 @@ const matchesCondition = selectedConditions.includes(
             </button>
 
             {showNotifications && (
-              <div className="absolute left-0 top-full z-[70] mt-3 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_16px_50px_rgba(15,23,42,0.14)] animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className={`absolute left-0 top-full z-[70] mt-3 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_16px_50px_rgba(15,23,42,0.14)] sooq-notification-panel ${isClosingNotifications ? "is-closing" : ""}`}>
                 <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-3.5">
                   <div className="flex items-center gap-2">
                     <div className="rounded-lg bg-emerald-100 p-2 text-emerald-700">
@@ -1362,7 +1381,7 @@ const matchesCondition = selectedConditions.includes(
                 await markNotificationAsRead(item.id);
               }
 
-              setShowNotifications(false);
+              closeNotifications();
 
               if (notification?.title === "طلب شراء جديد" || notification?.body?.startsWith("لديك طلب شراء جديد للإعلان:")) {
                 navigate("/my-sales");
@@ -1726,11 +1745,11 @@ const matchesCondition = selectedConditions.includes(
 
 {showNotifications && (
   <div
-    className="fixed inset-0 z-[100] flex items-start justify-center bg-slate-950/45 px-3 pt-14 backdrop-blur-sm md:hidden sm:px-4 sm:pt-20"
-    onClick={() => setShowNotifications(false)}
+    className={`fixed inset-0 z-[100] flex items-start justify-center bg-slate-950/45 px-3 pt-14 backdrop-blur-sm md:hidden sm:px-4 sm:pt-20 sooq-notification-backdrop ${isClosingNotifications ? "is-closing" : ""}`}
+    onClick={() => closeNotifications()}
   >
     <div
-      className="w-full max-w-md overflow-hidden rounded-[26px] border border-white/80 bg-[#f8faf9] shadow-[0_24px_80px_rgba(15,23,42,0.22)] animate-in fade-in slide-in-from-top-3 duration-200"
+      className={`w-full max-w-md overflow-hidden rounded-[26px] border border-white/80 bg-[#f8faf9] shadow-[0_24px_80px_rgba(15,23,42,0.22)] sooq-notification-panel ${isClosingNotifications ? "is-closing" : ""}`}
       onClick={(e) => e.stopPropagation()}
     >
       {/* رأس النافذة */}
@@ -1756,7 +1775,7 @@ const matchesCondition = selectedConditions.includes(
 
           <button
             type="button"
-            onClick={() => setShowNotifications(false)}
+            onClick={() => closeNotifications()}
             aria-label="إغلاق الإشعارات"
             className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition hover:bg-white/20 active:scale-95"
           >
@@ -1800,7 +1819,7 @@ const matchesCondition = selectedConditions.includes(
                   await markNotificationAsRead(item.id);
                 }
 
-                setShowNotifications(false);
+                closeNotifications();
 
                 if (notification?.title === "طلب شراء جديد" || notification?.body?.startsWith("لديك طلب شراء جديد للإعلان:")) {
                   navigate("/my-sales");
@@ -1932,7 +1951,7 @@ onClick={(e) => {
 
         <button
           type="button"
-          onClick={() => setShowNotifications(false)}
+          onClick={() => closeNotifications()}
           className="w-full rounded-xl bg-slate-50 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700"
         >
           إغلاق الإشعارات
@@ -2127,7 +2146,7 @@ onClick={(e) => {
   رسالة وسط البرنامج
 </div>  */}
         <section
-  className="relative mt-7 overflow-hidden rounded-3xl bg-gradient-to-l from-emerald-950 via-emerald-800 to-emerald-600 px-7 py-12 text-white md:px-14 md:py-16"
+  className="relative mt-7 overflow-hidden rounded-3xl bg-gradient-to-l from-emerald-950 via-emerald-800 to-emerald-600 px-7 py-7 text-white md:px-14 md:py-10"
   style={
     heroImageUrl
       ? {
@@ -2210,6 +2229,75 @@ onClick={(e) => {
       @keyframes starPulse {
         0%, 100% { transform: scale(1) rotate(0deg); }
         50% { transform: scale(1.18) rotate(12deg); }
+      }
+      /* حركات نافذة الإشعارات */
+      @keyframes sooqNotifOpen {
+        0% {
+          opacity: 0;
+          transform: scale(.06);
+        }
+        65% {
+          opacity: 1;
+          transform: scale(1.025);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      @keyframes sooqNotifClose {
+        0% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(.06);
+        }
+      }
+
+      @keyframes sooqNotifBackdropIn {
+        from { opacity: 0; }
+        to   { opacity: 1; }
+      }
+
+      @keyframes sooqNotifBackdropOut {
+        from { opacity: 1; }
+        to   { opacity: 0; }
+      }
+
+      .sooq-notification-panel {
+        transform-origin: 20px -44px;
+        animation: sooqNotifOpen 260ms cubic-bezier(.2,.8,.2,1) both;
+        will-change: transform, opacity;
+      }
+
+      
+      @media (min-width: 768px) {
+        .sooq-notification-panel {
+          transform-origin: 20px -40px;
+        }
+      }
+      .sooq-notification-panel.is-closing {
+        animation: sooqNotifClose 220ms cubic-bezier(.4,0,1,1) both;
+      }
+
+      .sooq-notification-backdrop {
+        animation: sooqNotifBackdropIn 220ms ease both;
+      }
+
+      .sooq-notification-backdrop.is-closing {
+        animation: sooqNotifBackdropOut 220ms ease both;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .sooq-notification-panel,
+        .sooq-notification-panel.is-closing,
+        .sooq-notification-backdrop,
+        .sooq-notification-backdrop.is-closing {
+          animation-duration: 1ms !important;
+        }
       }
     `}
   </style>
@@ -3340,6 +3428,8 @@ onClick={(e) => {
     </div>
   );
 }
+
+
 
 
 

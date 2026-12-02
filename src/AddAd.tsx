@@ -618,13 +618,13 @@ export default function AddAd() {
     }
   }
   const inputClass =
-    "w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10";
+    "w-full rounded-2xl border border-slate-200/90 bg-white px-4 py-3.5 text-sm font-medium text-slate-800 shadow-[0_2px_8px_rgba(15,23,42,0.025)] outline-none transition duration-200 placeholder:font-normal placeholder:text-slate-400 hover:border-emerald-300 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10";
 
   const labelClass =
-    "mb-2.5 block text-sm font-bold text-slate-700";
+    "mb-2.5 block text-sm font-extrabold text-slate-700";
 
   const sectionClass =
-    "rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-6";
+    "rounded-[1.75rem] border border-white bg-white p-5 shadow-[0_14px_40px_rgba(15,23,42,0.055)] ring-1 ring-slate-200/60 sm:p-7";
 
   const selectedQuotaRemaining = requestedFeatured
     ? storeQuota?.featuredRemaining ?? 0
@@ -634,7 +634,7 @@ export default function AddAd() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f7f9f8] px-4"
+        className="flex min-h-screen items-center justify-center bg-[#f3f8f5] px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-4"
       >
         <div className="flex flex-col items-center gap-3 rounded-2xl bg-white px-10 py-8 shadow-sm">
           <RefreshCw size={28} className="animate-spin text-emerald-600" />
@@ -650,7 +650,7 @@ export default function AddAd() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f7f9f8] px-4"
+        className="flex min-h-screen items-center justify-center bg-[#f3f8f5] px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-4"
       >
         <div className="w-full max-w-md rounded-3xl border border-slate-100 bg-white p-8 text-center shadow-sm">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
@@ -681,13 +681,13 @@ export default function AddAd() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f7f9f8] pb-12"
+      className="min-h-screen bg-[radial-gradient(ellipse_at_50%_0%,rgba(16,185,129,0.12),transparent_38%),linear-gradient(180deg,#f3f8f5_0%,#f7f9f8_42%,#f1f5f3_100%)] pb-[calc(7.5rem+env(safe-area-inset-bottom))] md:pb-16"
     >
-      <header className="sticky top-0 z-30 border-b border-slate-100 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4 sm:px-6">
+      <header className="sticky top-0 z-30 border-b border-white/80 bg-white/85 shadow-[0_5px_25px_rgba(15,23,42,0.045)] backdrop-blur-xl">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3.5 sm:px-6 sm:py-4">
           <Link
             to={selectedStoreId ? `/store/${selectedStoreId}` : "/"}
-            className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-slate-500 transition hover:bg-emerald-50 hover:text-emerald-700"
+            className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-600 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
           >
             <ArrowRight size={19} />
             <span>
@@ -699,51 +699,50 @@ export default function AddAd() {
             <span className="text-xl font-black tracking-tight text-emerald-700">
               Sooq.sy
             </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm shadow-emerald-200">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-800 text-white shadow-lg shadow-emerald-800/20">
               <Store size={19} />
             </span>
           </Link>
         </div>
       </header>
 
-      <div className="mx-auto max-w-3xl px-4 pt-7 sm:px-6 sm:pt-10">
-        <div className="mb-7">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
-            <Sparkles size={14} />
-            <span>سوقك أقرب وأسهل</span>
-          </div>
-
-          <h1 className="text-2xl font-black leading-tight text-slate-900 sm:text-3xl">
-            {listingType === "donation"
-              ? "أضف تبرعاً جديداً"
-              : selectedStoreId
-                ? "إضافة منتج للمتجر"
-                : "أضف إعلانك الجديد"}
-          </h1>
-
-          <p className="mt-2 max-w-xl text-sm leading-7 text-slate-500">
-            {listingType === "donation"
-              ? "شارك غرضاً لم تعد بحاجة إليه، وساعد شخصاً آخر على الاستفادة منه."
-              : selectedStoreId
-                ? "أضف منتجاً جديداً إلى متجرك ليصل إلى المهتمين."
-                : "املأ تفاصيل إعلانك وأضف الصور، ودع إعلانك يصل إلى الأشخاص المهتمين."}
-          </p>
-
-          <div className="mt-5 flex items-center gap-2">
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-emerald-100">
-              <div className="h-full w-full rounded-full bg-emerald-500" />
+      <div className="mx-auto max-w-3xl px-4 pt-5 sm:px-6 sm:pt-9">
+        <div className="relative mb-6 overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-950 via-emerald-800 to-emerald-600 px-5 py-7 text-white shadow-[0_22px_55px_rgba(6,95,70,0.22)] sm:mb-8 sm:px-8 sm:py-9">
+          <div className="pointer-events-none absolute -left-12 -top-16 h-56 w-56 rounded-full border-[28px] border-white/[0.055]" />
+          <div className="pointer-events-none absolute -bottom-24 right-1/3 h-56 w-56 rounded-full bg-emerald-300/10 blur-2xl" />
+          <div className="relative">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-bold text-emerald-50 backdrop-blur">
+              <Sparkles size={14} />
+              <span>سوقك أقرب وأسهل</span>
             </div>
-            <span className="text-xs font-bold text-emerald-700">
-              نموذج إضافة إعلان
-            </span>
+            <h1 className="text-2xl font-black leading-tight tracking-tight sm:text-3xl">
+              {listingType === "donation"
+                ? "أضف تبرعاً جديداً"
+                : selectedStoreId
+                  ? "إضافة منتج للمتجر"
+                  : "أضف إعلانك الجديد"}
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-7 text-emerald-50/90 sm:text-base">
+              {listingType === "donation"
+                ? "شارك غرضاً لم تعد بحاجة إليه، وساعد شخصاً آخر على الاستفادة منه."
+                : selectedStoreId
+                  ? "أضف منتجاً جديداً إلى متجرك ليصل إلى المهتمين."
+                  : "أكمل تفاصيل إعلانك وأضف الصور، وخلي منتجك يوصل للمهتمين بسهولة."}
+            </p>
+            <div className="mt-7 flex items-center gap-3">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/20">
+                <div className="h-full w-full rounded-full bg-gradient-to-l from-lime-300 to-white" />
+              </div>
+              <span className="shrink-0 text-xs font-bold text-white/90">نموذج إضافة إعلان</span>
+            </div>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {listingType === "sale" && stores.length > 0 && (
-            <section className="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-sm">
-              <div className="flex items-center gap-3 border-b border-emerald-50 bg-emerald-50/60 px-5 py-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+            <section className="overflow-hidden rounded-[1.75rem] border border-emerald-100/80 bg-white shadow-[0_14px_40px_rgba(15,23,42,0.06)] ring-1 ring-white">
+              <div className="flex items-center gap-3 border-b border-emerald-100/70 bg-gradient-to-l from-emerald-50 via-white to-white px-5 py-5 sm:px-7">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-800 shadow-sm ring-4 ring-emerald-50">
                   <Store size={20} />
                 </div>
                 <div>
@@ -775,7 +774,7 @@ export default function AddAd() {
                 </select>
 
                 {selectedStoreId && (
-                  <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/50 p-4">
+                  <div className="mt-4 rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50/90 to-white p-4 sm:p-5">
                     {quotaLoading ? (
                       <div className="flex items-center gap-2 text-sm text-slate-500">
                         <RefreshCw size={16} className="animate-spin" />
@@ -919,8 +918,8 @@ export default function AddAd() {
           )}
 
           <section className={sectionClass}>
-            <div className="mb-5 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+            <div className="mb-6 flex items-center gap-3 border-b border-slate-100 pb-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-700 ring-4 ring-blue-50/70">
                 <Package size={20} />
               </div>
               <div>
@@ -983,8 +982,8 @@ export default function AddAd() {
           </section>
 
           <section className={sectionClass}>
-            <div className="mb-5 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+            <div className="mb-6 flex items-center gap-3 border-b border-slate-100 pb-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-violet-700 ring-4 ring-violet-50/70">
                 <MapPin size={20} />
               </div>
               <div>
@@ -1123,8 +1122,8 @@ export default function AddAd() {
           </section>
 
           <section className={sectionClass}>
-            <div className="mb-5 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+            <div className="mb-6 flex items-center gap-3 border-b border-slate-100 pb-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-700 ring-4 ring-amber-50/70">
                 <CircleDollarSign size={21} />
               </div>
               <div>
@@ -1227,7 +1226,7 @@ export default function AddAd() {
           <section className={sectionClass}>
             <div className="mb-5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 text-sky-700 ring-4 ring-sky-50/70">
                   <ImagePlus size={21} />
                 </div>
                 <div>
@@ -1246,7 +1245,7 @@ export default function AddAd() {
             </div>
 
             {images.length < 3 && (
-              <label className="group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 px-5 py-9 text-center transition hover:border-emerald-400 hover:bg-emerald-50/40">
+              <label className="group flex cursor-pointer flex-col items-center justify-center rounded-[1.75rem] border-2 border-dashed border-emerald-200 bg-gradient-to-b from-emerald-50/60 to-white px-5 py-10 text-center transition duration-200 hover:border-emerald-500 hover:bg-emerald-50">
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-emerald-600 shadow-sm transition group-hover:scale-105">
                   <UploadCloud size={27} />
                 </div>
@@ -1330,7 +1329,7 @@ export default function AddAd() {
             </div>
           )}
 
-          <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:p-5">
+          <div className="rounded-[1.75rem] border border-white bg-white p-4 shadow-[0_14px_40px_rgba(15,23,42,0.06)] ring-1 ring-slate-200/60 sm:p-6">
             <button
               type="submit"
               disabled={
@@ -1341,7 +1340,7 @@ export default function AddAd() {
                 (!!selectedStoreId &&
                   (!storeQuota?.active || selectedQuotaRemaining <= 0))
               }
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-4 text-base font-black text-white shadow-lg shadow-emerald-600/15 transition hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-emerald-700/20 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-l from-emerald-800 via-emerald-700 to-emerald-500 px-5 py-4 text-base font-black text-white shadow-[0_12px_28px_rgba(5,150,105,0.25)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_rgba(5,150,105,0.3)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
             >
               {saving ? (
                 <>

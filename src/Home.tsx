@@ -1214,8 +1214,8 @@ const matchesCondition = selectedConditions.includes(
 
   return (
     <div dir="rtl" className="min-h-screen bg-[#f7f8fa] pb-[calc(6rem+env(safe-area-inset-bottom))] text-slate-800 md:pb-0">
-{/* 
-      <button
+
+      {/* <button
   onClick={() => navigate("/device-key-test")}
   className="fixed bottom-24 right-4 z-[99999] rounded-xl bg-red-600 px-4 py-3 font-bold text-white shadow-lg"
 >
@@ -1257,7 +1257,7 @@ const matchesCondition = selectedConditions.includes(
 
 
 
-<header className="relative sticky top-0 z-50 border-b border-slate-200/70 bg-white/95 shadow-[0_2px_18px_rgba(15,23,42,0.035)] backdrop-blur-xl">
+<header className="relative sticky top-0 z-50 border-b border-emerald-100/70 bg-white/95 shadow-[0_2px_18px_rgba(15,23,42,0.035)] backdrop-blur-xl">
   <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr] items-center gap-x-5 gap-y-4 px-3 py-3 sm:px-5 md:grid-cols-[auto_minmax(0,1fr)] md:gap-x-6 md:py-4">
 
     {/* الشعار */}
@@ -1266,194 +1266,208 @@ const matchesCondition = selectedConditions.includes(
       className="group flex min-w-0 items-center gap-2.5 md:col-start-1 md:row-start-1"
     >
 
-<div className="group flex shrink-0 items-center gap-3">
+      <div className="group flex shrink-0 items-center gap-3">
 
-  {/* اللوغو على اليسار */}
-  <div className="order-1 shrink-0 rounded-2xl bg-emerald-50 p-1 shadow-sm ring-1 ring-emerald-100/80 transition duration-300 group-hover:scale-[1.03] group-hover:shadow-md">
-<img
-  src="/app-icon.png?v=1"
-  alt="Sooq.Sy"
-  className="h-10 w-10 rounded-xl object-contain sm:h-11 sm:w-11"
-/>
-  </div>
+        {/* اللوغو على اليسار */}
+        <div className="order-1 shrink-0 rounded-2xl bg-emerald-50 p-1 shadow-sm ring-1 ring-emerald-100/80 transition duration-300 group-hover:scale-[1.03] group-hover:shadow-md">
+          <img
+            src="/app-icon.png?v=1"
+            alt="Sooq.Sy"
+            className="h-10 w-10 rounded-xl object-contain sm:h-11 sm:w-11"
+          />
+        </div>
 
-  {/* اسم الموقع والوصف */}
-  <div className="order-2 flex min-w-0 flex-col justify-center">
-    <div className="group relative inline-flex w-fit items-center">
-      <span className="absolute -inset-2 rounded-2xl bg-emerald-400/10 blur-lg animate-pulse" />
+        {/* اسم الموقع والوصف */}
+        <div className="order-2 flex min-w-0 flex-col justify-center">
+          <div className="group relative inline-flex w-fit items-center">
+            <span className="absolute -inset-2 rounded-2xl bg-emerald-400/10 blur-lg animate-pulse" />
 
-      <h1
-        dir="ltr"
-        className="relative bg-gradient-to-r from-emerald-700 via-teal-500 to-emerald-700 bg-clip-text text-xl font-black tracking-tight text-transparent drop-shadow-sm animate-[softFloat_3s_ease-in-out_infinite] sm:text-2xl"
-      >
-        {siteName}
-      </h1>
+            <h1
+              dir="ltr"
+              className="relative bg-gradient-to-r from-emerald-700 via-teal-500 to-emerald-700 bg-clip-text text-xl font-black tracking-tight text-transparent drop-shadow-sm animate-[softFloat_3s_ease-in-out_infinite] sm:text-2xl"
+            >
+              {siteName}
+            </h1>
 
-      <span className="absolute -right-2 -top-1 h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.7)] animate-ping" />
-    </div>
+            <span className="absolute -right-2 -top-1 h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.7)] animate-ping" />
+          </div>
 
-    <p className="mt-0.5 truncate text-[9px] font-medium text-slate-400 sm:text-[10px]">
-      السوق السوري للإعلانات المبوبة
-    </p>
-  </div>
+          <p className="mt-0.5 truncate text-[9px] font-medium text-emerald-600 sm:text-[10px]">
+            السوق السوري للإعلانات المبوبة
+          </p>
+        </div>
 
-</div>
-
+      </div>
     </a>
 
-          {/* الإشعارات */}
-          <div className="absolute left-3 top-3 z-[80]">
-            <button
-              onClick={toggleNotifications}
-              aria-label="الإشعارات"
-              title="الإشعارات"
-              className={`relative flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-200 ${showNotifications ? "bg-emerald-50 text-emerald-700" : "text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"}`}
-            >
-              <Bell size={21} className="transition-transform hover:rotate-[-10deg]" />
-              {unreadNotificationsCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-rose-500 px-1 text-[9px] font-bold text-white shadow-sm">
-                  {unreadNotificationsCount}
-                </span>
-              )}
-            </button>
-
-            {showNotifications && (
-              <div className={`absolute left-0 top-full z-[70] mt-3 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_16px_50px_rgba(15,23,42,0.14)] sooq-notification-panel ${isClosingNotifications ? "is-closing" : ""}`}>
-                <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-3.5">
-                  <div className="flex items-center gap-2">
-                    <div className="rounded-lg bg-emerald-100 p-2 text-emerald-700">
-                      <Bell size={16} />
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-bold text-slate-800">الإشعارات</h3>
-                      <p className="mt-0.5 text-[10px] text-slate-400">
-                        آخر التحديثات والتنبيهات
-                      </p>
-                    </div>
-                  </div>
-                  {unreadNotificationsCount > 0 && (
-                    <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-bold text-rose-600">
-                      {unreadNotificationsCount} جديد
-                    </span>
-                  )}
-                </div>
-
-                <div className="max-h-[420px] overflow-y-auto">
-                  {notifications.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center px-5 py-10 text-center">
-                      <div className="mb-3 rounded-2xl bg-slate-100 p-3 text-slate-400">
-                        <Bell size={23} />
-                      </div>
-                      <p className="text-sm font-semibold text-slate-600">
-                        لا توجد إشعارات حالياً
-                      </p>
-                      <p className="mt-1 text-xs text-slate-400">
-                        ستظهر تحديثاتك الجديدة هنا
-                      </p>
-                    </div>
-
-) : (
-  notifications.map((item: any) => {
-    const notification = Array.isArray(item.notifications)
-      ? item.notifications[0]
-      : item.notifications;
-
-    return (
-      <div
-        key={item.id}
-        className={`border-b border-slate-100/80 p-4 transition-colors duration-200 ${
-          !item.read_at ? "bg-emerald-50/70" : "bg-white"
+    {/* الإشعارات */}
+    <div className="absolute left-3 top-3 z-[80]">
+      <button
+        type="button"
+        onClick={toggleNotifications}
+        aria-label="الإشعارات"
+        title="الإشعارات"
+        className={`group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-all duration-200 active:scale-95 ${
+          showNotifications
+            ? "border-emerald-200 bg-emerald-100 text-emerald-700 shadow-sm"
+            : "border-emerald-100 bg-emerald-50/70 text-emerald-700 hover:border-emerald-200 hover:bg-emerald-100 hover:shadow-sm"
         }`}
       >
-        <div className="flex items-start gap-2.5">
-          <span
-            className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-              !item.read_at ? "bg-emerald-500" : "bg-transparent"
-            }`}
-          />
+        <Bell
+          size={20}
+          strokeWidth={2}
+          className={`transition-transform duration-200 ${
+            showNotifications
+              ? "scale-105"
+              : "group-hover:-rotate-12 group-hover:scale-105"
+          }`}
+        />
 
-          <div
-            role="button"
-            tabIndex={0}
-            className="min-w-0 flex-1 cursor-pointer"
-            onClick={async () => {
-              if (!item.read_at) {
-                await markNotificationAsRead(item.id);
-              }
+        {unreadNotificationsCount > 0 && (
+          <span className="absolute -right-1 -top-1 flex h-[19px] min-w-[19px] items-center justify-center rounded-full border-2 border-white bg-rose-500 px-1 text-[9px] font-black leading-none text-white shadow-sm">
+            {unreadNotificationsCount > 99
+              ? "99+"
+              : unreadNotificationsCount}
+          </span>
+        )}
+      </button>
 
-              closeNotifications();
-
-              if (notification?.title === "طلب شراء جديد" || notification?.body?.startsWith("لديك طلب شراء جديد للإعلان:")) {
-                navigate("/my-sales");
-                return;
-              }
-              const link = notification?.link;
-              if (!link) return;
-
-              try {
-                const url = new URL(link, window.location.origin);
-                const isOwnHost =
-                  url.origin === window.location.origin ||
-                  url.hostname === "sooq-sy.pages.dev" ||
-                  url.hostname === "nemer92.github.io";
-
-                if (!isOwnHost) {
-                  window.open(link, "_blank", "noopener,noreferrer");
-                  return;
-                }
-
-                const adMatch = url.pathname.match(/\/ad\/([^/]+)\/?$/i);
-
-                if (adMatch) {
-                  navigate(`/ad/${encodeURIComponent(adMatch[1])}`);
-                } else {
-                  navigate(url.pathname + url.search + url.hash);
-                }
-              } catch (error) {
-                console.error("Invalid notification link:", error);
-              }
-            }}
-          >
-            <p className="text-sm font-bold text-slate-800">
-              {notification?.title}
-            </p>
-
-            <p className="mt-1 whitespace-pre-line text-sm leading-7 text-slate-600">
-              {notification?.body}
-            </p>
-
-            <p className="mt-2 text-[10px] font-medium text-slate-400">
-              {new Date(item.created_at).toLocaleString("ar")}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            title="حذف الإشعار"
-            aria-label="حذف الإشعار"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setDeleteTarget({ type: "one", id: item.id });
-            }}
-            className="relative z-20 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-600 shadow-sm active:scale-90"
-          >
-            <Trash2 size={18} />
-          </button>
-        </div>
-      </div>
-    );
-  })
-)}
-
-                 
-                </div>
+      {showNotifications && (
+        <div className={`absolute left-0 top-full z-[70] mt-3 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-2xl border border-emerald-100/80 bg-white shadow-[0_16px_50px_rgba(15,23,42,0.14)] sooq-notification-panel ${isClosingNotifications ? "is-closing" : ""}`}>
+          <div className="flex items-center justify-between border-b border-emerald-100 bg-emerald-50/70 px-4 py-3.5">
+            <div className="flex items-center gap-2">
+              <div className="rounded-lg bg-emerald-100 p-2 text-emerald-700">
+                <Bell size={16} />
               </div>
+              <div>
+                <h3 className="text-sm font-bold text-emerald-950">الإشعارات</h3>
+                <p className="mt-0.5 text-[10px] text-emerald-600">
+                  آخر التحديثات والتنبيهات
+                </p>
+              </div>
+            </div>
+
+            {unreadNotificationsCount > 0 && (
+              <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-bold text-rose-600">
+                {unreadNotificationsCount} جديد
+              </span>
             )}
-
-
-
           </div>
+
+          <div className="max-h-[420px] overflow-y-auto">
+            {notifications.length === 0 ? (
+              <div className="flex flex-col items-center justify-center px-5 py-10 text-center">
+                <div className="mb-3 rounded-2xl bg-emerald-50 p-3 text-emerald-500">
+                  <Bell size={23} />
+                </div>
+                <p className="text-sm font-semibold text-emerald-800">
+                  لا توجد إشعارات حالياً
+                </p>
+                <p className="mt-1 text-xs text-emerald-500">
+                  ستظهر تحديثاتك الجديدة هنا
+                </p>
+              </div>
+            ) : (
+              notifications.map((item: any) => {
+                const notification = Array.isArray(item.notifications)
+                  ? item.notifications[0]
+                  : item.notifications;
+
+                return (
+                  <div
+                    key={item.id}
+                    className={`border-b border-emerald-100/80 p-4 transition-colors duration-200 ${
+                      !item.read_at ? "bg-emerald-50/70" : "bg-white"
+                    }`}
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <span
+                        className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
+                          !item.read_at ? "bg-emerald-500" : "bg-transparent"
+                        }`}
+                      />
+
+                      <div
+                        role="button"
+                        tabIndex={0}
+                        className="min-w-0 flex-1 cursor-pointer"
+                        onClick={async () => {
+                          if (!item.read_at) {
+                            await markNotificationAsRead(item.id);
+                          }
+
+                          closeNotifications();
+
+                          if (
+                            notification?.title === "طلب شراء جديد" ||
+                            notification?.body?.startsWith("لديك طلب شراء جديد للإعلان:")
+                          ) {
+                            navigate("/my-sales");
+                            return;
+                          }
+
+                          const link = notification?.link;
+                          if (!link) return;
+
+                          try {
+                            const url = new URL(link, window.location.origin);
+                            const isOwnHost =
+                              url.origin === window.location.origin ||
+                              url.hostname === "sooq-sy.pages.dev" ||
+                              url.hostname === "nemer92.github.io";
+
+                            if (!isOwnHost) {
+                              window.open(link, "_blank", "noopener,noreferrer");
+                              return;
+                            }
+
+                            const adMatch = url.pathname.match(/\/ad\/([^/]+)\/?$/i);
+
+                            if (adMatch) {
+                              navigate(`/ad/${encodeURIComponent(adMatch[1])}`);
+                            } else {
+                              navigate(url.pathname + url.search + url.hash);
+                            }
+                          } catch (error) {
+                            console.error("Invalid notification link:", error);
+                          }
+                        }}
+                      >
+                        <p className="text-sm font-bold text-emerald-950">
+                          {notification?.title}
+                        </p>
+
+                        <p className="mt-1 whitespace-pre-line text-sm leading-7 text-emerald-800">
+                          {notification?.body}
+                        </p>
+
+                        <p className="mt-2 text-[10px] font-medium text-emerald-500">
+                          {new Date(item.created_at).toLocaleString("ar")}
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        title="حذف الإشعار"
+                        aria-label="حذف الإشعار"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setDeleteTarget({ type: "one", id: item.id });
+                        }}
+                        className="relative z-20 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-600 shadow-sm active:scale-90"
+                      >
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+    </div>
 
     {/* روابط الحساب - الكمبيوتر */}
     <div className="hidden min-w-0 flex-wrap items-center justify-end gap-1.5 lg:gap-2 md:col-start-2 md:row-start-1 md:flex">
@@ -1469,102 +1483,99 @@ const matchesCondition = selectedConditions.includes(
 
           <button
             onClick={() => navigate("/profile")}
-            className="group flex items-center gap-2 whitespace-nowrap rounded-xl px-2.5 py-2.5 text-sm font-semibold text-slate-600 transition-all duration-200 hover:bg-slate-50 hover:text-emerald-700 lg:px-3"
+            className="group flex items-center gap-2 whitespace-nowrap rounded-xl px-2.5 py-2.5 text-sm font-semibold text-emerald-700 transition-all duration-200 hover:bg-emerald-50 hover:text-emerald-800 lg:px-3"
           >
             <UserRound size={17} className="transition-transform group-hover:scale-110" />
             الملف الشخصي
           </button>
 
+          <button
+            onClick={async () => {
+              try {
+                const {
+                  data: { user },
+                  error: userError,
+                } = await supabase.auth.getUser();
 
-<button
-  onClick={async () => {
-      try {
-      const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
+                if (userError || !user) {
+                  alert("يرجى تسجيل الدخول أولاً.");
+                  return;
+                }
 
-      if (userError || !user) {
-        alert("يرجى تسجيل الدخول أولاً.");
-        return;
-      }
+                const { data: referralData, error: referralError } =
+                  await supabase
+                    .from("referral_codes")
+                    .select("code")
+                    .eq("user_id", user.id)
+                    .single();
 
-      const { data: referralData, error: referralError } =
-        await supabase
-          .from("referral_codes")
-          .select("code")
-          .eq("user_id", user.id)
-          .single();
+                if (referralError || !referralData?.code) {
+                  alert("تعذر تحميل رابط الدعوة، حاول مرة أخرى.");
+                  return;
+                }
 
-      if (referralError || !referralData?.code) {
-        alert("تعذر تحميل رابط الدعوة، حاول مرة أخرى.");
-        return;
-      }
+                const basePath = window.location.pathname.startsWith("/sooq-sy")
+                  ? "/sooq-sy"
+                  : "";
 
-      const basePath = window.location.pathname.startsWith("/sooq-sy")
-        ? "/sooq-sy"
-        : "";
+                const link = `${window.location.origin}${basePath}/auth?ref=${encodeURIComponent(referralData.code)}`;
 
-      const link = `${window.location.origin}${basePath}/auth?ref=${encodeURIComponent(referralData.code)}`;
+                const shareTitle = "انضم إلى Sooq.Sy";
+                const shareText =
+                  "شارك تطبيق سوق سوريا مع أصدقائك وادعهم للانضمام، واربح النقاط!";
 
-      const shareTitle = "انضم إلى Sooq.Sy";
-      const shareText =
-        "شارك تطبيق سوق سوريا مع أصدقائك وادعهم للانضمام، واربح النقاط!";
+                if (Capacitor.isNativePlatform()) {
+                  await Share.share({
+                    title: shareTitle,
+                    text: `${shareText}\n${link}`,
+                    url: link,
+                    dialogTitle: "مشاركة رابط الدعوة",
+                  });
+                } else if (navigator.share) {
+                  await navigator.share({
+                    title: shareTitle,
+                    text: shareText,
+                    url: link,
+                  });
+                } else if (navigator.clipboard?.writeText) {
+                  await navigator.clipboard.writeText(link);
+                  alert("تم نسخ رابط الدعوة. يمكنك إرساله لأصدقائك.");
+                } else {
+                  window.prompt("انسخ رابط الدعوة:", link);
+                }
+              } catch (error) {
+                if (error instanceof Error && error.name === "AbortError") return;
 
-      if (Capacitor.isNativePlatform()) {
-        await Share.share({
-          title: shareTitle,
-          text: `${shareText}\n${link}`,
-          url: link,
-          dialogTitle: "مشاركة رابط الدعوة",
-        });
-      } else if (navigator.share) {
-        await navigator.share({
-          title: shareTitle,
-          text: shareText,
-          url: link,
-        });
-      } else if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(link);
-        alert("تم نسخ رابط الدعوة. يمكنك إرساله لأصدقائك.");
-      } else {
-        window.prompt("انسخ رابط الدعوة:", link);
-      }
-    } catch (error) {
-      if (error instanceof Error && error.name === "AbortError") return;
+                alert("تعذرت مشاركة الرابط. حاول مرة أخرى.");
+              }
+            }}
+            className="mt-1 flex w-full items-center gap-3 rounded-xl border border-emerald-100 bg-gradient-to-l from-emerald-50 to-white px-3 py-3 text-right text-sm font-bold text-emerald-800 transition hover:border-emerald-200 hover:bg-emerald-50 active:scale-[0.99]"
+          >
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+              <Gift size={19} />
+            </span>
 
-      alert("تعذرت مشاركة الرابط. حاول مرة أخرى.");
-    }
-  }}
-  className="mt-1 flex w-full items-center gap-3 rounded-xl border border-emerald-100 bg-gradient-to-l from-emerald-50 to-white px-3 py-3 text-right text-sm font-bold text-emerald-800 transition hover:border-emerald-200 hover:bg-emerald-50 active:scale-[0.99]"
->
-  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
-    <Gift size={19} />
-  </span>
+            <span className="flex-1">
+              <span className="block">شارك التطبيق واربح نقاط</span>
+              <span className="mt-0.5 block text-[10px] font-medium text-emerald-600">
+                ادعُ أصدقاءك واكسب المكافآت
+              </span>
+            </span>
 
-  <span className="flex-1">
-    <span className="block">شارك التطبيق واربح نقاط</span>
-    <span className="mt-0.5 block text-[10px] font-medium text-emerald-600">
-      ادعُ أصدقاءك واكسب المكافآت
-    </span>
-  </span>
+            <Share2 size={17} className="text-emerald-600" />
+          </button>
 
-  <Share2 size={17} className="text-emerald-600" />
-</button>
-
-
-<button
-  type="button"
-  onClick={openCustomerSupport}
-  className="group relative flex items-center gap-2 whitespace-nowrap rounded-xl border border-sky-100 bg-sky-50 px-3 py-2.5 text-sm font-bold text-sky-700 transition-all hover:bg-sky-100"
->
-  {hasUnreadSupport && (
-    <span className="absolute -top-1 -left-1 z-50 h-3.5 w-3.5 rounded-full border-2 border-white bg-red-600" />
-  )}
-  <Headset size={17} />
-  خدمة العملاء
-</button>
-
+          <button
+            type="button"
+            onClick={openCustomerSupport}
+            className="group relative flex items-center gap-2 whitespace-nowrap rounded-xl border border-sky-100 bg-sky-50 px-3 py-2.5 text-sm font-bold text-sky-700 transition-all hover:bg-sky-100"
+          >
+            {hasUnreadSupport && (
+              <span className="absolute -top-1 -left-1 z-50 h-3.5 w-3.5 rounded-full border-2 border-white bg-red-600" />
+            )}
+            <Headset size={17} />
+            خدمة العملاء
+          </button>
 
           <button
             onClick={() => navigate("/favorites")}
@@ -1596,7 +1607,7 @@ const matchesCondition = selectedConditions.includes(
 
               navigate("/");
             }}
-            className="group flex items-center gap-2 whitespace-nowrap rounded-xl px-2.5 py-2.5 text-sm font-semibold text-slate-500 transition-all duration-200 hover:bg-rose-50 hover:text-rose-600 lg:px-3"
+            className="group flex items-center gap-2 whitespace-nowrap rounded-xl px-2.5 py-2.5 text-sm font-semibold text-emerald-600 transition-all duration-200 hover:bg-rose-50 hover:text-rose-600 lg:px-3"
           >
             <LogOut size={17} className="transition-transform group-hover:-translate-x-0.5" />
             تسجيل الخروج
@@ -1606,7 +1617,7 @@ const matchesCondition = selectedConditions.includes(
         <>
           <button
             onClick={() => navigate("/auth")}
-            className="flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition-all hover:bg-slate-100 hover:text-emerald-700"
+            className="flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-semibold text-emerald-700 transition-all hover:bg-emerald-50 hover:text-emerald-800"
           >
             <UserRound size={17} />
             تسجيل الدخول
@@ -1632,7 +1643,7 @@ const matchesCondition = selectedConditions.includes(
       )}
 
       {allowNewAds && (
-        <div className="flex items-center gap-2 border-r border-slate-100 pr-2">
+        <div className="flex items-center gap-2 border-r border-emerald-100 pr-2">
           <button
             onClick={() => navigate("/add-ad?type=donation")}
             className="group flex items-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-l from-rose-500 to-rose-600 px-3.5 py-2.5 text-sm font-bold text-white shadow-sm shadow-rose-200/70 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-rose-200/80 active:translate-y-0"
@@ -1652,9 +1663,9 @@ const matchesCondition = selectedConditions.includes(
       )}
     </div>
 
-{/* البحث والفلاتر - الكمبيوتر */}
+    {/* البحث والفلاتر - الكمبيوتر */}
     <div className="hidden min-w-0 items-center gap-3 md:col-span-2 md:row-start-2 md:flex">
-      <div className="flex h-12 min-w-0 flex-1 items-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/80 shadow-sm transition-all duration-200 focus-within:border-emerald-400 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-50">
+      <div className="flex h-12 min-w-0 flex-1 items-center overflow-hidden rounded-2xl border border-emerald-100 bg-emerald-50/50 shadow-sm transition-all duration-200 focus-within:border-emerald-400 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-50">
         <Search size={19} className="mr-4 shrink-0 text-emerald-600" />
         <input
           value={searchQuery}
@@ -1666,21 +1677,22 @@ const matchesCondition = selectedConditions.includes(
               });
             }
           }}
-          className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400"
+          className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-emerald-950 outline-none placeholder:text-emerald-400"
           placeholder="شو عم تدور عليه؟ ابحث عن أي شيء..."
         />
+
         {searchQuery && (
           <button
             type="button"
             onClick={() => setSearchQuery("")}
-            className="mx-2 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+            className="mx-2 rounded-lg px-2.5 py-1.5 text-xs font-bold text-emerald-500 transition hover:bg-rose-50 hover:text-rose-600"
           >
             مسح
           </button>
         )}
       </div>
 
-      <div className="flex w-[390px] shrink-0 items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-2 shadow-sm">
+      <div className="flex w-[390px] shrink-0 items-center gap-2 rounded-2xl border border-emerald-100 bg-white p-2 shadow-sm">
         <div className="relative min-w-0 flex-1">
           <select
             value={selectedGovernorate}
@@ -1688,7 +1700,7 @@ const matchesCondition = selectedConditions.includes(
               setSelectedGovernorate(e.target.value);
               setSelectedCity("");
             }}
-            className="h-11 w-full appearance-none rounded-xl border border-transparent bg-slate-50 px-3 pl-9 text-xs font-semibold text-slate-700 outline-none transition-all hover:bg-emerald-50/60 focus:border-emerald-300 focus:bg-white focus:ring-2 focus:ring-emerald-500/10"
+            className="h-11 w-full appearance-none rounded-xl border border-transparent bg-emerald-50 px-3 pl-9 text-xs font-semibold text-emerald-800 outline-none transition-all hover:bg-emerald-100/70 focus:border-emerald-300 focus:bg-white focus:ring-2 focus:ring-emerald-500/10"
           >
             <option value="">كل المحافظات</option>
             {governorates.map((governorate) => (
@@ -1697,14 +1709,14 @@ const matchesCondition = selectedConditions.includes(
               </option>
             ))}
           </select>
-          <ChevronDown size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <ChevronDown size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-emerald-500" />
         </div>
 
         <div className="relative min-w-0 flex-1">
           <select
             value={selectedCity}
             onChange={(e) => setSelectedCity(e.target.value)}
-            className="h-11 w-full appearance-none rounded-xl border border-transparent bg-slate-50 px-3 pl-9 text-xs font-semibold text-slate-700 outline-none transition-all hover:bg-emerald-50/60 focus:border-emerald-300 focus:bg-white focus:ring-2 focus:ring-emerald-500/10"
+            className="h-11 w-full appearance-none rounded-xl border border-transparent bg-emerald-50 px-3 pl-9 text-xs font-semibold text-emerald-800 outline-none transition-all hover:bg-emerald-100/70 focus:border-emerald-300 focus:bg-white focus:ring-2 focus:ring-emerald-500/10"
           >
             <option value="">كل المدن</option>
             {cities
@@ -1719,7 +1731,7 @@ const matchesCondition = selectedConditions.includes(
                 </option>
               ))}
           </select>
-          <ChevronDown size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <ChevronDown size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-emerald-500" />
         </div>
 
         {(searchQuery || selectedGovernorate || selectedCity) && (
@@ -1741,404 +1753,399 @@ const matchesCondition = selectedConditions.includes(
     </div>
   </div>
 
-{/* إشعارات الموبايل */}
-
-{showNotifications && (
-  <div
-    className={`fixed inset-0 z-[100] flex items-start justify-center bg-slate-950/45 px-3 pt-14 backdrop-blur-sm md:hidden sm:px-4 sm:pt-20 sooq-notification-backdrop ${isClosingNotifications ? "is-closing" : ""}`}
-    onClick={() => closeNotifications()}
-  >
+  {/* إشعارات الموبايل */}
+  {showNotifications && (
     <div
-      className={`w-full max-w-md overflow-hidden rounded-[26px] border border-white/80 bg-[#f8faf9] shadow-[0_24px_80px_rgba(15,23,42,0.22)] sooq-notification-panel ${isClosingNotifications ? "is-closing" : ""}`}
-      onClick={(e) => e.stopPropagation()}
+      className={`fixed inset-0 z-[100] flex items-start justify-center bg-slate-950/45 px-3 pt-14 backdrop-blur-sm md:hidden sm:px-4 sm:pt-20 sooq-notification-backdrop ${isClosingNotifications ? "is-closing" : ""}`}
+      onClick={() => closeNotifications()}
     >
-      {/* رأس النافذة */}
-      <div className="relative overflow-hidden bg-gradient-to-l from-emerald-800 via-emerald-700 to-green-600 px-5 pb-5 pt-5">
-        <div className="pointer-events-none absolute -left-8 -top-12 h-36 w-36 rounded-full bg-white/10" />
-        <div className="pointer-events-none absolute -bottom-12 right-20 h-28 w-28 rounded-full bg-white/10" />
+      <div
+        className={`w-full max-w-md overflow-hidden rounded-[26px] border border-white/80 bg-[#f8faf9] shadow-[0_24px_80px_rgba(15,23,42,0.22)] sooq-notification-panel ${isClosingNotifications ? "is-closing" : ""}`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* رأس النافذة */}
+        <div className="relative overflow-hidden bg-gradient-to-l from-emerald-800 via-emerald-700 to-green-600 px-5 pb-5 pt-5">
+          <div className="pointer-events-none absolute -left-8 -top-12 h-36 w-36 rounded-full bg-white/10" />
+          <div className="pointer-events-none absolute -bottom-12 right-20 h-28 w-28 rounded-full bg-white/10" />
 
-        <div className="relative flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-white/15 text-white shadow-inner">
-              <Bell size={22} />
+          <div className="relative flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-white/15 text-white shadow-inner">
+                <Bell size={22} />
+              </div>
+
+              <div>
+                <h3 className="text-base font-black text-white">
+                  الإشعارات
+                </h3>
+                <p className="mt-1 text-[11px] font-medium text-emerald-100">
+                  كل جديد يخص حسابك
+                </p>
+              </div>
             </div>
 
-            <div>
-              <h3 className="text-base font-black text-white">
-                الإشعارات
-              </h3>
-              <p className="mt-1 text-[11px] font-medium text-emerald-100">
-                كل جديد يخص حسابك
+            <button
+              type="button"
+              onClick={() => closeNotifications()}
+              aria-label="إغلاق الإشعارات"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition hover:bg-white/20 active:scale-95"
+            >
+              <X size={18} />
+            </button>
+          </div>
+
+          <div className="relative mt-4 flex items-center justify-between rounded-xl border border-white/15 bg-white/10 px-3 py-2">
+            <span className="text-xs font-medium text-emerald-50">
+              لديك إشعارات لمتابعتها
+            </span>
+            <span className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-black text-emerald-800">
+              {notifications.filter((item: any) => !item.read_at).length} غير مقروء
+            </span>
+          </div>
+        </div>
+
+        {/* محتوى الإشعارات */}
+        <div className="max-h-[65vh] overflow-y-auto px-3 py-3">
+          {notifications.length === 0 ? (
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-emerald-200 bg-white px-5 py-12 text-center">
+              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-emerald-50 text-emerald-600">
+                <Bell size={28} strokeWidth={1.7} />
+              </div>
+              <p className="text-sm font-extrabold text-emerald-800">
+                لا توجد إشعارات حالياً
+              </p>
+              <p className="mt-1.5 text-xs text-emerald-500">
+                ستظهر إشعاراتك الجديدة هنا
               </p>
             </div>
-          </div>
+          ) : (
+            <div className="space-y-2.5">
+              {notifications.map((item: any) => {
+                const notification = Array.isArray(item.notifications)
+                  ? item.notifications[0]
+                  : item.notifications;
+
+                const openNotification = async () => {
+                  if (!item.read_at) {
+                    await markNotificationAsRead(item.id);
+                  }
+
+                  closeNotifications();
+
+                  if (
+                    notification?.title === "طلب شراء جديد" ||
+                    notification?.body?.startsWith("لديك طلب شراء جديد للإعلان:")
+                  ) {
+                    navigate("/my-sales");
+                    return;
+                  }
+
+                  const link = notification?.link;
+                  if (!link) return;
+
+                  try {
+                    const url = new URL(link, window.location.origin);
+                    const isOwnHost =
+                      url.origin === window.location.origin ||
+                      url.hostname === "sooq-sy.pages.dev" ||
+                      url.hostname === "nemer92.github.io";
+
+                    if (!isOwnHost) {
+                      window.open(link, "_blank", "noopener,noreferrer");
+                      return;
+                    }
+
+                    const adMatch = url.pathname.match(/\/ad\/([^/]+)\/?$/i);
+
+                    if (adMatch) {
+                      navigate(`/ad/${encodeURIComponent(adMatch[1])}`);
+                    } else {
+                      navigate(url.pathname + url.search + url.hash);
+                    }
+                  } catch (error) {
+                    console.error("Invalid notification link:", error);
+                  }
+                };
+
+                return (
+                  <div
+                    key={item.id}
+                    className={`rounded-2xl border p-3.5 transition-all duration-200 ${
+                      !item.read_at
+                        ? "border-emerald-100 bg-white shadow-[0_3px_12px_rgba(16,185,129,0.07)]"
+                        : "border-emerald-100 bg-white"
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div
+                        className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                          !item.read_at
+                            ? "bg-emerald-50 text-emerald-700"
+                            : "bg-emerald-50 text-emerald-500"
+                        }`}
+                      >
+                        <Bell size={18} />
+                      </div>
+
+                      <div
+                        role="button"
+                        tabIndex={0}
+                        className="min-w-0 flex-1 cursor-pointer"
+                        onClick={openNotification}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            openNotification();
+                          }
+                        }}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-[13px] font-extrabold leading-6 text-emerald-950">
+                            {notification?.title}
+                          </p>
+
+                          {!item.read_at && (
+                            <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-500 ring-4 ring-emerald-50" />
+                          )}
+                        </div>
+
+                        <p className="mt-1 whitespace-pre-line text-xs leading-6 text-emerald-800">
+                          {notification?.body}
+                        </p>
+
+                        <div className="mt-2.5 flex items-center justify-between">
+                          <span className="text-[10px] font-medium text-emerald-500">
+                            {new Date(item.created_at).toLocaleString("ar")}
+                          </span>
+
+                          {notification?.link && (
+                            <span className="text-[10px] font-bold text-emerald-700">
+                              عرض التفاصيل ←
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        title="حذف الإشعار"
+                        aria-label="حذف الإشعار"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setDeleteTarget({ type: "one", id: item.id });
+                        }}
+                        className="relative z-20 pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-600 shadow-sm transition hover:bg-red-100 active:scale-90"
+                      >
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* أسفل النافذة */}
+        <div className="space-y-2 border-t border-emerald-100 bg-white px-4 py-3">
+          {notifications.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setDeleteTarget({ type: "all" })}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-100 bg-rose-50 py-2.5 text-xs font-extrabold text-rose-600 transition hover:bg-rose-100 active:scale-[0.99]"
+            >
+              <Trash2 size={15} />
+              حذف جميع الإشعارات
+            </button>
+          )}
 
           <button
             type="button"
             onClick={() => closeNotifications()}
-            aria-label="إغلاق الإشعارات"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition hover:bg-white/20 active:scale-95"
+            className="w-full rounded-xl bg-emerald-50 py-2.5 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100 hover:text-emerald-800"
           >
-            <X size={18} />
+            إغلاق الإشعارات
           </button>
         </div>
+      </div>
+    </div>
+  )}
 
-        <div className="relative mt-4 flex items-center justify-between rounded-xl border border-white/15 bg-white/10 px-3 py-2">
-          <span className="text-xs font-medium text-emerald-50">
-            لديك إشعارات لمتابعتها
-          </span>
-          <span className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-black text-emerald-800">
-            {notifications.filter((item: any) => !item.read_at).length} غير مقروء
-          </span>
+  {deleteTarget && (
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4"
+      onClick={() => {
+        if (!isDeletingNotification) {
+          setDeleteTarget(null);
+        }
+      }}
+    >
+      <div
+        className="relative w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="mb-3 flex items-center gap-2 text-rose-600">
+          <Trash2 size={20} />
+          <h3 className="font-bold">تأكيد الحذف</h3>
         </div>
-      </div>
 
-      {/* محتوى الإشعارات */}
-      <div className="max-h-[65vh] overflow-y-auto px-3 py-3">
-        {notifications.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white px-5 py-12 text-center">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-emerald-50 text-emerald-600">
-              <Bell size={28} strokeWidth={1.7} />
-            </div>
-            <p className="text-sm font-extrabold text-slate-700">
-              لا توجد إشعارات حالياً
-            </p>
-            <p className="mt-1.5 text-xs text-slate-400">
-              ستظهر إشعاراتك الجديدة هنا
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-2.5">
-            {notifications.map((item: any) => {
-              const notification = Array.isArray(item.notifications)
-                ? item.notifications[0]
-                : item.notifications;
+        <p className="mb-5 text-sm leading-6 text-emerald-800">
+          {deleteTarget.type === "all"
+            ? "هل أنت متأكد من حذف جميع الإشعارات؟"
+            : "هل أنت متأكد من حذف هذا الإشعار؟"}
+        </p>
 
-              const openNotification = async () => {
-                if (!item.read_at) {
-                  await markNotificationAsRead(item.id);
-                }
-
-                closeNotifications();
-
-                if (notification?.title === "طلب شراء جديد" || notification?.body?.startsWith("لديك طلب شراء جديد للإعلان:")) {
-                  navigate("/my-sales");
-                  return;
-                }
-                const link = notification?.link;
-                if (!link) return;
-
-                try {
-                  const url = new URL(link, window.location.origin);
-                  const isOwnHost =
-                    url.origin === window.location.origin ||
-                    url.hostname === "sooq-sy.pages.dev" ||
-                    url.hostname === "nemer92.github.io";
-
-                  if (!isOwnHost) {
-                    window.open(link, "_blank", "noopener,noreferrer");
-                    return;
-                  }
-
-                  const adMatch = url.pathname.match(/\/ad\/([^/]+)\/?$/i);
-
-                  if (adMatch) {
-                    navigate(`/ad/${encodeURIComponent(adMatch[1])}`);
-                  } else {
-                    navigate(url.pathname + url.search + url.hash);
-                  }
-                } catch (error) {
-                  console.error("Invalid notification link:", error);
-                }
-              };
-
-              return (
-                <div
-                  key={item.id}
-                  className={`rounded-2xl border p-3.5 transition-all duration-200 ${
-                    !item.read_at
-                      ? "border-emerald-100 bg-white shadow-[0_3px_12px_rgba(16,185,129,0.07)]"
-                      : "border-slate-100 bg-white"
-                  }`}
-                >
-                  <div className="flex items-start gap-3">
-                    <div
-                      className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                        !item.read_at
-                          ? "bg-emerald-50 text-emerald-700"
-                          : "bg-slate-50 text-slate-400"
-                      }`}
-                    >
-                      <Bell size={18} />
-                    </div>
-
-                    <div
-                      role="button"
-                      tabIndex={0}
-                      className="min-w-0 flex-1 cursor-pointer"
-                      onClick={openNotification}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          openNotification();
-                        }
-                      }}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="text-[13px] font-extrabold leading-6 text-slate-800">
-                          {notification?.title}
-                        </p>
-
-                        {!item.read_at && (
-                          <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-500 ring-4 ring-emerald-50" />
-                        )}
-                      </div>
-
-                      <p className="mt-1 whitespace-pre-line text-xs leading-6 text-slate-600">
-                        {notification?.body}
-                      </p>
-
-                      <div className="mt-2.5 flex items-center justify-between">
-                        <span className="text-[10px] font-medium text-slate-400">
-                          {new Date(item.created_at).toLocaleString("ar")}
-                        </span>
-
-                        {notification?.link && (
-                          <span className="text-[10px] font-bold text-emerald-700">
-                            عرض التفاصيل ←
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      title="حذف الإشعار"
-                      aria-label="حذف الإشعار"
-
-onClick={(e) => {
-  e.preventDefault();
-  e.stopPropagation();
-
-  
-  setDeleteTarget({ type: "one", id: item.id });
-}}
-
-                      className="relative z-20 pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-600 shadow-sm transition hover:bg-red-100 active:scale-90"
-                    >
-                      <Trash2 size={18} />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* أسفل النافذة */}
-      <div className="space-y-2 border-t border-slate-100 bg-white px-4 py-3">
-        {notifications.length > 0 && (
+        <div className="flex gap-2">
           <button
             type="button"
-            onClick={() => setDeleteTarget({ type: "all" })}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-100 bg-rose-50 py-2.5 text-xs font-extrabold text-rose-600 transition hover:bg-rose-100 active:scale-[0.99]"
+            onClick={() => setDeleteTarget(null)}
+            disabled={isDeletingNotification}
+            className="flex-1 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700 disabled:opacity-50"
           >
-            <Trash2 size={15} />
-            حذف جميع الإشعارات
+            إلغاء
+          </button>
+
+          <button
+            type="button"
+            onClick={confirmDeleteNotification}
+            disabled={isDeletingNotification}
+            className="flex-1 rounded-xl bg-rose-600 px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+          >
+            {isDeletingNotification ? "جارٍ الحذف..." : "تأكيد الحذف"}
+          </button>
+        </div>
+      </div>
+    </div>
+  )}
+
+  {/* البحث والفلاتر - الموبايل */}
+  <div className="border-t border-emerald-100 bg-emerald-50/40 px-3 py-2 md:hidden sm:px-5">
+    <div className="mx-auto max-w-7xl">
+
+      {/* البحث */}
+      <div className="flex h-10 items-center gap-2 overflow-hidden rounded-xl border border-emerald-100/80 bg-white px-2.5 shadow-[0_1px_4px_rgba(15,23,42,0.04)] transition-all focus-within:border-emerald-300 focus-within:ring-2 focus-within:ring-emerald-50">
+        <Search size={16} className="shrink-0 text-emerald-600" />
+
+        <input
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              document.getElementById("ads-section")?.scrollIntoView({
+                behavior: "smooth",
+              });
+            }
+          }}
+          className="h-full min-w-0 flex-1 bg-transparent text-xs text-emerald-950 outline-none placeholder:text-emerald-400"
+          placeholder="ابحث عن أي شيء في السوق..."
+        />
+
+        {searchQuery && (
+          <button
+            type="button"
+            onClick={() => setSearchQuery("")}
+            className="shrink-0 rounded-md px-1.5 py-1 text-[10px] font-semibold text-rose-500 transition hover:bg-rose-50"
+          >
+            مسح
           </button>
         )}
 
         <button
           type="button"
-          onClick={() => closeNotifications()}
-          className="w-full rounded-xl bg-slate-50 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700"
-        >
-          إغلاق الإشعارات
-        </button>
-      </div>
-    </div>
-  </div>
-)}
-
-{deleteTarget && (
-  <div
-    className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4"
-    onClick={() => {
-      if (!isDeletingNotification) {
-        setDeleteTarget(null);
-      }
-    }}
-  >
-    <div
-      className="relative w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl"
-      onClick={(e) => e.stopPropagation()}
-    >
-      <div className="mb-3 flex items-center gap-2 text-rose-600">
-        <Trash2 size={20} />
-        <h3 className="font-bold">تأكيد الحذف</h3>
-      </div>
-
-      <p className="mb-5 text-sm leading-6 text-slate-600">
-        {deleteTarget.type === "all"
-          ? "هل أنت متأكد من حذف جميع الإشعارات؟"
-          : "هل أنت متأكد من حذف هذا الإشعار؟"}
-      </p>
-
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={() => setDeleteTarget(null)}
-          disabled={isDeletingNotification}
-          className="flex-1 rounded-xl bg-slate-100 px-4 py-3 text-sm font-bold text-slate-600 disabled:opacity-50"
-        >
-          إلغاء
-        </button>
-
-        <button
-          type="button"
-          onClick={confirmDeleteNotification}
-          disabled={isDeletingNotification}
-          className="flex-1 rounded-xl bg-rose-600 px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
-        >
-          {isDeletingNotification ? "جارٍ الحذف..." : "تأكيد الحذف"}
-        </button>
-      </div>
-    </div>
-  </div>
-)}
-
-
-
-  {/* البحث والفلاتر - الموبايل */}
-
-<div className="border-t border-slate-100 bg-slate-50/50 px-3 py-2 md:hidden sm:px-5">
-  <div className="mx-auto max-w-7xl">
-
-    {/* البحث */}
-    <div className="flex h-10 items-center gap-2 overflow-hidden rounded-xl border border-slate-200/80 bg-white px-2.5 shadow-[0_1px_4px_rgba(15,23,42,0.04)] transition-all focus-within:border-emerald-300 focus-within:ring-2 focus-within:ring-emerald-50">
-      <Search size={16} className="shrink-0 text-emerald-600" />
-
-      <input
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
+          onClick={() => {
             document.getElementById("ads-section")?.scrollIntoView({
               behavior: "smooth",
             });
-          }
-        }}
-        className="h-full min-w-0 flex-1 bg-transparent text-xs text-slate-800 outline-none placeholder:text-slate-400"
-        placeholder="ابحث عن أي شيء في السوق..."
-      />
-
-      {searchQuery && (
-        <button
-          type="button"
-          onClick={() => setSearchQuery("")}
-          className="shrink-0 rounded-md px-1.5 py-1 text-[10px] font-semibold text-rose-500 transition hover:bg-rose-50"
+          }}
+          className="shrink-0 rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-emerald-700 active:scale-95"
         >
-          مسح
+          بحث
         </button>
-      )}
-
-      <button
-        type="button"
-        onClick={() => {
-          document.getElementById("ads-section")?.scrollIntoView({
-            behavior: "smooth",
-          });
-        }}
-        className="shrink-0 rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-emerald-700 active:scale-95"
-      >
-        بحث
-      </button>
-    </div>
-
-    {/* المحافظة والمدينة */}
-    <div className="mt-2 grid grid-cols-2 gap-2">
-
-      <div className="min-w-0 rounded-lg border border-slate-200/80 bg-white px-2.5 py-1.5 transition focus-within:border-emerald-300">
-        <span className="mb-0.5 block text-[9px] font-medium text-slate-400">
-          المحافظة
-        </span>
-
-        <div className="relative">
-          <select
-            value={selectedGovernorate}
-            onChange={(e) => {
-              setSelectedGovernorate(e.target.value);
-              setSelectedCity("");
-            }}
-            className="w-full appearance-none bg-transparent pl-5 text-[11px] font-semibold text-slate-700 outline-none"
-          >
-            <option value="">كل المحافظات</option>
-            {governorates.map((governorate) => (
-              <option key={governorate.id} value={String(governorate.id)}>
-                {governorate.name_ar}
-              </option>
-            ))}
-          </select>
-
-          <ChevronDown
-            size={12}
-            className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-slate-400"
-          />
-        </div>
       </div>
 
-      <div className="min-w-0 rounded-lg border border-slate-200/80 bg-white px-2.5 py-1.5 transition focus-within:border-emerald-300">
-        <span className="mb-0.5 block text-[9px] font-medium text-slate-400">
-          المدينة
-        </span>
+      {/* المحافظة والمدينة */}
+      <div className="mt-2 grid grid-cols-2 gap-2">
 
-        <div className="relative">
-          <select
-            value={selectedCity}
-            onChange={(e) => setSelectedCity(e.target.value)}
-            className="w-full appearance-none bg-transparent pl-5 text-[11px] font-semibold text-slate-700 outline-none"
-          >
-            <option value="">كل المدن</option>
-            {cities
-              .filter(
-                (city) =>
-                  selectedGovernorate === "" ||
-                  String(city.governorate_id) === selectedGovernorate
-              )
-              .map((city) => (
-                <option key={city.id} value={String(city.id)}>
-                  {city.name_ar}
+        <div className="min-w-0 rounded-lg border border-emerald-100/80 bg-white px-2.5 py-1.5 transition focus-within:border-emerald-300">
+          <span className="mb-0.5 block text-[9px] font-medium text-emerald-500">
+            المحافظة
+          </span>
+
+          <div className="relative">
+            <select
+              value={selectedGovernorate}
+              onChange={(e) => {
+                setSelectedGovernorate(e.target.value);
+                setSelectedCity("");
+              }}
+              className="w-full appearance-none bg-transparent pl-5 text-[11px] font-semibold text-emerald-800 outline-none"
+            >
+              <option value="">كل المحافظات</option>
+              {governorates.map((governorate) => (
+                <option key={governorate.id} value={String(governorate.id)}>
+                  {governorate.name_ar}
                 </option>
               ))}
-          </select>
+            </select>
 
-          <ChevronDown
-            size={12}
-            className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-slate-400"
-          />
+            <ChevronDown
+              size={12}
+              className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-emerald-500"
+            />
+          </div>
+        </div>
+
+        <div className="min-w-0 rounded-lg border border-emerald-100/80 bg-white px-2.5 py-1.5 transition focus-within:border-emerald-300">
+          <span className="mb-0.5 block text-[9px] font-medium text-emerald-500">
+            المدينة
+          </span>
+
+          <div className="relative">
+            <select
+              value={selectedCity}
+              onChange={(e) => setSelectedCity(e.target.value)}
+              className="w-full appearance-none bg-transparent pl-5 text-[11px] font-semibold text-emerald-800 outline-none"
+            >
+              <option value="">كل المدن</option>
+              {cities
+                .filter(
+                  (city) =>
+                    selectedGovernorate === "" ||
+                    String(city.governorate_id) === selectedGovernorate
+                )
+                .map((city) => (
+                  <option key={city.id} value={String(city.id)}>
+                    {city.name_ar}
+                  </option>
+                ))}
+            </select>
+
+            <ChevronDown
+              size={12}
+              className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-emerald-500"
+            />
+          </div>
         </div>
       </div>
+
+      {/* مسح الفلاتر */}
+      {(searchQuery || selectedGovernorate || selectedCity) && (
+        <button
+          type="button"
+          onClick={() => {
+            setSearchQuery("");
+            setSelectedGovernorate("");
+            setSelectedCity("");
+          }}
+          className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-rose-100 bg-white py-1.5 text-[10px] font-semibold text-rose-500 transition hover:bg-rose-50 active:scale-[0.99]"
+        >
+          <X size={12} />
+          مسح البحث والفلاتر
+        </button>
+      )}
     </div>
-
-    {/* مسح الفلاتر */}
-    {(searchQuery || selectedGovernorate || selectedCity) && (
-      <button
-        type="button"
-        onClick={() => {
-          setSearchQuery("");
-          setSelectedGovernorate("");
-          setSelectedCity("");
-        }}
-        className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-rose-100 bg-white py-1.5 text-[10px] font-semibold text-rose-500 transition hover:bg-rose-50 active:scale-[0.99]"
-      >
-        <X size={12} />
-        مسح البحث والفلاتر
-      </button>
-    )}
   </div>
-</div>
-
 </header>
 
 <main className="mx-auto max-w-7xl px-5 pb-16">

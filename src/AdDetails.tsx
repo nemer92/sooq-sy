@@ -512,67 +512,68 @@ export default function AdDetails() {
     }
   }
 
-  async function startConversation() {
-    try {
-      const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
 
-      if (!user) {
-        alert("يرجى تسجيل الدخول أولاً لمراسلة البائع.");
-        navigate("/auth");
-        return;
-      }
+async function startConversation() {
+  try {
+    const {
+      data: { user },
+      error: userError,
+    } = await supabase.auth.getUser();
 
-      if (userError) throw userError;
+    if (userError) throw userError;
 
-      if (user.id === ad.user_id) {
-        alert("لا يمكنك مراسلة نفسك على إعلانك الشخصي.");
-        return;
-      }
-
-      const { data: existingConversation, error: searchError } =
-        await supabase
-          .from("conversations")
-          .select("id")
-          .eq("ad_id", ad.id)
-          .eq("buyer_id", user.id)
-          .maybeSingle();
-
-      if (searchError) throw searchError;
-
-      let conversationId = existingConversation?.id;
-
-      if (!conversationId) {
-        const { data: newConversation, error: insertError } =
-          await supabase
-            .from("conversations")
-            .insert({
-              ad_id: ad.id,
-              buyer_id: user.id,
-              seller_id: ad.user_id,
-            })
-            .select("id")
-            .single();
-
-        if (insertError) throw insertError;
-        conversationId = newConversation.id;
-      }
-
-      const { data: contactMetricResult, error: contactMetricError } = await supabase.rpc("record_ad_contact_click", {
-        p_ad_id: ad.id,
-        p_event_id: crypto.randomUUID(),
-        p_conversation_id: conversationId,
-      });
-      if (contactMetricError) console.error("تعذر تسجيل نقرة المراسلة:", contactMetricError); else console.log("نتيجة تسجيل نقرة المراسلة:", contactMetricResult);
-
-      navigate(`/messages/${conversationId}`);
-    } catch (error) {
-      console.error("خطأ بدء المحادثة:", error);
-      alert("تعذر فتح المحادثة. حاول مرة أخرى.");
+    if (!user) {
+      alert("يرجى تسجيل الدخول أولاً لمراسلة البائع.");
+      navigate("/auth");
+      return;
     }
+
+    if (user.id === ad.user_id) {
+      alert("لا يمكنك مراسلة نفسك على إعلانك الشخصي.");
+      return;
+    }
+
+    // البحث عن المحادثة الموحدة أو إنشاؤها
+    const { data: conversationId, error: conversationError } =
+      await supabase.rpc("get_or_create_private_conversation", {
+        p_ad_id: ad.id,
+      });
+
+    if (conversationError) throw conversationError;
+
+    if (!conversationId) {
+      throw new Error("لم يتم إرجاع رقم المحادثة");
+    }
+
+    // تسجيل نقرة التواصل على الإعلان الحالي
+    const {
+      data: contactMetricResult,
+      error: contactMetricError,
+    } = await supabase.rpc("record_ad_contact_click", {
+      p_ad_id: ad.id,
+      p_event_id: crypto.randomUUID(),
+      p_conversation_id: conversationId,
+    });
+
+    if (contactMetricError) {
+      console.error(
+        "تعذر تسجيل نقرة المراسلة:",
+        contactMetricError
+      );
+    } else {
+      console.log(
+        "نتيجة تسجيل نقرة المراسلة:",
+        contactMetricResult
+      );
+    }
+
+    navigate(`/messages/${conversationId}`);
+  } catch (error) {
+    console.error("خطأ بدء المحادثة:", error);
+    alert("تعذر فتح المحادثة. حاول مرة أخرى.");
   }
+}
+
 
   async function toggleFavorite() {
     try {

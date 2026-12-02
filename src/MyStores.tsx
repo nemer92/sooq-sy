@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -312,34 +311,36 @@ export default function MyStores() {
   }
 
   return (
-    <main dir="rtl" className="min-h-screen bg-slate-50">
-      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
-        <header className="mb-7 flex items-center justify-between gap-3">
+    <main dir="rtl" className="min-h-screen bg-[#f6faf8] pb-10">
+      <div className="mx-auto max-w-5xl px-3 py-5 sm:px-6 sm:py-8">
+        {/* رأس الصفحة */}
+        <header className="relative mb-6 overflow-hidden rounded-[28px] bg-gradient-to-l from-emerald-800 via-emerald-700 to-teal-600 p-5 text-white shadow-[0_14px_35px_rgba(5,150,105,0.16)] sm:mb-8 sm:p-7">
           <div>
             <button
               type="button"
               onClick={() => navigate("/", { replace: true })}
-              className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-emerald-700"
+              className="mb-4 inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-xs font-bold text-white/90 transition hover:bg-white/20 sm:text-sm"
             >
               <ArrowRight size={17} />
               رجوع
             </button>
 
-            <h1 className="text-2xl font-black text-slate-900 sm:text-3xl">
+            <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl">
               متاجري
             </h1>
 
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-2 text-xs leading-6 text-emerald-50/90 sm:text-sm">
               إدارة متاجرك ومتابعة اشتراكاتها وأرصدة الإعلانات
             </p>
           </div>
 
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+          <div className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/15 text-white shadow-inner sm:h-16 sm:w-16">
             <Store size={29} />
           </div>
         </header>
 
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm">
+        {/* إنشاء متجر جديد */}
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-100/80 bg-white p-4 shadow-[0_5px_20px_rgba(15,23,42,0.035)] sm:p-5">
           <div>
             <p className="font-black text-slate-800">
               تريد إنشاء متجر جديد؟
@@ -352,7 +353,7 @@ export default function MyStores() {
           <button
             type="button"
             onClick={() => navigate("/store-subscription")}
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-700"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-800 hover:shadow-md active:translate-y-0"
           >
             <Plus size={18} />
             إنشاء متجر
@@ -360,24 +361,24 @@ export default function MyStores() {
         </div>
 
         {actionMessage && (
-          <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-bold text-emerald-700">
+          <div className="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 text-sm font-bold text-emerald-800 shadow-sm">
             {actionMessage}
           </div>
         )}
 
         {actionError && (
-          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-bold text-red-700">
+          <div className="mb-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-700 shadow-sm">
             {actionError}
           </div>
         )}
 
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-20 text-slate-500">
+          <div className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-3xl border border-slate-100 bg-white py-16 text-sm font-semibold text-slate-500 shadow-sm">
             <RefreshCw className="animate-spin" size={19} />
             جارٍ تحميل متاجرك...
           </div>
         ) : error ? (
-          <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-center text-sm text-red-700">
+          <div className="rounded-3xl border border-red-200 bg-white p-6 text-center text-sm text-red-700 shadow-sm">
             {error}
             <button
               type="button"
@@ -388,7 +389,7 @@ export default function MyStores() {
             </button>
           </div>
         ) : stores.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-16 text-center">
+          <div className="rounded-3xl border border-dashed border-emerald-200 bg-white px-5 py-16 text-center shadow-sm">
             <Store className="mx-auto text-slate-300" size={45} />
             <h2 className="mt-4 text-lg font-black text-slate-800">
               لا تملك متاجر حتى الآن
@@ -405,7 +406,7 @@ export default function MyStores() {
             </button>
           </div>
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-6">
             {stores.map((store) => {
               const subscription = store.subscription;
 
@@ -439,10 +440,10 @@ export default function MyStores() {
               return (
                 <article
                   key={store.id}
-                  className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+                  className="group overflow-hidden rounded-[26px] border border-slate-200/80 bg-white shadow-[0_8px_28px_rgba(15,23,42,0.045)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(15,23,42,0.08)]"
                 >
                   <div
-                    className="h-32 bg-gradient-to-l from-emerald-100 to-slate-100"
+                    className="h-36 bg-gradient-to-l from-emerald-100 via-teal-50 to-slate-100 sm:h-40"
                     style={
                       store.cover_url
                         ? {
@@ -454,9 +455,9 @@ export default function MyStores() {
                     }
                   />
 
-                  <div className="px-4 pb-5 sm:px-5">
+                  <div className="px-4 pb-5 sm:px-6 sm:pb-6">
                     <div className="-mt-9 flex flex-wrap items-end justify-between gap-3">
-                      <div className="flex h-[76px] w-[76px] items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-white shadow">
+                      <div className="flex h-[82px] w-[82px] items-center justify-center overflow-hidden rounded-[22px] border-4 border-white bg-white shadow-lg shadow-slate-900/10">
                         {store.logo_url ? (
                           <img
                             src={store.logo_url}
@@ -532,7 +533,8 @@ export default function MyStores() {
                       </div>
                     )}
 
-                    <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    {/* حالة الاشتراك وأرصدة الإعلانات */}
+                    <div className="mt-5 rounded-2xl border border-emerald-100 bg-gradient-to-br from-slate-50 to-emerald-50/50 p-4 sm:p-5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="font-black text-slate-800">
                           حالة الاشتراك
@@ -624,7 +626,7 @@ export default function MyStores() {
                     <button
                       type="button"
                       onClick={() => navigate(`/manage-store/${store.id}`)}
-                      className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50"
+                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50/60 hover:text-emerald-800"
                     >
                       تعديل بيانات المتجر
                     </button>
@@ -640,7 +642,7 @@ export default function MyStores() {
                             type="button"
                             disabled={busyStoreId === store.id}
                             onClick={() => enableStore(store)}
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-60"
+                            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             {busyStoreId === store.id ? (
                               <RefreshCw size={17} className="animate-spin" />
@@ -653,7 +655,7 @@ export default function MyStores() {
                           <button
                             type="button"
                             onClick={() => openDisableDialog(store)}
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700 hover:bg-red-100"
+                            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-100"
                           >
                             <Power size={17} />
                             إيقاف المتجر
@@ -667,7 +669,7 @@ export default function MyStores() {
                         <button
                           type="button"
                           onClick={() => navigate(`/store/${store.id}`)}
-                          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700 hover:bg-emerald-100"
+                          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800 transition hover:bg-emerald-100"
                         >
                           <ExternalLink size={17} />
                           عرض المتجر
@@ -679,7 +681,7 @@ export default function MyStores() {
                         onClick={() =>
                           navigate(`/store-subscription/${store.id}`)
                         }
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-700"
+                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800"
                       >
                         {subscription ? "الاشتراكات والتجديد" : "طلب اشتراك"}
                       </button>
@@ -694,10 +696,10 @@ export default function MyStores() {
 
       {/* مربع إيقاف المتجر */}
       {selectedStore && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm">
           <div
             dir="rtl"
-            className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl"
+            className="w-full max-w-md rounded-[26px] border border-white/70 bg-white p-5 shadow-2xl shadow-slate-950/20 sm:p-6"
           >
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-lg font-black text-slate-900">
@@ -793,10 +795,10 @@ export default function MyStores() {
 
       {/* مربع إعادة تفعيل المتجر */}
       {selectedEnableStore && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm">
           <div
             dir="rtl"
-            className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl"
+            className="w-full max-w-md rounded-[26px] border border-white/70 bg-white p-5 shadow-2xl shadow-slate-950/20 sm:p-6"
           >
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-lg font-black text-slate-900">
@@ -813,7 +815,7 @@ export default function MyStores() {
               </button>
             </div>
 
-            <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+            <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4">
               <p className="font-bold text-emerald-800">
                 هل تريد إعادة تفعيل متجر «{selectedEnableStore.name}»؟
               </p>

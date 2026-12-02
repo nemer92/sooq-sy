@@ -540,9 +540,18 @@ function formatLastSeen(value: string | null | undefined) {
         <p className="mb-5 font-bold text-slate-700">
           {error || "الملف الشخصي غير موجود."}
         </p>
-        <Link to="/" className="font-bold text-emerald-700">
-          العودة إلى السوق
-        </Link>
+          <button
+            type="button"
+            onClick={() =>
+              window.history.state?.idx > 0
+                ? navigate(-1)
+                : navigate("/")
+            }
+            className="flex items-center gap-2 font-bold text-emerald-700"
+          >
+            <ArrowRight size={20} />
+            العودة
+          </button>
       </main>
     );
   }
@@ -551,13 +560,18 @@ function formatLastSeen(value: string | null | undefined) {
     <main dir="rtl" className="min-h-screen bg-slate-50 pb-12">
       <header className="border-b bg-white px-4 py-4">
         <div className="mx-auto flex max-w-4xl items-center">
-          <Link
-            to="/"
+            <button
+            type="button"
+            onClick={() =>
+              window.history.state?.idx > 0
+                ? navigate(-1)
+                : navigate("/")
+            }
             className="flex items-center gap-2 font-bold text-emerald-700"
           >
             <ArrowRight size={20} />
-            العودة إلى السوق
-          </Link>
+            العودة
+          </button>
 
           <span className="mr-auto text-xl font-black text-emerald-700">
             Sooq.sy

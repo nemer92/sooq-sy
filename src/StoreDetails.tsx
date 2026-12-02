@@ -42,6 +42,29 @@ type Ad = {
   images: string[];
 };
 
+function normalizeWhatsAppNumber(value: string | null): string {
+  let number = (value || "").replace(/\D/g, "");
+
+  if (!number) return "";
+
+  if (number.startsWith("00")) {
+    number = number.slice(2);
+  }
+
+  if (number.startsWith("963")) {
+    return number;
+  }
+
+  if (number.startsWith("09") && number.length === 10) {
+    return `963${number.slice(1)}`;
+  }
+
+  if (number.startsWith("9") && number.length === 9) {
+    return `963${number}`;
+  }
+
+  return number;
+}
 export default function StoreDetails() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -364,10 +387,7 @@ const confirmCloseAd = async () => {
                   <a
                     target="_blank"
                     rel="noreferrer"
-                    href={`https://wa.me/${store.whatsapp.replace(
-                      /[^0-9]/g,
-                      ""
-                    )}`}
+                    href={`https://wa.me/${normalizeWhatsAppNumber(store.whatsapp)}`}
                     className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white"
                   >
                     <MessageCircle size={16} />

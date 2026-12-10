@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, MapPin, Gift } from "lucide-react";
 import { supabase } from "./lib/supabase";
@@ -136,7 +136,12 @@ export default function PublicDonations() {
         </p>
       </div>
 
-      <PublicAdFilters ads={ads} onFilteredAds={handleFilteredAds} />
+      <PublicAdFilters
+        ads={ads}
+        onFilteredAds={handleFilteredAds}
+        allowPriceSort={false}
+        allowConditionFilter={false}
+      />
 
       {loading ? (
         <div className="py-16 text-center text-slate-500">جاري تحميل الإعلانات...</div>
@@ -191,6 +196,7 @@ export default function PublicDonations() {
     </main>
   );
 }
+
 
 
 

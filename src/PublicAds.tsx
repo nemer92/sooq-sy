@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, MapPin, Car } from "lucide-react";
 import { supabase } from "./lib/supabase";
@@ -15,6 +15,7 @@ type Ad = {
   category_name: string;
   city_name: string;
   city_id: number | null;
+  condition: "new" | "used" | null;
   images: string[];
   is_featured: boolean;
   is_team_ad: boolean;
@@ -45,7 +46,7 @@ export default function PublicAds() {
             const { data, error: queryError } = await supabase
               .from("ads")
               .select(`
-                id, title, description, price, currency, created_at, is_featured, is_team_ad, is_demo, city_id,
+                id, title, description, price, currency, created_at, is_featured, is_team_ad, is_demo, city_id, condition,
                 categories(name_ar), cities(name_ar),
                 ad_images(image_path, sort_order)
               `)
@@ -84,6 +85,10 @@ export default function PublicAds() {
                   category_name: ad.categories?.name_ar ?? "",
                   city_name: ad.cities?.name_ar ?? "",
                   city_id: ad.city_id == null ? null : Number(ad.city_id),
+                  condition:
+                    ad.condition === "new" || ad.condition === "used"
+                      ? ad.condition
+                      : null,
                   images: images.filter(Boolean),
                   is_featured: ad.is_featured ?? false,
                   is_team_ad: ad.is_team_ad ?? false,

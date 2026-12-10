@@ -1,5 +1,6 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "./lib/supabase";
+import { sortAds, type AdSortOption } from "./lib/adSorting";
 import { loadAdsCached, subscribeToAdsUpdates, invalidateAdsCache } from "./lib/adCache";
 import { useNavigate } from "react-router-dom";
 import { Share } from "@capacitor/share";
@@ -61,6 +62,8 @@ type City = {
   id: number;
   name_ar: string;
   governorate_id: number;
+  latitude: number | null;
+  longitude: number | null;
 };
 
 type Governorate = {
@@ -518,6 +521,9 @@ const [contactEmail, setContactEmail] = useState("");
 const [contactPhone, setContactPhone] = useState("");
 const [allowNewAds, setAllowNewAds] = useState(true);
 const [, setSubscriptionsEnabled] = useState(false);
+const [homeSort, setHomeSort] = useState<AdSortOption>("newest");
+const [userCityId, setUserCityId] = useState<number | null>(null);
+const [exchangeRate, setExchangeRate] = useState(0);
 const [isLoggedIn, setIsLoggedIn] = useState(false);
 const [messageNotification, setMessageNotification] = useState<{
   conversationId: string;
@@ -702,7 +708,7 @@ useEffect(() => {
   async function loadSiteSettings() {
     const { data, error } = await supabase
       .from("site_settings")
-      .select("site_name, logo_url, hero_image_url, contact_email, contact_phone, allow_new_ads, subscriptions_enabled")
+      .select("site_name, logo_url, hero_image_url, contact_email, contact_phone, allow_new_ads, subscriptions_enabled, usd_syp_rate")
       .eq("id", 1)
       .single();
 
@@ -727,6 +733,7 @@ useEffect(() => {
     setContactPhone(data.contact_phone || "");
     setAllowNewAds(data.allow_new_ads ?? true);
     setSubscriptionsEnabled(data.subscriptions_enabled ?? false);
+    setExchangeRate(Number(data.usd_syp_rate) || 0);
   }
 
   loadSiteSettings();
@@ -933,7 +940,7 @@ useEffect(() => {
 
   const refreshFeaturedAds = () => {
     void loadAdsCached<Ad[]>(
-      "home:featured:sale",
+      "home:featured:sale:v2",
       async () => {
         const { data, error } = await supabase
           .from("ads")
@@ -956,8 +963,7 @@ useEffect(() => {
           .eq("status", "approved")
           .eq("listing_type", "sale")
           .eq("is_featured", true)
-          .order("created_at", { ascending: false })
-          .limit(6);
+          .order("created_at", { ascending: false });
 
         if (error) throw error;
 
@@ -1152,17 +1158,13 @@ useEffect(() => {
   async function loadCities() {
     const { data, error } = await supabase
       .from("cities")
-.select("id, name_ar, governorate_id")
+.select("id, name_ar, governorate_id, latitude, longitude")
       .eq("is_active", true)
       .order("name_ar", { ascending: true });
     if (error) {
       console.error("خطأ تحميل المدن:", error);
     } else {
       setCities((data ?? []) as City[]);
-      console.log(
-  "يبرود:",
-  data?.find((city: any) => city.name_ar === "يبرود")
-);
     }
 
     setCitiesLoading(false);
@@ -1171,6 +1173,69 @@ useEffect(() => {
   loadCities();
 }, []);
 
+useEffect(() => {
+  let active = true;
+  let requestNumber = 0;
+
+  const loadUserCity = async (userId: string | null) => {
+    const currentRequest = ++requestNumber;
+
+    if (!userId) {
+      if (active) setUserCityId(null);
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("city_id")
+      .eq("id", userId)
+      .maybeSingle();
+
+    if (!active || currentRequest !== requestNumber) return;
+
+    if (error) {
+      console.error("خطأ تحميل مدينة المستخدم:", error);
+      setUserCityId(null);
+      return;
+    }
+
+    setUserCityId(
+      data?.city_id == null ? null : Number(data.city_id)
+    );
+  };
+
+  const loadCurrentSession = async () => {
+    const { data, error } = await supabase.auth.getSession();
+
+    if (!active) return;
+
+    if (error) {
+      console.error("خطأ قراءة جلسة المستخدم:", error);
+      setUserCityId(null);
+      return;
+    }
+
+    void loadUserCity(data.session?.user?.id ?? null);
+  };
+
+  void loadCurrentSession();
+
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange((_event, session) => {
+    setTimeout(() => {
+      if (active) {
+        void loadUserCity(session?.user?.id ?? null);
+      }
+    }, 0);
+  });
+
+  return () => {
+    active = false;
+    requestNumber++;
+    subscription.unsubscribe();
+  };
+}, []);
 const filteredLatestAds = ads.filter((ad) => {
   const matchesCategory =
     selectedSubCategory !== null
@@ -2639,54 +2704,93 @@ const matchesCondition = selectedConditions.includes(
 
 
 
-<section className="rounded-2xl border border-slate-200 bg-white p-3">
-  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-    <div className="flex items-center gap-2">
-      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
-        <SlidersHorizontal size={16} />
-      </div>
-      <h3 className="text-sm font-extrabold text-slate-800">
-        حالة الإعلان
-      </h3>
+<section className="mt-5 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm sm:mt-7 sm:rounded-3xl sm:p-4">
+  <div className="mb-4 flex items-center gap-2">
+    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+      <SlidersHorizontal size={18} />
     </div>
-
-    <span className="text-[10px] font-medium text-slate-400">
-      يمكنك اختيار أكثر من حالة
-    </span>
+    <div className="text-right">
+      <h3 className="text-sm font-black text-slate-900 sm:text-base">
+        ترتيب وحالة الإعلانات
+      </h3>
+      <p className="mt-1 text-[11px] text-slate-500 sm:text-xs">
+        خصّص طريقة عرض الإعلانات حسب رغبتك
+      </p>
+    </div>
   </div>
 
-  <div className="grid grid-cols-2 gap-2">
-    <label
-      className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2.5 transition-all duration-200 ${
-        selectedConditions.includes("new")
-          ? "border-emerald-500 bg-emerald-50 text-emerald-800 shadow-sm"
-          : "border-slate-200 bg-slate-50/70 text-slate-600 hover:border-emerald-200 hover:bg-emerald-50/50"
-      }`}
-    >
-      <input
-        type="checkbox"
-        checked={selectedConditions.includes("new")}
-        onChange={() => toggleCondition("new")}
-        className="h-4 w-4 accent-emerald-600"
-      />
-      <span className="text-sm font-bold">جديد</span>
+  <div className="mb-4">
+    <label className="mb-2 block text-xs font-bold text-slate-700">
+      ترتيب الإعلانات
     </label>
+    <select
+      value={homeSort}
+      onChange={(e) => setHomeSort(e.target.value as AdSortOption)}
+      className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+      aria-label="ترتيب الإعلانات في الصفحة الرئيسية"
+    >
+      <option value="newest">الأحدث أولاً</option>
+      {isLoggedIn && (
+        <option
+          value="nearby"
+          disabled={!cities.some(
+            (city) =>
+              city.id === userCityId &&
+              city.latitude != null &&
+              city.longitude != null
+          )}
+        >
+          بالقرب مني
+        </option>
+      )}
+      <option value="price_low">الأقل سعراً</option>
+      <option value="price_high">الأعلى سعراً</option>
+    </select>
+  </div>
 
-    <label
-      className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2.5 transition-all duration-200 ${
-        selectedConditions.includes("used")
-          ? "border-emerald-500 bg-emerald-50 text-emerald-800 shadow-sm"
-          : "border-slate-200 bg-slate-50/70 text-slate-600 hover:border-emerald-200 hover:bg-emerald-50/50"
-      }`}
-    >
-      <input
-        type="checkbox"
-        checked={selectedConditions.includes("used")}
-        onChange={() => toggleCondition("used")}
-        className="h-4 w-4 accent-emerald-600"
-      />
-      <span className="text-sm font-bold">مستعمل</span>
-    </label>
+  <div className="border-t border-slate-100 pt-3">
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <h4 className="text-xs font-extrabold text-slate-800">
+        حالة الإعلان
+      </h4>
+      <span className="text-[10px] font-medium text-slate-400">
+        يمكنك اختيار أكثر من حالة
+      </span>
+    </div>
+
+    <div className="grid grid-cols-2 gap-2">
+      <label
+        className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2.5 transition-all duration-200 ${
+          selectedConditions.includes("new")
+            ? "border-emerald-500 bg-emerald-50 text-emerald-800 shadow-sm"
+            : "border-slate-200 bg-slate-50/70 text-slate-600 hover:border-emerald-200 hover:bg-emerald-50/50"
+        }`}
+      >
+        <input
+          type="checkbox"
+          checked={selectedConditions.includes("new")}
+          onChange={() => toggleCondition("new")}
+          className="h-4 w-4 accent-emerald-600"
+        />
+        <span className="text-sm font-bold">جديد</span>
+      </label>
+
+      <label
+        className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2.5 transition-all duration-200 ${
+          selectedConditions.includes("used")
+            ? "border-emerald-500 bg-emerald-50 text-emerald-800 shadow-sm"
+            : "border-slate-200 bg-slate-50/70 text-slate-600 hover:border-emerald-200 hover:bg-emerald-50/50"
+        }`}
+      >
+        <input
+          type="checkbox"
+          checked={selectedConditions.includes("used")}
+          onChange={() => toggleCondition("used")}
+          className="h-4 w-4 accent-emerald-600"
+        />
+        <span className="text-sm font-bold">مستعمل</span>
+      </label>
+    </div>
   </div>
 </section>
 
@@ -2799,13 +2903,15 @@ const matchesCondition = selectedConditions.includes(
       </p>
     </div>
 
-    <button
-      type="button"
-      onClick={() => navigate("/featured-ads")}
-      className="shrink-0 rounded-lg border border-amber-400 bg-white/90 px-3 py-2 text-xs font-bold text-amber-950 transition-colors hover:bg-amber-200"
-    >
-      عرض الكل ←
-    </button>
+    <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+<button
+        type="button"
+        onClick={() => navigate("/featured-ads")}
+        className="shrink-0 rounded-lg border border-amber-400 bg-white/90 px-3 py-2 text-xs font-bold text-amber-950 transition-colors hover:bg-amber-200"
+      >
+        عرض الكل ←
+      </button>
+    </div>
   </div>
 
   {featuredAdsLoading && (
@@ -2822,7 +2928,8 @@ const matchesCondition = selectedConditions.includes(
 
   {!featuredAdsLoading && featuredAds.length > 0 && (
     <div className="relative z-10 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3">
-      {featuredAds
+      {sortAds(
+        featuredAds
         .filter((ad) => {
           const matchesCategory =
             selectedSubCategory !== null
@@ -2862,7 +2969,8 @@ const matchesCondition = selectedConditions.includes(
             matchesCity &&
             matchesCondition
           );
-        })
+        }), homeSort, cities, userCityId, exchangeRate)
+        .slice(0, 6)
         .map((ad) => (
           <article
             key={ad.id}
@@ -3085,7 +3193,9 @@ const matchesCondition = selectedConditions.includes(
 
   {!adsLoading && filteredLatestAds.length > 0 && (
     <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3">
-      {filteredLatestAds.slice(0, 8).map((ad) => (
+      {sortAds(filteredLatestAds, homeSort, cities, userCityId, exchangeRate)
+        .slice(0, 8)
+        .map((ad) => (
         <article
           key={ad.id}
           onClick={() =>
@@ -3435,6 +3545,7 @@ const matchesCondition = selectedConditions.includes(
     </div>
   );
 }
+
 
 
 

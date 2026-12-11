@@ -51,6 +51,7 @@ export default function FeaturedCampaign() {
   const [ad, setAd] = useState<Ad | null>(null);
   const [governorates, setGovernorates] = useState<Governorate[]>([]);
   const [selectedGovernorates, setSelectedGovernorates] = useState<number[]>([]);
+  const [pinToHomepage, setPinToHomepage] = useState(false);
 
   const [pointsBalance, setPointsBalance] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -82,6 +83,7 @@ export default function FeaturedCampaign() {
         {
           p_ad_id: ad.id,
           p_governorate_ids: selectedGovernorates,
+          p_pin_to_homepage: pinToHomepage,
         }
       );
 
@@ -208,7 +210,8 @@ export default function FeaturedCampaign() {
   }
 
   const selectedCount = selectedGovernorates.length;
-  const campaignPoints = campaignPrices[selectedCount] ?? 0;
+  const baseCampaignPoints = campaignPrices[selectedCount] ?? 0;
+  const campaignPoints = baseCampaignPoints + (pinToHomepage ? 30 : 0);
   const hasEnoughPoints = pointsBalance >= campaignPoints;
 
   if (loading) {
@@ -481,6 +484,30 @@ export default function FeaturedCampaign() {
           <p className="mt-4 text-sm text-slate-500">
             المحافظات المختارة: {selectedCount}
           </p>
+        </section>
+
+        {/* Homepage pin option */}
+        <section className="rounded-2xl border border-amber-200 bg-gradient-to-l from-amber-50 to-white p-4 shadow-sm sm:p-5">
+          <label className="flex cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              checked={pinToHomepage}
+              onChange={(event) => setPinToHomepage(event.target.checked)}
+              className="mt-1 h-5 w-5 shrink-0 accent-emerald-700"
+            />
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-center gap-2 font-bold text-slate-800">
+                <Crown size={18} className="text-amber-600" />
+                تثبيت الإعلان في الشاشة الرئيسية
+                <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">
+                  +30 نقطة
+                </span>
+              </span>
+              <span className="mt-2 block text-sm leading-7 text-slate-600">
+                يظهر إعلانك ضمن السلايدر الرئيسي بعد موافقة الإدارة وطوال مدة الحملة.
+              </span>
+            </span>
+          </label>
         </section>
 
         {/* Campaign cost */}

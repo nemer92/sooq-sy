@@ -1,4 +1,4 @@
-﻿
+
 import { useEffect, useState, useCallback } from "react";
 import type { FormEvent } from "react";
 import Donations from "./Donations";
@@ -59,6 +59,7 @@ type Profile = {
   display_name: string;
   avatar_url: string | null;
   created_at: string;
+  phone?: string | null;
   ads?: {
     count: number;
   }[];
@@ -444,6 +445,7 @@ rejected: reports.filter((r) => r.status === "rejected").length,
   const [adsLoading, setAdsLoading] = useState(false);
 
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [featureChoiceAd, setFeatureChoiceAd] = useState<Ad | null>(null);
   const [selectedAd, setSelectedAd] = useState<Ad | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoriesLoading, setCategoriesLoading] = useState(false);
@@ -1247,28 +1249,28 @@ const cancelTeamDraft = async (ad: Ad) => {
   }
 };
 
-const toggleFeaturedAd = async (ad: Ad) => {
+const toggleFeaturedAd = async (
+  ad: Ad,
+  pinToHomepage = false
+) => {
   setActionLoading(ad.id);
 
   try {
-    const newValue = !ad.is_featured;
-
-    const { data, error } = await supabase
-      .from("ads")
-      .update({
-        is_featured: newValue,
-      })
-      .eq("id", ad.id)
-      .select("id, is_featured");
+    const { data, error } = await supabase.rpc(
+      "admin_toggle_featured_ad",
+      {
+        p_ad_id: ad.id,
+        p_pin_to_homepage: pinToHomepage,
+      }
+    );
 
     if (error) throw error;
 
-    if (!data || data.length === 0) {
-      throw new Error("لم يتم تحديث الإعلان. تحقق من صلاحيات التعديل في Supabase.");
+    if (!data || data.success !== true) {
+      throw new Error("تعذر تحديث حالة الإعلان.");
     }
 
-    console.log("نتيجة تحديث الإعلان:", data);
-
+    setFeatureChoiceAd(null);
     await loadApprovedAds();
 
   } catch (err) {
@@ -1449,6 +1451,7 @@ useEffect(() => {
     }
   }, [admin, loadDashboard]);
 // تحميل قائمة المستخدمين
+// تحميل قائمة المستخدمين
 const loadUsers = useCallback(async () => {
   setUsersLoading(true);
   setUsersError("");
@@ -1469,7 +1472,36 @@ const loadUsers = useCallback(async () => {
 
     if (error) throw error;
 
-    setUsers((data ?? []) as Profile[]);
+    const profiles = (data ?? []) as Profile[];
+
+    if (profiles.length === 0) {
+      setUsers([]);
+      return;
+    }
+
+    const userIds = profiles.map((user) => user.id);
+
+    const { data: privateProfiles, error: phoneError } =
+      await supabase
+        .from("private_profiles")
+        .select("user_id, phone")
+        .in("user_id", userIds);
+
+    if (phoneError) throw phoneError;
+
+    const phoneMap = new Map(
+      (privateProfiles ?? []).map((item) => [
+        item.user_id,
+        item.phone,
+      ])
+    );
+
+    setUsers(
+      profiles.map((user) => ({
+        ...user,
+        phone: phoneMap.get(user.id) ?? null,
+      }))
+    );
   } catch (err) {
     setUsersError(
       err instanceof Error
@@ -4385,7 +4417,8 @@ const filteredUsers = users.filter((user) => {
 
   return (
     user.display_name?.toLowerCase().includes(search) ||
-    user.id.toLowerCase().includes(search)
+    user.id.toLowerCase().includes(search) ||
+    user.phone?.toLowerCase().includes(search)
   );
 });
 const filteredReports = reports.filter((report) => {
@@ -7016,7 +7049,7 @@ function getSubCategories(categoryId: number) {
 
             <button
               className="refresh-button"
-              onClick={() => toggleFeaturedAd(ad)}
+              onClick={() => ad.is_featured ? toggleFeaturedAd(ad) : setFeatureChoiceAd(ad)}
               disabled={actionLoading === ad.id}
               style={{
                 background: ad.is_featured ? "#d97706" : "#64748b",
@@ -7334,8 +7367,12 @@ function getSubCategories(categoryId: number) {
 
             <div className="user-info">
               <h3>
-                {user.display_name || "مستخدم جديد"}
-              </h3>
+  {user.display_name || "مستخدم جديد"}
+</h3>
+
+<p className="text-sm text-slate-600 mt-1" dir="ltr">
+  {user.phone || "رقم الموبايل غير متوفر"}
+</p>
 
               <p>
                 معرّف الحساب: {user.id}
@@ -8917,6 +8954,96 @@ onClick={() => {
 )}
         </section>
       </main>
+
+      {/* نافذة اختيار نوع التمييز */}
+      {featureChoiceAd && (
+        <div
+          className="ad-modal-overlay"
+          style={{ zIndex: 10000 }}
+        >
+          <div
+            className="ad-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="feature-choice-title"
+            style={{ maxWidth: 460, width: "calc(100% - 32px)" }}
+          >
+            <div className="ad-modal-header">
+              <h3 id="feature-choice-title">تمييز الإعلان</h3>
+              <button
+                type="button"
+                className="ad-modal-close"
+                onClick={() => setFeatureChoiceAd(null)}
+                disabled={actionLoading === featureChoiceAd.id}
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="ad-modal-body">
+              <p style={{ marginBottom: 8, fontWeight: 700 }}>
+                {featureChoiceAd.title}
+              </p>
+
+              <p style={{ marginBottom: 18, color: "#64748b" }}>
+                اختر طريقة تمييز هذا الإعلان:
+              </p>
+
+              <button
+                type="button"
+                className="refresh-button"
+                style={{
+                  width: "100%",
+                  minHeight: 48,
+                  background: "#64748b",
+                  color: "#fff",
+                  marginBottom: 12,
+                }}
+                disabled={actionLoading === featureChoiceAd.id}
+                onClick={() => {
+                  const ad = featureChoiceAd;
+                  if (ad) void toggleFeaturedAd(ad, false);
+                }}
+              >
+                ☆ تمييز عادي
+              </button>
+
+              <button
+                type="button"
+                className="refresh-button"
+                style={{
+                  width: "100%",
+                  minHeight: 48,
+                  background: "#d97706",
+                  color: "#fff",
+                }}
+                disabled={actionLoading === featureChoiceAd.id}
+                onClick={() => {
+                  const ad = featureChoiceAd;
+                  if (ad) void toggleFeaturedAd(ad, true);
+                }}
+              >
+                ★ تمييز مع تثبيت مجاني بالسلايدر
+              </button>
+
+              <p style={{
+                marginTop: 12,
+                fontSize: 12,
+                color: "#64748b",
+                lineHeight: 1.8,
+              }}>
+                التثبيت الإداري مجاني بالكامل، ويستمر لمدة 10 أيام دون خصم أي نقاط.
+              </p>
+
+              {actionLoading === featureChoiceAd.id && (
+                <p style={{ marginTop: 12, textAlign: "center" }}>
+                  جاري تحديث الإعلان...
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* نافذة تفاصيل الإعلان */}
       {selectedAd && (

@@ -41,9 +41,7 @@ export default function PublicAdFilters<T extends FilterableAd>({
   const [selectedGovernorate, setSelectedGovernorate] = useState("");
   const [selectedCity, setSelectedCity] = useState("");
   const [sortOption, setSortOption] = useState<AdSortOption>("newest");
-  const [selectedConditions, setSelectedConditions] = useState<
-    ("new" | "used")[]
-  >(() => {
+  const [selectedConditions, setSelectedConditions] = useState<("new" | "used")[]>(() => {
     try {
       const saved = sessionStorage.getItem("sooq_selected_conditions");
       if (saved) {
@@ -51,11 +49,10 @@ export default function PublicAdFilters<T extends FilterableAd>({
         if (
           Array.isArray(parsed) &&
           parsed.length > 0 &&
-          parsed.every(
-            (item): item is "new" | "used" =>
-              item === "new" || item === "used"
-          )
-        ) return parsed;
+          parsed.every((item) => item === "new" || item === "used")
+        ) {
+          return parsed as ("new" | "used")[];
+        }
       }
     } catch (error) {
       console.error("Condition restore failed:", error);
@@ -127,6 +124,19 @@ export default function PublicAdFilters<T extends FilterableAd>({
   }, []);
 
   useEffect(() => {
+    sessionStorage.setItem(
+      "sooq_selected_conditions",
+      JSON.stringify(selectedConditions)
+    );
+  }, [selectedConditions]);
+
+  useEffect(() => {
+    if (!allowPriceSort && (sortOption === "price_low" || sortOption === "price_high")) {
+      setSortOption("newest");
+    }
+  }, [allowPriceSort, sortOption]);
+
+  useEffect(() => {
     let active = true;
     let requestNumber = 0;
 
@@ -196,31 +206,6 @@ export default function PublicAdFilters<T extends FilterableAd>({
     };
   }, []);
 
-  useEffect(() => {
-    if (!allowPriceSort && (sortOption === "price_low" || sortOption === "price_high")) {
-      setSortOption("newest");
-    }
-  }, [allowPriceSort, sortOption]);
-
-  function toggleCondition(condition: "new" | "used") {
-    let updated: ("new" | "used")[];
-
-    if (selectedConditions.includes(condition)) {
-      if (selectedConditions.length === 1) {
-        window.alert("يجب اختيار حالة واحدة على الأقل: جديد أو مستعمل.");
-        return;
-      }
-      updated = selectedConditions.filter((item) => item !== condition);
-    } else {
-      updated = [...selectedConditions, condition];
-    }
-
-    setSelectedConditions(updated);
-    sessionStorage.setItem(
-      "sooq_selected_conditions",
-      JSON.stringify(updated)
-    );
-  }
 
   useEffect(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -243,7 +228,8 @@ export default function PublicAdFilters<T extends FilterableAd>({
 
       const matchesCondition =
         !allowConditionFilter ||
-        selectedConditions.includes(ad.condition as "new" | "used");
+        !ad.condition ||
+        selectedConditions.includes(ad.condition);
 
       return matchesSearch && matchesCity && matchesCondition;
     });
@@ -263,27 +249,28 @@ export default function PublicAdFilters<T extends FilterableAd>({
     searchQuery,
     selectedGovernorate,
     selectedCity,
+    selectedConditions,
+    allowConditionFilter,
     sortOption,
     userCityId,
     exchangeRate,
     onFilteredAds,
-    selectedConditions,
-    allowConditionFilter,
   ]);
+
+  function toggleCondition(condition: "new" | "used") {
+    setSelectedConditions((current) =>
+      current.includes(condition)
+        ? current.filter((item) => item !== condition)
+        : [...current, condition]
+    );
+  }
 
   function clearFilters() {
     setSearchQuery("");
     setSelectedGovernorate("");
     setSelectedCity("");
     setSortOption("newest");
-
-    if (allowConditionFilter) {
-      setSelectedConditions(["new", "used"]);
-      sessionStorage.setItem(
-        "sooq_selected_conditions",
-        JSON.stringify(["new", "used"])
-      );
-    }
+    setSelectedConditions(["new", "used"]);
   }
 
   const hasActiveFilters =
@@ -298,150 +285,175 @@ export default function PublicAdFilters<T extends FilterableAd>({
 
   return (
     <div className="mb-6 space-y-3">
-      <div className="flex flex-col gap-3 md:flex-row">
-        <div className="flex h-12 min-w-0 flex-1 items-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/80 shadow-sm transition-all focus-within:border-emerald-400 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-50">
-          <Search size={19} className="mr-4 shrink-0 text-emerald-600" />
-          <input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400"
-            placeholder="شو عم تدور عليه؟ ابحث عن أي شيء..."
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="mx-2 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
-            >
-              مسح
-            </button>
-          )}
-        </div>
-
-        <div className="flex min-w-0 items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-2 shadow-sm md:w-[390px] md:shrink-0">
-          <div className="relative min-w-0 flex-1">
-            <select
-              value={selectedGovernorate}
-              onChange={(e) => {
-                setSelectedGovernorate(e.target.value);
-                setSelectedCity("");
-              }}
-              className="h-11 w-full appearance-none rounded-xl border border-transparent bg-slate-50 px-3 pl-9 text-xs font-semibold text-slate-700 outline-none transition-all hover:bg-emerald-50/60 focus:border-emerald-300 focus:bg-white focus:ring-2 focus:ring-emerald-500/10"
-            >
-              <option value="">كل المحافظات</option>
-              {governorates.map((governorate) => (
-                <option key={governorate.id} value={String(governorate.id)}>
-                  {governorate.name_ar}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          </div>
-
-          <div className="relative min-w-0 flex-1">
-            <select
-              value={selectedCity}
-              onChange={(e) => setSelectedCity(e.target.value)}
-              className="h-11 w-full appearance-none rounded-xl border border-transparent bg-slate-50 px-3 pl-9 text-xs font-semibold text-slate-700 outline-none transition-all hover:bg-emerald-50/60 focus:border-emerald-300 focus:bg-white focus:ring-2 focus:ring-emerald-500/10"
-            >
-              <option value="">كل المدن</option>
-              {cities
-                .filter(
-                  (city) =>
-                    selectedGovernorate === "" ||
-                    String(city.governorate_id) === selectedGovernorate
-                )
-                .map((city) => (
-                  <option key={city.id} value={String(city.id)}>
-                    {city.name_ar}
-                  </option>
-                ))}
-            </select>
-            <ChevronDown size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          </div>
-
-          {(searchQuery || selectedGovernorate || selectedCity) && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearchQuery("");
-                setSelectedGovernorate("");
-                setSelectedCity("");
-              }}
-              title="مسح البحث والفلاتر"
-              aria-label="مسح البحث والفلاتر"
-              className="flex h-11 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-500 transition-all hover:bg-rose-100 active:scale-95"
-            >
-              <X size={17} />
-            </button>
-          )}
-        </div>
+      {/* البحث المستقل */}
+      <div className="flex h-12 min-w-0 items-center overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all focus-within:border-emerald-400 focus-within:ring-4 focus-within:ring-emerald-50">
+        <Search size={18} className="mr-4 shrink-0 text-emerald-600" />
+        <input
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400"
+          placeholder="شو عم تدور عليه؟ ابحث عن أي شيء..."
+        />
+        {searchQuery && (
+          <button
+            type="button"
+            onClick={() => setSearchQuery("")}
+            aria-label="مسح البحث"
+            className="mx-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+          >
+            <X size={16} />
+          </button>
+        )}
       </div>
 
-      <div className="flex flex-col gap-2 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-3 text-sm font-bold text-slate-700">
+      {/* بطاقة الفلاتر الموحدة */}
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm sm:p-4">
+        <div className="mb-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <SlidersHorizontal size={17} className="text-emerald-600" />
-            <span>ترتيب النتائج</span>
-          </div>
-
-          {allowConditionFilter && (
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-500">الحالة:</span>
-
-              <button
-                type="button"
-                onClick={() => toggleCondition("new")}
-                aria-pressed={selectedConditions.includes("new")}
-                className={selectedConditions.includes("new") ? "rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 transition" : "rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-500 transition"}
-              >
-                جديد
-              </button>
-
-              <button
-                type="button"
-                onClick={() => toggleCondition("used")}
-                aria-pressed={selectedConditions.includes("used")}
-                className={selectedConditions.includes("used") ? "rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 transition" : "rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-500 transition"}
-              >
-                مستعمل
-              </button>
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+              <SlidersHorizontal size={16} />
             </div>
-          )}
-        </div>
-
-        <div className="flex min-w-0 items-center gap-2">
-          <select
-            value={sortOption}
-            onChange={(e) => setSortOption(e.target.value as AdSortOption)}
-            className="h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-100 sm:min-w-[190px]"
-            aria-label="ترتيب الإعلانات"
-          >
-            <option value="newest">الأحدث أولاً</option>
-            {isLoggedIn && (
-              <option value="nearby" disabled={!userHasCoordinates}>
-                بالقرب مني{!userHasCoordinates ? " (حدد مدينتك)" : ""}
-              </option>
-            )}
-            {allowPriceSort && (
-              <>
-                <option value="price_low">الأقل سعراً</option>
-                <option value="price_high">الأعلى سعراً</option>
-              </>
-            )}
-          </select>
+            <div>
+              <h3 className="text-xs font-black text-slate-800 sm:text-sm">
+                تصفية وترتيب الإعلانات
+              </h3>
+              <p className="mt-0.5 text-[10px] text-slate-400">
+                خصّص النتائج حسب الموقع والحالة
+              </p>
+            </div>
+          </div>
 
           {hasActiveFilters && (
             <button
               type="button"
               onClick={clearFilters}
-              className="h-11 shrink-0 rounded-xl bg-rose-50 px-3 text-xs font-bold text-rose-600 transition hover:bg-rose-100"
+              className="shrink-0 rounded-lg bg-rose-50 px-3 py-2 text-[10px] font-bold text-rose-600 transition hover:bg-rose-100 sm:text-xs"
             >
               مسح الكل
             </button>
           )}
         </div>
+
+        {/* المحافظة والمدينة */}
+        <div className="grid grid-cols-2 gap-2">
+          <div className="min-w-0">
+            <label className="mb-1.5 block text-[10px] font-bold text-slate-500">
+              المحافظة
+            </label>
+            <div className="relative">
+              <select
+                value={selectedGovernorate}
+                onChange={(e) => {
+                  setSelectedGovernorate(e.target.value);
+                  setSelectedCity("");
+                }}
+                className="h-10 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-3 pl-8 text-[11px] font-bold text-slate-700 outline-none transition hover:bg-emerald-50/60 focus:border-emerald-300 focus:bg-white sm:text-xs"
+              >
+                <option value="">كل المحافظات</option>
+                {governorates.map((governorate) => (
+                  <option key={governorate.id} value={String(governorate.id)}>
+                    {governorate.name_ar}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                size={14}
+                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+            </div>
+          </div>
+
+          <div className="min-w-0">
+            <label className="mb-1.5 block text-[10px] font-bold text-slate-500">
+              المدينة
+            </label>
+            <div className="relative">
+              <select
+                value={selectedCity}
+                onChange={(e) => setSelectedCity(e.target.value)}
+                className="h-10 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-3 pl-8 text-[11px] font-bold text-slate-700 outline-none transition hover:bg-emerald-50/60 focus:border-emerald-300 focus:bg-white sm:text-xs"
+              >
+                <option value="">كل المدن</option>
+                {cities
+                  .filter(
+                    (city) =>
+                      selectedGovernorate === "" ||
+                      String(city.governorate_id) === selectedGovernorate
+                  )
+                  .map((city) => (
+                    <option key={city.id} value={String(city.id)}>
+                      {city.name_ar}
+                    </option>
+                  ))}
+              </select>
+              <ChevronDown
+                size={14}
+                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* الحالة والترتيب */}
+        <div className="mt-3 flex flex-col gap-3 border-t border-slate-100 pt-3 sm:flex-row sm:items-end sm:justify-between">
+          {allowConditionFilter && (
+            <div className="min-w-0 flex-1">
+              <div className="mb-1.5 text-[10px] font-bold text-slate-500">
+                حالة الإعلان
+              </div>
+              <div className="grid grid-cols-2 gap-2 sm:flex">
+                <button
+                  type="button"
+                  onClick={() => toggleCondition("new")}
+                  aria-pressed={selectedConditions.includes("new")}
+                  className={selectedConditions.includes("new")
+                    ? "rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-700 transition"
+                    : "rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-500 transition hover:border-emerald-200"}
+                >
+                  جديد
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleCondition("used")}
+                  aria-pressed={selectedConditions.includes("used")}
+                  className={selectedConditions.includes("used")
+                    ? "rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-700 transition"
+                    : "rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-500 transition hover:border-emerald-200"}
+                >
+                  مستعمل
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="min-w-0 flex-1 sm:max-w-[260px]">
+            <label className="mb-1.5 block text-[10px] font-bold text-slate-500">
+              ترتيب النتائج
+            </label>
+            <select
+              value={sortOption}
+              onChange={(e) => setSortOption(e.target.value as AdSortOption)}
+              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+              aria-label="ترتيب الإعلانات"
+            >
+              <option value="newest">الأحدث أولاً</option>
+              {isLoggedIn && (
+                <option value="nearby" disabled={!userHasCoordinates}>
+                  بالقرب مني{!userHasCoordinates ? " (حدد مدينتك)" : ""}
+                </option>
+              )}
+              {allowPriceSort && (
+                <>
+                  <option value="price_low">الأقل سعراً</option>
+                  <option value="price_high">الأعلى سعراً</option>
+                </>
+              )}
+            </select>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
+
+

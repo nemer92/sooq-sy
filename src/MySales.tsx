@@ -314,6 +314,32 @@ export default function MySales() {
     }
   }
 
+  async function cancelRequest(requestId: string) {
+    const confirmed = await window.sooqConfirm(
+      "هل أنت متأكد من إلغاء طلب الشراء؟ لا يمكن التراجع عن هذا الإجراء."
+    );
+
+    if (!confirmed) return;
+
+    setActionLoading(requestId);
+    setMessage("");
+
+    try {
+      const { error } = await supabase.rpc("cancel_sale_request", {
+        p_request_id: requestId,
+      });
+
+      if (error) throw error;
+
+      await window.alert("تم إلغاء طلب الشراء بنجاح.");
+      await loadRequests();
+    } catch (error: any) {
+      console.error("Cancel sale request error:", error);
+      setMessage(error?.message || "تعذر إلغاء طلب الشراء.");
+    } finally {
+      setActionLoading("");
+    }
+  }
   async function respondToDeliveryPrice(
     deliveryId: string,
     accept: boolean
@@ -895,6 +921,18 @@ export default function MySales() {
                       </div>
                     )}
 
+                    {!isSeller && request.status === "pending" && (
+                      <div className="border-t border-slate-100 pt-4">
+                        <button
+                          onClick={() => cancelRequest(request.id)}
+                          disabled={actionLoading === request.id}
+                          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-bold text-rose-600 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <XCircle size={18} />
+                          إلغاء طلب الشراء
+                        </button>
+                      </div>
+                    )}
                     {isSeller && request.status === "accepted" && (
                       <div className="border-t border-slate-100 pt-4">
                         <button

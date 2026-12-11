@@ -163,6 +163,9 @@ const [selectedGovernorate, setSelectedGovernorate] = useState("");
 const [, setCitiesLoading] = useState(true);
 const [ads, setAds] = useState<Ad[]>([]);
 const [featuredAds, setFeaturedAds] = useState<Ad[]>([]);
+const [activeHeroSlide, setActiveHeroSlide] = useState(0);
+const [isHeroPaused, setIsHeroPaused] = useState(false);
+const [isHeroFading, setIsHeroFading] = useState(false);
 const [featuredStores, setFeaturedStores] = useState<StorePreview[]>([]);
 const [featuredStoresLoading, setFeaturedStoresLoading] = useState(true);
 const [featuredAdsLoading, setFeaturedAdsLoading] = useState(true);
@@ -229,7 +232,8 @@ const loadNotifications = async (userId: string) => {
       )
     `)
     .eq("user_id", userId)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(5);
 
   if (error) {
     console.error("Error loading notifications:", error);
@@ -242,47 +246,65 @@ const loadNotifications = async (userId: string) => {
   );
 };
 
+
 useEffect(() => {
   let channel: ReturnType<typeof supabase.channel> | null = null;
   let currentUserId: string | null = null;
+  let disposed = false;
+  let switchQueue = Promise.resolve();
 
   const subscribeToUser = (userId: string | null) => {
-    if (currentUserId === userId) return;
+    switchQueue = switchQueue.then(async () => {
+      if (disposed || currentUserId === userId) return;
 
-    if (channel) {
-      void supabase.removeChannel(channel);
+      currentUserId = userId;
+
+      const previousChannel = channel;
       channel = null;
-    }
 
-    currentUserId = userId;
+      if (previousChannel) {
+        await supabase.removeChannel(previousChannel);
+      }
 
-    if (!userId) {
-      setNotifications([]);
-      setUnreadNotificationsCount(0);
-      return;
-    }
+      if (disposed) return;
 
-    void loadNotifications(userId);
+      if (!userId) {
+        setNotifications([]);
+        setUnreadNotificationsCount(0);
+        return;
+      }
 
-    channel = supabase
-      .channel(`home-user-notifications-${userId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "user_notifications",
-          filter: `user_id=eq.${userId}`,
-        },
-        () => {
-          void loadNotifications(userId);
-        }
-      )
-      .subscribe((status) => {
-        if (status === "CHANNEL_ERROR") {
-          console.error("Realtime notifications channel error");
-        }
-      });
+      void loadNotifications(userId);
+
+      const newChannel = supabase
+        .channel(`home-user-notifications-${userId}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "user_notifications",
+            filter: `user_id=eq.${userId}`,
+          },
+          () => {
+            if (!disposed) {
+              void loadNotifications(userId);
+            }
+          }
+        )
+        .subscribe((status) => {
+          if (status === "CHANNEL_ERROR") {
+            console.error("Realtime notifications channel error");
+          }
+        });
+
+      if (disposed) {
+        await supabase.removeChannel(newChannel);
+        return;
+      }
+
+      channel = newChannel;
+    });
   };
 
   void supabase.auth.getSession().then(({ data, error }) => {
@@ -301,13 +323,17 @@ useEffect(() => {
   });
 
   return () => {
+    disposed = true;
     subscription.unsubscribe();
 
     if (channel) {
-      void supabase.removeChannel(channel);
+      const currentChannel = channel;
+      channel = null;
+      void supabase.removeChannel(currentChannel);
     }
   };
 }, []);
+
 const confirmDeleteNotification = async () => {
   if (!deleteTarget || isDeletingNotification) return;
 
@@ -940,8 +966,26 @@ useEffect(() => {
 
   const refreshFeaturedAds = () => {
     void loadAdsCached<Ad[]>(
-      "home:featured:sale:v2",
+      "home:hero:sale:v4",
       async () => {
+        const { data: pinnedCampaigns, error: campaignsError } = await supabase
+          .rpc("get_homepage_pinned_ad_ids");
+
+        if (campaignsError) throw campaignsError;
+
+        const pinnedAdIds = [
+          ...new Set(
+            (pinnedCampaigns ?? [])
+              .map((campaign: { ad_id: string }) => campaign.ad_id)
+              .filter(Boolean)
+          ),
+        ] as string[];
+
+        if (pinnedAdIds.length === 0) {
+          console.log("HERO ADS: لا توجد حملات مثبتة ونشطة حالياً.");
+          return [];
+        }
+
         const { data, error } = await supabase
           .from("ads")
           .select(`
@@ -960,12 +1004,24 @@ useEffect(() => {
             cities(name_ar),
             ad_images(image_path, sort_order)
           `)
+          .in("id", pinnedAdIds)
           .eq("status", "approved")
           .eq("listing_type", "sale")
-          .eq("is_featured", true)
-          .order("created_at", { ascending: false });
+          .order("created_at", { ascending: false })
+          .limit(5);
 
         if (error) throw error;
+        console.log("HERO ADS DIAGNOSTIC:", {
+  count: data?.length ?? 0,
+  featured: data?.filter((ad: any) => ad.is_featured).length ?? 0,
+  ads: data?.map((ad: any) => ({
+    id: ad.id,
+    title: ad.title,
+    is_featured: ad.is_featured,
+    status: ad.status,
+    listing_type: ad.listing_type,
+  })),
+});
 
         return Promise.all(
           (data ?? []).map(async (ad: any) => {
@@ -973,22 +1029,39 @@ useEffect(() => {
               (a: any, b: any) => a.sort_order - b.sort_order
             );
 
-            const signedImages = await Promise.all(
-              sortedImages.map(async (image: any) => {
-                const { data: imageData, error: imageError } =
-                  await supabase.storage
-                    .from("ad-images")
-                    .createSignedUrl(image.image_path, 3600);
+            const firstImage = sortedImages[0];
+            let heroImageUrl = "";
+            let originalImageUrl = "";
 
-                if (imageError) {
-                  console.error("خطأ تحميل صورة الإعلان المميز:", imageError);
-                  return "";
-                }
+            if (firstImage?.image_path) {
+              const { data: originalData, error: originalError } =
+                await supabase.storage
+                  .from("ad-images")
+                  .createSignedUrl(firstImage.image_path, 3600);
 
-                return imageData.signedUrl;
-              })
-            );
+              if (!originalError && originalData?.signedUrl) {
+                originalImageUrl = originalData.signedUrl;
+              }
 
+              const { data: imageData, error: imageError } =
+                await supabase.storage
+                  .from("ad-images")
+                  .createSignedUrl(firstImage.image_path, 3600, {
+                    transform: {
+                      width: 1200,
+                      height: 480,
+                      resize: "cover",
+                      quality: 75,
+                    },
+                  });
+
+              if (!imageError && imageData?.signedUrl) {
+                heroImageUrl = imageData.signedUrl;
+              } else {
+                console.warn("تعذر إنشاء الصورة المحسّنة، سيتم استخدام الصورة الأصلية:", imageError);
+                heroImageUrl = originalImageUrl;
+              }
+            }
             return {
               id: ad.id,
               city_id: ad.city_id,
@@ -1003,15 +1076,23 @@ useEffect(() => {
               is_featured: true,
               category_name: ad.categories?.name_ar ?? "",
               city_name: ad.cities?.name_ar ?? "",
-              images: signedImages.filter(Boolean),
+              images: [heroImageUrl, originalImageUrl].filter((url, index, all) => Boolean(url) && all.indexOf(url) === index),
             } as Ad;
           })
         );
       },
       (cachedAds) => {
         if (active) {
-          setFeaturedAds(cachedAds);
-          setFeaturedAdsLoading(false);
+setFeaturedAds(cachedAds);
+
+console.log("HERO STATE UPDATED:", {
+  count: cachedAds.length,
+  activeSlide: activeHeroSlide,
+  firstAd: cachedAds[0]?.title,
+  firstImage: cachedAds[0]?.images?.[0],
+});
+
+setFeaturedAdsLoading(false);
         }
       }
     ).catch((error) => {
@@ -1027,7 +1108,40 @@ useEffect(() => {
     active = false;
     unsubscribe();
   };
-}, []);useEffect(() => {
+}, []);
+
+useEffect(() => {
+  const slideCount = Math.min(featuredAds.length, 5);
+  if (slideCount < 2 || isHeroPaused) return;
+
+  let fadeOutTimer: number | undefined;
+  let fadeInTimer: number | undefined;
+
+  const timer = window.setInterval(() => {
+    setIsHeroFading(true);
+
+    fadeOutTimer = window.setTimeout(() => {
+      setActiveHeroSlide((current) => (current + 1) % slideCount);
+
+      fadeInTimer = window.setTimeout(() => {
+        setIsHeroFading(false);
+      }, 30);
+    }, 450);
+  }, 5000);
+
+  return () => {
+    window.clearInterval(timer);
+    if (fadeOutTimer !== undefined) window.clearTimeout(fadeOutTimer);
+    if (fadeInTimer !== undefined) window.clearTimeout(fadeInTimer);
+    setIsHeroFading(false);
+  };
+}, [featuredAds.length, isHeroPaused]);
+
+useEffect(() => {
+  setActiveHeroSlide(0);
+}, [featuredAds.length]);
+
+useEffect(() => {
   let active = true;
 
   const refreshDonations = () => {
@@ -1056,6 +1170,12 @@ useEffect(() => {
           .order("created_at", { ascending: false });
 
         if (error) throw error;
+
+        console.log("FEATURED ADS QUERY:", {
+  count: data?.length ?? 0,
+  error,
+  ads: data,
+});
 
         return await Promise.all(
           (data ?? []).map(async (ad: any) => {
@@ -1757,64 +1877,7 @@ const matchesCondition = selectedConditions.includes(
         )}
       </div>
 
-      <div className="flex w-[390px] shrink-0 items-center gap-2 rounded-2xl border border-emerald-100 bg-white p-2 shadow-sm">
-        <div className="relative min-w-0 flex-1">
-          <select
-            value={selectedGovernorate}
-            onChange={(e) => {
-              setSelectedGovernorate(e.target.value);
-              setSelectedCity("");
-            }}
-            className="h-11 w-full appearance-none rounded-xl border border-transparent bg-emerald-50 px-3 pl-9 text-xs font-semibold text-emerald-800 outline-none transition-all hover:bg-emerald-100/70 focus:border-emerald-300 focus:bg-white focus:ring-2 focus:ring-emerald-500/10"
-          >
-            <option value="">كل المحافظات</option>
-            {governorates.map((governorate) => (
-              <option key={governorate.id} value={String(governorate.id)}>
-                {governorate.name_ar}
-              </option>
-            ))}
-          </select>
-          <ChevronDown size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-emerald-500" />
-        </div>
-
-        <div className="relative min-w-0 flex-1">
-          <select
-            value={selectedCity}
-            onChange={(e) => setSelectedCity(e.target.value)}
-            className="h-11 w-full appearance-none rounded-xl border border-transparent bg-emerald-50 px-3 pl-9 text-xs font-semibold text-emerald-800 outline-none transition-all hover:bg-emerald-100/70 focus:border-emerald-300 focus:bg-white focus:ring-2 focus:ring-emerald-500/10"
-          >
-            <option value="">كل المدن</option>
-            {cities
-              .filter(
-                (city) =>
-                  selectedGovernorate === "" ||
-                  String(city.governorate_id) === selectedGovernorate
-              )
-              .map((city) => (
-                <option key={city.id} value={String(city.id)}>
-                  {city.name_ar}
-                </option>
-              ))}
-          </select>
-          <ChevronDown size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-emerald-500" />
-        </div>
-
-        {(searchQuery || selectedGovernorate || selectedCity) && (
-          <button
-            type="button"
-            onClick={() => {
-              setSearchQuery("");
-              setSelectedGovernorate("");
-              setSelectedCity("");
-            }}
-            title="مسح البحث والفلاتر"
-            aria-label="مسح البحث والفلاتر"
-            className="flex h-11 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-500 transition-all hover:bg-rose-100 active:scale-95"
-          >
-            <X size={17} />
-          </button>
-        )}
-      </div>
+      
     </div>
   </div>
 
@@ -2129,86 +2192,7 @@ const matchesCondition = selectedConditions.includes(
         </button>
       </div>
 
-      {/* المحافظة والمدينة */}
-      <div className="mt-2 grid grid-cols-2 gap-2">
 
-        <div className="min-w-0 rounded-lg border border-emerald-100/80 bg-white px-2.5 py-1.5 transition focus-within:border-emerald-300">
-          <span className="mb-0.5 block text-[9px] font-medium text-emerald-500">
-            المحافظة
-          </span>
-
-          <div className="relative">
-            <select
-              value={selectedGovernorate}
-              onChange={(e) => {
-                setSelectedGovernorate(e.target.value);
-                setSelectedCity("");
-              }}
-              className="w-full appearance-none bg-transparent pl-5 text-[11px] font-semibold text-emerald-800 outline-none"
-            >
-              <option value="">كل المحافظات</option>
-              {governorates.map((governorate) => (
-                <option key={governorate.id} value={String(governorate.id)}>
-                  {governorate.name_ar}
-                </option>
-              ))}
-            </select>
-
-            <ChevronDown
-              size={12}
-              className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-emerald-500"
-            />
-          </div>
-        </div>
-
-        <div className="min-w-0 rounded-lg border border-emerald-100/80 bg-white px-2.5 py-1.5 transition focus-within:border-emerald-300">
-          <span className="mb-0.5 block text-[9px] font-medium text-emerald-500">
-            المدينة
-          </span>
-
-          <div className="relative">
-            <select
-              value={selectedCity}
-              onChange={(e) => setSelectedCity(e.target.value)}
-              className="w-full appearance-none bg-transparent pl-5 text-[11px] font-semibold text-emerald-800 outline-none"
-            >
-              <option value="">كل المدن</option>
-              {cities
-                .filter(
-                  (city) =>
-                    selectedGovernorate === "" ||
-                    String(city.governorate_id) === selectedGovernorate
-                )
-                .map((city) => (
-                  <option key={city.id} value={String(city.id)}>
-                    {city.name_ar}
-                  </option>
-                ))}
-            </select>
-
-            <ChevronDown
-              size={12}
-              className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-emerald-500"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* مسح الفلاتر */}
-      {(searchQuery || selectedGovernorate || selectedCity) && (
-        <button
-          type="button"
-          onClick={() => {
-            setSearchQuery("");
-            setSelectedGovernorate("");
-            setSelectedCity("");
-          }}
-          className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-rose-100 bg-white py-1.5 text-[10px] font-semibold text-rose-500 transition hover:bg-rose-50 active:scale-[0.99]"
-        >
-          <X size={12} />
-          مسح البحث والفلاتر
-        </button>
-      )}
     </div>
   </div>
 </header>
@@ -2217,55 +2201,160 @@ const matchesCondition = selectedConditions.includes(
        {/*  <div className="mt-4 rounded-xl bg-amber-100 p-4 text-center font-black text-amber-900">
   رسالة وسط البرنامج
 </div>  */}
-        <section
-  className="relative mt-7 overflow-hidden rounded-3xl bg-gradient-to-l from-emerald-950 via-emerald-800 to-emerald-600 px-7 py-7 text-white md:px-14 md:py-10"
-  style={
-    heroImageUrl
-      ? {
-          backgroundImage: `linear-gradient(rgba(2, 44, 34, 0.72), rgba(2, 44, 34, 0.72)), url("${heroImageUrl}")`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }
-      : undefined
-  }
->
+                <section
+          dir="rtl"
+          aria-label="Featured advertisements"
+          onMouseEnter={() => setIsHeroPaused(true)}
+          onMouseLeave={() => setIsHeroPaused(false)}
+          onFocusCapture={() => setIsHeroPaused(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+              setIsHeroPaused(false);
+            }
+          }}
+          className="relative isolate mt-7 h-[220px] overflow-hidden rounded-[26px] border border-white/10 bg-[#062d24] text-white shadow-[0_18px_55px_rgba(2,44,34,0.18)] sm:h-[260px] md:h-[290px] md:rounded-[30px]"
+        >
+          {featuredAds.slice(0, 5).length > 0 ? (
+            <>
+              {featuredAds.slice(0, 5).map((ad, index) =>
+                index === activeHeroSlide ? (
+                  <button
+                    key={ad.id}
+                    type="button"
+                    onClick={() => navigate(`/ad/${ad.id}`)}
+                    aria-label={`View advertisement: ${ad.title}`}
+                    className="group absolute inset-0 flex h-full w-full flex-col items-start justify-center overflow-hidden text-right"
+                  >
+                    {ad.images?.[0] ? (
+                      <img
+                        src={ad.images[0]}
+                        alt=""
+                        className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-500 ease-in-out ${isHeroFading ? "opacity-0" : "opacity-100"} group-hover:scale-[1.035]`}
+                        loading="eager"
+                        decoding="async"
+                        fetchPriority="high"
+                        onError={(event) => {
+                          const image = event.currentTarget;
+                          const fallback = ad.images?.[1];
+
+                          if (fallback && image.dataset.fallbackTried !== "true") {
+                            image.dataset.fallbackTried = "true";
+                            image.src = fallback;
+                          } else {
+                            image.style.visibility = "hidden";
+                          }
+                        }}
+                      />
+                    ) : null}
+
+                    <span className="absolute inset-0 bg-gradient-to-l from-[#031e19]/95 via-[#062b23]/75 to-[#062b23]/15" />
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-white/[0.03]" />
+                    
+
+                    <span className="relative z-10 flex h-full w-full flex-col items-start justify-center px-12 pb-8 pt-16 sm:px-20 md:px-24">
+                      <span className="absolute right-7 top-5 inline-flex items-center text-[10px] font-bold text-amber-100 drop-shadow-md sm:right-10 sm:top-6 sm:text-[12px]">
+                        {"\u{1F525} \u0639\u0631\u0636 \u064A\u0633\u062A\u062D\u0642 \u0627\u0644\u0645\u0634\u0627\u0647\u062F\u0629"}
+                      </span>
+
+                      <span className={`absolute right-7 top-16 z-10 w-[calc(100%-3.5rem)] max-w-4xl text-right transition-opacity duration-500 ${isHeroFading ? "opacity-0" : "opacity-100"} text-[17px] font-black leading-[1.5] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.25)] sm:right-10 sm:top-[76px] sm:w-[calc(100%-5rem)] sm:text-[23px] md:text-[27px] md:leading-[1.4]`}>
+                        {ad.title}
+                      </span>
+
+                      <span className="absolute bottom-5 right-7 flex items-center sm:bottom-6 sm:right-10">
+                        <span className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-emerald-200/30 bg-emerald-700/80 px-3 py-1.5 text-[9px] font-bold text-white shadow-lg backdrop-blur-md transition-all duration-300 group-hover:-translate-y-0.5 group-hover:border-emerald-100/50 group-hover:bg-emerald-600 sm:px-4 sm:text-[11px]">
+                          {"\u0634\u0627\u0647\u062F \u0627\u0644\u0625\u0639\u0644\u0627\u0646"}
+                          <ChevronDown
+                            size={17}
+                            className="rotate-90 transition-transform duration-300 group-hover:-translate-x-1"
+                          />
+                        </span>
 
 
+                      </span>
+                    </span>
+                  </button>
+                ) : null
+              )}
 
-<div className="relative z-10 w-full max-w-xl">
-  <span className="mb-1.5 inline-block rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[9px] font-semibold">
-    سوق واحد... كل ما تبحث عنه
-  </span>
+              {featuredAds.slice(0, 5).length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous advertisement"
+                    onClick={() => setActiveHeroSlide((current) =>
+                      (current - 1 + Math.min(featuredAds.length, 5)) % Math.min(featuredAds.length, 5)
+                    )}
+                    className="absolute right-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/20 text-white shadow-lg backdrop-blur-xl transition-all duration-300 hover:scale-105 hover:border-white/40 hover:bg-white/20 sm:right-6 sm:h-11 sm:w-11"
+                  >
+                    <ChevronDown className="-rotate-90" size={19} />
+                  </button>
 
-  <h2 className="text-lg font-black leading-snug sm:text-xl md:text-3xl">
-    بيع واشتري بكل سهولة
-    <span className="mr-1.5 text-emerald-200">
-      من أي مكان في سوريا
-    </span>
-  </h2>
+                  <button
+                    type="button"
+                    aria-label="Next advertisement"
+                    onClick={() => setActiveHeroSlide((current) =>
+                      (current + 1) % Math.min(featuredAds.length, 5)
+                    )}
+                    className="absolute left-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/20 text-white shadow-lg backdrop-blur-xl transition-all duration-300 hover:scale-105 hover:border-white/40 hover:bg-white/20 sm:left-6 sm:h-11 sm:w-11"
+                  >
+                    <ChevronDown className="rotate-90" size={19} />
+                  </button>
 
-  <p className="mt-1.5 max-w-lg text-[10px] leading-4 text-emerald-50/80 sm:text-xs sm:leading-5">
-    اكتشف آلاف الإعلانات المبوبة، واعثر على ما تحتاجه، أو انشر إعلانك وتواصل مباشرة مع المهتمين.
-  </p>
+                  <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/10 bg-black/20 px-3 py-2 backdrop-blur-xl">
+                    {featuredAds.slice(0, 5).map((_, index) => (
+                      <button
+                        key={index}
+                        type="button"
+                        aria-label={`Advertisement ${index + 1}`}
+                        onClick={() => setActiveHeroSlide(index)}
+                        className={`h-1.5 rounded-full transition-all duration-300 ${
+                          index === activeHeroSlide
+                            ? "w-7 bg-white"
+                            : "w-1.5 bg-white/45 hover:bg-white/80"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
+            </>
+          ) : (
+            <div
+              className="relative flex h-full flex-col items-start justify-center px-7 py-8 sm:px-12 md:px-16"
+              style={heroImageUrl ? {
+                backgroundImage: `linear-gradient(90deg, rgba(2,30,24,.96), rgba(2,44,34,.65)), url("${heroImageUrl}")`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              } : undefined}
+            >
+              <span className="mb-5 inline-flex items-center rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-semibold text-emerald-100 backdrop-blur-xl">
+                {"\u0633\u0648\u0642 \u0648\u0627\u062D\u062F... \u0643\u0644 \u0645\u0627 \u062A\u0628\u062D\u062B \u0639\u0646\u0647"}
+              </span>
 
-  {allowNewAds && (
-<button
-  onClick={() => navigate("/add-ad")}
-  className="mt-2 flex items-center gap-2 rounded-xl bg-gradient-to-l from-emerald-600 to-green-500 px-4 py-2 text-[11px] font-extrabold text-white shadow-md shadow-emerald-600/20 transition-all duration-200 hover:-translate-y-0.5 hover:from-emerald-700 hover:to-green-600 hover:shadow-lg hover:shadow-emerald-600/25 active:translate-y-0 active:scale-95 sm:text-xs"
->
-  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-white/20">
-    <Plus size={15} strokeWidth={2.5} />
-  </span>
-  أضف إعلانك الآن
-</button>
-  )}
-</div>
+              <h2 className="max-w-2xl text-2xl font-black leading-[1.4] tracking-tight sm:text-3xl md:text-4xl">
+                {"\u0628\u064A\u0639 \u0648\u0627\u0634\u062A\u0631\u064A \u0628\u0643\u0644 \u0633\u0647\u0648\u0644\u0629"}
+                <span className="block text-emerald-200">
+                  {"\u0645\u0646 \u0623\u064A \u0645\u0643\u0627\u0646 \u0641\u064A \u0633\u0648\u0631\u064A\u0627"}
+                </span>
+              </h2>
 
+              <p className="mt-3 max-w-xl text-xs leading-6 text-emerald-50/80 sm:text-sm">
+                {"\u0627\u0643\u062A\u0634\u0641 \u0627\u0644\u0625\u0639\u0644\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0645\u064A\u0632\u0629\u060C \u0648\u0627\u0646\u0634\u0631 \u0625\u0639\u0644\u0627\u0646\u0643 \u0648\u062A\u0648\u0627\u0635\u0644 \u0645\u0628\u0627\u0634\u0631\u0629."}
+              </p>
 
-<div className="pointer-events-none absolute -left-12 -top-16 h-48 w-48 rounded-full border-[25px] border-white/5" />
-<div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-emerald-400/10 blur-3xl" />
-
-</section>
+              {allowNewAds && (
+                <button
+                  type="button"
+                  onClick={() => navigate("/add-ad")}
+                  className="mt-6 inline-flex min-h-12 items-center gap-3 rounded-2xl bg-white px-6 py-3 text-xs font-extrabold text-emerald-900 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:bg-emerald-50 sm:text-sm"
+                >
+                  <Plus size={16} />
+                  {"\u0623\u0636\u0641 \u0625\u0639\u0644\u0627\u0646\u0643 \u0627\u0644\u0622\u0646"}
+                </button>
+              )}
+            </div>
+          )}
+        </section>
 {true && (
 
 
@@ -2705,95 +2794,175 @@ const matchesCondition = selectedConditions.includes(
 
 
 <section className="mt-5 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm sm:mt-7 sm:rounded-3xl sm:p-4">
-  <div className="mb-4 flex items-center gap-2">
-    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
-      <SlidersHorizontal size={18} />
+  <div className="mb-4 flex items-center justify-between gap-2">
+    <div className="flex items-center gap-2">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+        <SlidersHorizontal size={18} />
+      </div>
+      <div className="text-right">
+        <h3 className="text-sm font-black text-slate-900 sm:text-base">
+          تصفية وترتيب الإعلانات
+        </h3>
+        <p className="mt-1 text-[10px] text-slate-500 sm:text-xs">
+          حدد الموقع والحالة وطريقة عرض النتائج
+        </p>
+      </div>
     </div>
-    <div className="text-right">
-      <h3 className="text-sm font-black text-slate-900 sm:text-base">
-        ترتيب وحالة الإعلانات
-      </h3>
-      <p className="mt-1 text-[11px] text-slate-500 sm:text-xs">
-        خصّص طريقة عرض الإعلانات حسب رغبتك
-      </p>
-    </div>
+
+    {(selectedGovernorate || selectedCity || homeSort !== "newest" ||
+      selectedConditions.length !== 2 ||
+      !selectedConditions.includes("new") ||
+      !selectedConditions.includes("used")) && (
+      <button
+        type="button"
+        onClick={() => {
+          setSelectedGovernorate("");
+          setSelectedCity("");
+          setHomeSort("newest");
+          setSelectedConditions(["new", "used"]);
+          sessionStorage.setItem(
+            "sooq_selected_conditions",
+            JSON.stringify(["new", "used"])
+          );
+        }}
+        className="shrink-0 rounded-lg bg-rose-50 px-3 py-2 text-[10px] font-bold text-rose-600 transition hover:bg-rose-100 sm:text-xs"
+      >
+        مسح الكل
+      </button>
+    )}
   </div>
 
-  <div className="mb-4">
-    <label className="mb-2 block text-xs font-bold text-slate-700">
-      ترتيب الإعلانات
-    </label>
-    <select
-      value={homeSort}
-      onChange={(e) => setHomeSort(e.target.value as AdSortOption)}
-      className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-100"
-      aria-label="ترتيب الإعلانات في الصفحة الرئيسية"
-    >
-      <option value="newest">الأحدث أولاً</option>
-      {isLoggedIn && (
-        <option
-          value="nearby"
-          disabled={!cities.some(
-            (city) =>
-              city.id === userCityId &&
-              city.latitude != null &&
-              city.longitude != null
-          )}
+  {/* المحافظة والمدينة */}
+  <div className="grid grid-cols-2 gap-2">
+    <div className="min-w-0">
+      <label className="mb-1.5 block text-[10px] font-bold text-slate-500">
+        المحافظة
+      </label>
+      <div className="relative">
+        <select
+          value={selectedGovernorate}
+          onChange={(e) => {
+            setSelectedGovernorate(e.target.value);
+            setSelectedCity("");
+          }}
+          className="h-10 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-3 pl-8 text-[11px] font-bold text-slate-700 outline-none transition hover:bg-emerald-50/60 focus:border-emerald-300 focus:bg-white sm:text-xs"
         >
-          بالقرب مني
-        </option>
-      )}
-      <option value="price_low">الأقل سعراً</option>
-      <option value="price_high">الأعلى سعراً</option>
-    </select>
-  </div>
-
-  <div className="border-t border-slate-100 pt-3">
-    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-      <h4 className="text-xs font-extrabold text-slate-800">
-        حالة الإعلان
-      </h4>
-      <span className="text-[10px] font-medium text-slate-400">
-        يمكنك اختيار أكثر من حالة
-      </span>
+          <option value="">كل المحافظات</option>
+          {governorates.map((governorate) => (
+            <option key={governorate.id} value={String(governorate.id)}>
+              {governorate.name_ar}
+            </option>
+          ))}
+        </select>
+        <ChevronDown
+          size={14}
+          className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+        />
+      </div>
     </div>
 
-    <div className="grid grid-cols-2 gap-2">
-      <label
-        className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2.5 transition-all duration-200 ${
-          selectedConditions.includes("new")
-            ? "border-emerald-500 bg-emerald-50 text-emerald-800 shadow-sm"
-            : "border-slate-200 bg-slate-50/70 text-slate-600 hover:border-emerald-200 hover:bg-emerald-50/50"
-        }`}
-      >
-        <input
-          type="checkbox"
-          checked={selectedConditions.includes("new")}
-          onChange={() => toggleCondition("new")}
-          className="h-4 w-4 accent-emerald-600"
-        />
-        <span className="text-sm font-bold">جديد</span>
+    <div className="min-w-0">
+      <label className="mb-1.5 block text-[10px] font-bold text-slate-500">
+        المدينة
       </label>
+      <div className="relative">
+        <select
+          value={selectedCity}
+          onChange={(e) => setSelectedCity(e.target.value)}
+          className="h-10 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-3 pl-8 text-[11px] font-bold text-slate-700 outline-none transition hover:bg-emerald-50/60 focus:border-emerald-300 focus:bg-white sm:text-xs"
+        >
+          <option value="">كل المدن</option>
+          {cities
+            .filter(
+              (city) =>
+                selectedGovernorate === "" ||
+                String(city.governorate_id) === selectedGovernorate
+            )
+            .map((city) => (
+              <option key={city.id} value={String(city.id)}>
+                {city.name_ar}
+              </option>
+            ))}
+        </select>
+        <ChevronDown
+          size={14}
+          className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+        />
+      </div>
+    </div>
+  </div>
 
-      <label
-        className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2.5 transition-all duration-200 ${
-          selectedConditions.includes("used")
-            ? "border-emerald-500 bg-emerald-50 text-emerald-800 shadow-sm"
-            : "border-slate-200 bg-slate-50/70 text-slate-600 hover:border-emerald-200 hover:bg-emerald-50/50"
-        }`}
-      >
-        <input
-          type="checkbox"
-          checked={selectedConditions.includes("used")}
-          onChange={() => toggleCondition("used")}
-          className="h-4 w-4 accent-emerald-600"
-        />
-        <span className="text-sm font-bold">مستعمل</span>
+  {/* حالة الإعلان والترتيب */}
+  <div className="mt-3 flex flex-col gap-3 border-t border-slate-100 pt-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="min-w-0 flex-1">
+      <div className="mb-1.5 text-[10px] font-bold text-slate-500">
+        حالة الإعلان
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:flex">
+        <label
+          className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2.5 transition ${
+            selectedConditions.includes("new")
+              ? "border-emerald-500 bg-emerald-50 text-emerald-800"
+              : "border-slate-200 bg-slate-50 text-slate-600 hover:border-emerald-200"
+          }`}
+        >
+          <input
+            type="checkbox"
+            checked={selectedConditions.includes("new")}
+            onChange={() => toggleCondition("new")}
+            className="h-4 w-4 accent-emerald-600"
+          />
+          <span className="text-xs font-bold">جديد</span>
+        </label>
+
+        <label
+          className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2.5 transition ${
+            selectedConditions.includes("used")
+              ? "border-emerald-500 bg-emerald-50 text-emerald-800"
+              : "border-slate-200 bg-slate-50 text-slate-600 hover:border-emerald-200"
+          }`}
+        >
+          <input
+            type="checkbox"
+            checked={selectedConditions.includes("used")}
+            onChange={() => toggleCondition("used")}
+            className="h-4 w-4 accent-emerald-600"
+          />
+          <span className="text-xs font-bold">مستعمل</span>
+        </label>
+      </div>
+    </div>
+
+    <div className="min-w-0 flex-1 sm:max-w-[260px]">
+      <label className="mb-1.5 block text-[10px] font-bold text-slate-500">
+        ترتيب النتائج
       </label>
+      <select
+        value={homeSort}
+        onChange={(e) => setHomeSort(e.target.value as AdSortOption)}
+        className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+        aria-label="ترتيب الإعلانات في الصفحة الرئيسية"
+      >
+        <option value="newest">الأحدث أولاً</option>
+        {isLoggedIn && (
+          <option
+            value="nearby"
+            disabled={!cities.some(
+              (city) =>
+                city.id === userCityId &&
+                city.latitude != null &&
+                city.longitude != null
+            )}
+          >
+            بالقرب مني
+          </option>
+        )}
+        <option value="price_low">الأقل سعراً</option>
+        <option value="price_high">الأعلى سعراً</option>
+      </select>
     </div>
   </div>
 </section>
-
 
 {/* الإعلانات المميزة */}
 <section
@@ -2991,7 +3160,7 @@ const matchesCondition = selectedConditions.includes(
               )}
 
               <span className="featured-badge absolute right-2 top-2 rounded-md border border-amber-400 bg-gradient-to-l from-amber-300 to-yellow-100 px-2 py-1 text-[10px] font-bold text-amber-950 shadow-sm">
-                ⭐ إعلان مميز
+                🔥 عرض يستحق المشاهدة
               </span>
 
               <button
@@ -3545,6 +3714,7 @@ const matchesCondition = selectedConditions.includes(
     </div>
   );
 }
+
 
 
 

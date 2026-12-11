@@ -139,6 +139,11 @@ export function subscribeToAdsUpdates(callback: () => void): () => void {
         { event: "*", schema: "public", table: "ads" },
         () => notifyListeners(true)
       )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "featured_ad_campaigns" },
+        () => notifyListeners(true)
+      )
       .subscribe((status, err) => {
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
           console.error("ADS REALTIME CONNECTION ISSUE:", status, err);

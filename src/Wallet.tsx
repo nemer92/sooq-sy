@@ -61,6 +61,7 @@ export default function WalletPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [showTopupConfirmation, setShowTopupConfirmation] = useState(false);
   const [activityTab, setActivityTab] = useState<"requests" | "transactions">("requests");
 
 
@@ -503,7 +504,7 @@ export default function WalletPage() {
 
                     <button
                       type="button"
-                      onClick={submitTopupRequest}
+                      onClick={() => setShowTopupConfirmation(true)}
                       disabled={submitting || hasPendingRequest || !phone}
                       className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-black text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
                     >
@@ -691,6 +692,63 @@ export default function WalletPage() {
           Sooq Sy · محفظتك ونقاطك
         </p>
       </div>
+
+      {showTopupConfirmation && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="topup-confirmation-title"
+            className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl"
+            dir="rtl"
+          >
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+              <Coins size={25} />
+            </div>
+
+<h3
+  id="topup-confirmation-title"
+  className="text-lg font-black text-amber-700"
+>
+  تنبيه مهم قبل تأكيد الشحن
+</h3>
+
+<p className="mt-3 text-sm leading-7 text-slate-700">
+  يرجى الانتباه:
+  <br />
+  يجب كتابة رقم الهاتف المسجّل في حسابك على Sooq.Sy ضمن ملاحظات حوالة شام كاش، حتى تتمكن الإدارة من التعرّف على الحوالة ومطابقتها مع طلب الشحن.
+  <br />
+  <strong className="mt-2 block text-amber-700">
+    هل تأكدت من كتابة رقم هاتفك بشكل صحيح ضمن ملاحظات الحوالة؟
+  </strong>
+</p>
+
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => {
+                  setShowTopupConfirmation(false);
+                  void submitTopupRequest();
+                }}
+                className="min-h-11 flex-1 rounded-xl bg-emerald-700 px-3 py-2.5 text-sm font-black text-white transition hover:bg-emerald-800 disabled:opacity-50"
+              >
+                نعم، تأكيد وإرسال
+              </button>
+
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => setShowTopupConfirmation(false)}
+                className="min-h-11 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+              >
+                لا، إلغاء
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </main>
   );
 }

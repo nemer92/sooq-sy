@@ -896,13 +896,7 @@ export default function Messages() {
                 </div>
               )}
 
-              <button
-                onClick={() => navigate("/")}
-                className="mr-auto inline-flex h-7 items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2 text-[9px] font-bold text-white transition hover:bg-white/20"
-              >
-                <ArrowRight size={16} />
-                الرئيسية
-              </button>
+
             </div>
           </header>
 

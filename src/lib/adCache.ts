@@ -2,7 +2,7 @@ import { supabase } from "./supabase";
 
 const CACHE_PREFIX = "sooq:ads-cache:";
 const CACHE_TTL = 45 * 60 * 1000;
-const REFRESH_INTERVAL = 60 * 1000;
+const REFRESH_INTERVAL = CACHE_TTL;
 
 type CacheEntry<T> = {
   savedAt: number;
@@ -42,6 +42,7 @@ export function getAdsCache<T>(key: string): T | null {
     }
 
     memoryCache.set(key, entry);
+    lastFetched.set(key, entry.savedAt);
     return entry.data;
   } catch {
     return null;
@@ -151,7 +152,7 @@ export function subscribeToAdsUpdates(callback: () => void): () => void {
       });
 
     refreshTimer = setInterval(
-      () => notifyListeners(true),
+      () => notifyListeners(false),
       REFRESH_INTERVAL
     );
 
@@ -188,7 +189,7 @@ export function subscribeToAdsUpdates(callback: () => void): () => void {
 
 function handleVisibilityChange() {
   if (document.visibilityState === "visible") {
-    notifyListeners(true);
+    notifyListeners(false);
   }
 }
 export function invalidateAdsCache(key: string): void {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "./lib/supabase";
 import { sortAds, type AdSortOption } from "./lib/adSorting";
 import { loadAdsCached, subscribeToAdsUpdates, invalidateAdsCache } from "./lib/adCache";
@@ -164,8 +164,13 @@ const [, setCitiesLoading] = useState(true);
 const [ads, setAds] = useState<Ad[]>([]);
 const [featuredAds, setFeaturedAds] = useState<Ad[]>([]);
 const [activeHeroSlide, setActiveHeroSlide] = useState(0);
+const [heroDragX, setHeroDragX] = useState(0);
+const [isHeroDragging, setIsHeroDragging] = useState(false);
+const [isHeroResetting, setIsHeroResetting] = useState(false);
+const heroPointerStartX = useRef<number | null>(null);
+const heroDidSwipe = useRef(false);
 const [isHeroPaused, setIsHeroPaused] = useState(false);
-const [isHeroFading, setIsHeroFading] = useState(false);
+
 const [featuredStores, setFeaturedStores] = useState<StorePreview[]>([]);
 const [featuredStoresLoading, setFeaturedStoresLoading] = useState(true);
 const [featuredAdsLoading, setFeaturedAdsLoading] = useState(true);
@@ -562,7 +567,7 @@ useEffect(() => {
   let channel: ReturnType<typeof supabase.channel> | null = null;
 
   const checkUnreadSupport = async () => {
-    
+
     try {
       const {
         data: { user },
@@ -1008,7 +1013,7 @@ useEffect(() => {
           .eq("status", "approved")
           .eq("listing_type", "sale")
           .order("created_at", { ascending: false })
-          .limit(5);
+
 
         if (error) throw error;
         console.log("HERO ADS DIAGNOSTIC:", {
@@ -1111,31 +1116,19 @@ setFeaturedAdsLoading(false);
 }, []);
 
 useEffect(() => {
-  const slideCount = Math.min(featuredAds.length, 5);
-  if (slideCount < 2 || isHeroPaused) return;
-
-  let fadeOutTimer: number | undefined;
-  let fadeInTimer: number | undefined;
+  const slideCount = featuredAds.length;
+  if (slideCount < 2 || isHeroPaused || isHeroDragging) return;
 
   const timer = window.setInterval(() => {
-    setIsHeroFading(true);
-
-    fadeOutTimer = window.setTimeout(() => {
-      setActiveHeroSlide((current) => (current + 1) % slideCount);
-
-      fadeInTimer = window.setTimeout(() => {
-        setIsHeroFading(false);
-      }, 30);
-    }, 450);
+    setActiveHeroSlide((current) =>
+      current >= slideCount - 1 ? slideCount : current + 1
+    );
   }, 5000);
 
   return () => {
     window.clearInterval(timer);
-    if (fadeOutTimer !== undefined) window.clearTimeout(fadeOutTimer);
-    if (fadeInTimer !== undefined) window.clearTimeout(fadeInTimer);
-    setIsHeroFading(false);
   };
-}, [featuredAds.length, isHeroPaused]);
+}, [featuredAds.length, isHeroPaused, isHeroDragging]);
 
 useEffect(() => {
   setActiveHeroSlide(0);
@@ -1406,7 +1399,7 @@ const matchesCondition = selectedConditions.includes(
 >
   فحص مفتاح الجهاز
 </button> */}
-      
+
       {messageNotification && (
   <div className="fixed bottom-5 left-5 z-[99999] w-[calc(100%-2.5rem)] max-w-sm rounded-2xl border border-emerald-100 bg-white p-4 shadow-2xl">
     <div className="flex items-start justify-between gap-3">
@@ -1434,7 +1427,7 @@ const matchesCondition = selectedConditions.includes(
         className="text-xl font-bold text-slate-400 hover:text-red-500"
         aria-label="إغلاق الإشعار"
       >
-        
+
       </button>
     </div>
   </div>
@@ -1877,7 +1870,7 @@ const matchesCondition = selectedConditions.includes(
         )}
       </div>
 
-      
+
     </div>
   </div>
 
@@ -2204,6 +2197,65 @@ const matchesCondition = selectedConditions.includes(
                 <section
           dir="rtl"
           aria-label="Featured advertisements"
+          onPointerDown={(event) => {
+            if (event.pointerType === "mouse" && event.button !== 0) return;
+            if (featuredAds.length < 2) return;
+
+            heroPointerStartX.current = event.clientX;
+            heroDidSwipe.current = false;
+            setHeroDragX(0);
+            setIsHeroDragging(true);
+            setIsHeroPaused(true);
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerMove={(event) => {
+            const startX = heroPointerStartX.current;
+            if (startX === null) return;
+
+            const deltaX = event.clientX - startX;
+            setHeroDragX(deltaX);
+
+            if (Math.abs(deltaX) >= 8) {
+              heroDidSwipe.current = true;
+            }
+          }}
+          onPointerUp={(event) => {
+            const startX = heroPointerStartX.current;
+            heroPointerStartX.current = null;
+
+            if (startX === null) {
+              setHeroDragX(0);
+              setIsHeroDragging(false);
+              setIsHeroPaused(false);
+              return;
+            }
+
+            const deltaX = event.clientX - startX;
+            const threshold = Math.max(55, event.currentTarget.clientWidth * 0.15);
+
+            if (Math.abs(deltaX) >= threshold && featuredAds.length > 1) {
+              setActiveHeroSlide((current) =>
+                Math.max(0, Math.min(featuredAds.length - 1, current + (deltaX < 0 ? 1 : -1)))
+              );
+            }
+
+            setHeroDragX(0);
+            setIsHeroDragging(false);
+            setIsHeroPaused(false);
+          }}
+          onPointerCancel={() => {
+            heroPointerStartX.current = null;
+            setHeroDragX(0);
+            setIsHeroDragging(false);
+            setIsHeroPaused(false);
+          }}
+          onClickCapture={(event) => {
+            if (heroDidSwipe.current) {
+              event.preventDefault();
+              event.stopPropagation();
+              heroDidSwipe.current = false;
+            }
+          }}
           onMouseEnter={() => setIsHeroPaused(true)}
           onMouseLeave={() => setIsHeroPaused(false)}
           onFocusCapture={() => setIsHeroPaused(true)}
@@ -2212,24 +2264,50 @@ const matchesCondition = selectedConditions.includes(
               setIsHeroPaused(false);
             }
           }}
-          className="relative isolate mt-7 h-[220px] overflow-hidden rounded-[26px] border border-white/10 bg-[#062d24] text-white shadow-[0_18px_55px_rgba(2,44,34,0.18)] sm:h-[260px] md:h-[290px] md:rounded-[30px]"
+          className="relative isolate touch-pan-y select-none mt-7 h-[220px] overflow-hidden rounded-[26px] border border-white/10 bg-[#062d24] text-white shadow-[0_18px_55px_rgba(2,44,34,0.18)] sm:h-[260px] md:h-[290px] md:rounded-[30px]"
         >
-          {featuredAds.slice(0, 5).length > 0 ? (
+          {featuredAds.length > 0 ? (
             <>
-              {featuredAds.slice(0, 5).map((ad, index) =>
-                index === activeHeroSlide ? (
+              <div
+                dir="ltr"
+                className="flex h-full w-full flex-row"
+                style={{
+                  transform: `translate3d(calc(-${activeHeroSlide * 100}% + ${heroDragX}px), 0, 0)`,
+                  transition: isHeroDragging || isHeroResetting
+                    ? "none"
+                    : "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)",
+                }}
+                onTransitionEnd={(event) => {
+                  if (
+                    event.target !== event.currentTarget ||
+                    event.propertyName !== "transform"
+                  ) return;
+
+                  if (activeHeroSlide === featuredAds.length) {
+                    setIsHeroResetting(true);
+                    setActiveHeroSlide(0);
+
+                    window.requestAnimationFrame(() => {
+                      window.requestAnimationFrame(() => {
+                        setIsHeroResetting(false);
+                      });
+                    });
+                  }
+                }}
+              >
+                {[...featuredAds, ...(featuredAds.length > 1 ? [featuredAds[0]] : [])].map((ad, index) => (
                   <button
-                    key={ad.id}
+                    key={`${ad.id}-${index}`}
                     type="button"
                     onClick={() => navigate(`/ad/${ad.id}`)}
                     aria-label={`View advertisement: ${ad.title}`}
-                    className="group absolute inset-0 flex h-full w-full flex-col items-start justify-center overflow-hidden text-right"
+                    className="group relative flex h-full w-full flex-shrink-0 flex-col items-start justify-center overflow-hidden text-right"
                   >
                     {ad.images?.[0] ? (
                       <img
                         src={ad.images[0]}
                         alt=""
-                        className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-500 ease-in-out ${isHeroFading ? "opacity-0" : "opacity-100"} group-hover:scale-[1.035]`}
+                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-in-out group-hover:scale-[1.035]"
                         loading="eager"
                         decoding="async"
                         fetchPriority="high"
@@ -2249,14 +2327,14 @@ const matchesCondition = selectedConditions.includes(
 
                     <span className="absolute inset-0 bg-gradient-to-l from-[#031e19]/95 via-[#062b23]/75 to-[#062b23]/15" />
                     <span className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-white/[0.03]" />
-                    
+
 
                     <span className="relative z-10 flex h-full w-full flex-col items-start justify-center px-12 pb-8 pt-16 sm:px-20 md:px-24">
                       <span className="absolute right-7 top-5 inline-flex items-center text-[10px] font-bold text-amber-100 drop-shadow-md sm:right-10 sm:top-6 sm:text-[12px]">
                         {"\u{1F525} \u0639\u0631\u0636 \u064A\u0633\u062A\u062D\u0642 \u0627\u0644\u0645\u0634\u0627\u0647\u062F\u0629"}
                       </span>
 
-                      <span className={`absolute right-7 top-16 z-10 w-[calc(100%-3.5rem)] max-w-4xl text-right transition-opacity duration-500 ${isHeroFading ? "opacity-0" : "opacity-100"} text-[17px] font-black leading-[1.5] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.25)] sm:right-10 sm:top-[76px] sm:w-[calc(100%-5rem)] sm:text-[23px] md:text-[27px] md:leading-[1.4]`}>
+                      <span className={`absolute right-7 top-16 z-10 w-[calc(100%-3.5rem)] max-w-4xl text-right text-[17px] font-black leading-[1.5] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.25)] sm:right-10 sm:top-[76px] sm:w-[calc(100%-5rem)] sm:text-[23px] md:text-[27px] md:leading-[1.4]`}>
                         {ad.title}
                       </span>
 
@@ -2273,48 +2351,32 @@ const matchesCondition = selectedConditions.includes(
                       </span>
                     </span>
                   </button>
-                ) : null
-              )}
+                ))}
+              </div>
 
-              {featuredAds.slice(0, 5).length > 1 && (
+              {featuredAds.length > 1 && (
                 <>
                   <button
                     type="button"
                     aria-label="Previous advertisement"
-                    onClick={() => setActiveHeroSlide((current) =>
-                      (current - 1 + Math.min(featuredAds.length, 5)) % Math.min(featuredAds.length, 5)
-                    )}
-                    className="absolute right-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/20 text-white shadow-lg backdrop-blur-xl transition-all duration-300 hover:scale-105 hover:border-white/40 hover:bg-white/20 sm:right-6 sm:h-11 sm:w-11"
+                    onPointerDown={(event) => event.stopPropagation()}
+                    onClick={() => setActiveHeroSlide((current) => Math.max(0, current - 1))}
+                    disabled={activeHeroSlide === 0}
+                    className="absolute left-3 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/20 text-2xl text-white/80 opacity-60 shadow-lg backdrop-blur-sm transition-all duration-300 hover:bg-black/40 hover:opacity-100 disabled:pointer-events-none disabled:opacity-0 sm:left-5 sm:h-10 sm:w-10"
                   >
-                    <ChevronDown className="-rotate-90" size={19} />
+                    ‹
                   </button>
 
                   <button
                     type="button"
                     aria-label="Next advertisement"
-                    onClick={() => setActiveHeroSlide((current) =>
-                      (current + 1) % Math.min(featuredAds.length, 5)
-                    )}
-                    className="absolute left-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/20 text-white shadow-lg backdrop-blur-xl transition-all duration-300 hover:scale-105 hover:border-white/40 hover:bg-white/20 sm:left-6 sm:h-11 sm:w-11"
+                    onPointerDown={(event) => event.stopPropagation()}
+                    onClick={() => setActiveHeroSlide((current) => Math.min(featuredAds.length - 1, current + 1))}
+                    disabled={activeHeroSlide === featuredAds.length - 1}
+                    className="absolute right-3 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/20 text-2xl text-white/80 opacity-60 shadow-lg backdrop-blur-sm transition-all duration-300 hover:bg-black/40 hover:opacity-100 disabled:pointer-events-none disabled:opacity-0 sm:right-5 sm:h-10 sm:w-10"
                   >
-                    <ChevronDown className="rotate-90" size={19} />
+                    ›
                   </button>
-
-                  <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/10 bg-black/20 px-3 py-2 backdrop-blur-xl">
-                    {featuredAds.slice(0, 5).map((_, index) => (
-                      <button
-                        key={index}
-                        type="button"
-                        aria-label={`Advertisement ${index + 1}`}
-                        onClick={() => setActiveHeroSlide(index)}
-                        className={`h-1.5 rounded-full transition-all duration-300 ${
-                          index === activeHeroSlide
-                            ? "w-7 bg-white"
-                            : "w-1.5 bg-white/45 hover:bg-white/80"
-                        }`}
-                      />
-                    ))}
-                  </div>
                 </>
               )}
             </>
@@ -2434,7 +2496,7 @@ const matchesCondition = selectedConditions.includes(
         will-change: transform, opacity;
       }
 
-      
+
       @media (min-width: 768px) {
         .sooq-notification-panel {
           transform-origin: 20px -40px;
@@ -2989,12 +3051,12 @@ const matchesCondition = selectedConditions.includes(
       }
 
       @keyframes starSparkle {
-        0%, 100% {
-          transform: rotate(-6deg) scale(1);
+        from {
+          transform: rotate(0deg);
           filter: drop-shadow(0 0 2px rgba(245,158,11,.25));
         }
-        50% {
-          transform: rotate(8deg) scale(1.12);
+        to {
+          transform: rotate(360deg);
           filter: drop-shadow(0 0 5px rgba(245,158,11,.55));
         }
       }
@@ -3280,7 +3342,7 @@ const matchesCondition = selectedConditions.includes(
             }
           >
             <span className="absolute left-2 top-2 rounded-md bg-white/90 px-2 py-1 text-[9px] font-bold text-emerald-800 shadow-sm">
-              متجر
+              ظ…طھط¬ط±
             </span>
           </div>
 
@@ -3642,7 +3704,7 @@ const matchesCondition = selectedConditions.includes(
               href={`mailto:${contactEmail}`}
               className="flex max-w-full items-center gap-1.5 text-[10px] text-slate-400 transition hover:text-emerald-400"
             >
-              <span className="text-emerald-400">✉</span>
+              <span className="text-emerald-400">âœ‰</span>
               <span dir="ltr" className="break-all">{contactEmail}</span>
             </a>
           )}
@@ -3652,7 +3714,7 @@ const matchesCondition = selectedConditions.includes(
               href={`tel:${contactPhone}`}
               className="flex items-center gap-1.5 text-[10px] text-slate-400 transition hover:text-emerald-400"
             >
-              <span className="text-emerald-400">☎</span>
+              <span className="text-emerald-400">âکژ</span>
               <span dir="ltr">{contactPhone}</span>
             </a>
           )}
@@ -3698,7 +3760,7 @@ const matchesCondition = selectedConditions.includes(
         © {new Date().getFullYear()} {siteName} - جميع الحقوق محفوظة
       </p>
 
-      <span className="text-slate-700">•</span>
+      <span className="text-slate-700">â€¢</span>
 
       <p className="text-[9px] font-medium text-slate-500">
         صنع بكل محبة لخدمة المجتمع السوري ❤️
@@ -3714,13 +3776,3 @@ const matchesCondition = selectedConditions.includes(
     </div>
   );
 }
-
-
-
-
-
-
-
-
-
-

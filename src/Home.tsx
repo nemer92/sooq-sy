@@ -3342,7 +3342,7 @@ const matchesCondition = selectedConditions.includes(
             }
           >
             <span className="absolute left-2 top-2 rounded-md bg-white/90 px-2 py-1 text-[9px] font-bold text-emerald-800 shadow-sm">
-              ظ…طھط¬ط±
+              متجر
             </span>
           </div>
 
@@ -3704,7 +3704,7 @@ const matchesCondition = selectedConditions.includes(
               href={`mailto:${contactEmail}`}
               className="flex max-w-full items-center gap-1.5 text-[10px] text-slate-400 transition hover:text-emerald-400"
             >
-              <span className="text-emerald-400">âœ‰</span>
+              <span className="text-emerald-400">✉</span>
               <span dir="ltr" className="break-all">{contactEmail}</span>
             </a>
           )}
@@ -3714,7 +3714,7 @@ const matchesCondition = selectedConditions.includes(
               href={`tel:${contactPhone}`}
               className="flex items-center gap-1.5 text-[10px] text-slate-400 transition hover:text-emerald-400"
             >
-              <span className="text-emerald-400">âکژ</span>
+              <span className="text-emerald-400">☎</span>
               <span dir="ltr">{contactPhone}</span>
             </a>
           )}

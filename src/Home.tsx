@@ -2380,6 +2380,11 @@ const matchesCondition = selectedConditions.includes(
                 </>
               )}
             </>
+          ) : featuredAdsLoading ? (
+            <div
+              aria-hidden="true"
+              className="h-full w-full animate-pulse bg-gradient-to-l from-emerald-950 via-emerald-900 to-emerald-950"
+            />
           ) : (
             <div
               className="relative flex h-full flex-col items-start justify-center px-7 py-8 sm:px-12 md:px-16"

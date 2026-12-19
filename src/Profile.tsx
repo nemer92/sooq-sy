@@ -832,7 +832,7 @@ export default function Profile() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f5f7f6] px-3 pb-6 pt-3 sm:px-5 sm:py-6"
+      className="min-h-screen bg-brand-bg px-3 pb-6 pt-3 sm:px-5 sm:py-6"
     >
       <div className="mx-auto max-w-2xl">
         <Link

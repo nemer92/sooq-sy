@@ -28,6 +28,30 @@
   --color-slate-800: #293E35;
   --color-slate-900: #20352F;
   --color-slate-950: #10251D;
+  /* Legacy neutral utility aliases */
+  --color-gray-50: #FAF9F5;
+  --color-gray-100: #F0F4F0;
+  --color-gray-200: #E5EAE5;
+  --color-gray-300: #CDD9D1;
+  --color-gray-400: #8A9991;
+  --color-gray-500: #71817A;
+  --color-gray-600: #52665D;
+  --color-gray-700: #3B5147;
+  --color-gray-800: #293E35;
+  --color-gray-900: #20352F;
+  --color-gray-950: #10251D;
+  /* Keep older green utility classes aligned with the core brand */
+  --color-green-50: #F0F6F3;
+  --color-green-100: #E5F0EC;
+  --color-green-200: #C9DED5;
+  --color-green-300: #9FC5B6;
+  --color-green-400: #6DA994;
+  --color-green-500: #32856D;
+  --color-green-600: #0F5B4A;
+  --color-green-700: #0A4438;
+  --color-green-800: #0A4438;
+  --color-green-900: #08382E;
+  --color-green-950: #062B23;
   /* Shared marketplace palette for existing emerald utility classes. */
   --color-emerald-50: #F0F6F3;
   --color-emerald-100: #E5F0EC;

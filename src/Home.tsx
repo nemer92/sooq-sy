@@ -3637,23 +3637,23 @@ const matchesCondition = selectedConditions.includes(
 {/* بطاقة التبرع */}
 <section
   dir="rtl"
-  className="mt-4 overflow-hidden rounded-2xl border border-rose-100 bg-gradient-to-l from-rose-50 to-white p-5 shadow-sm transition-shadow hover:shadow-md md:flex md:items-center md:justify-between md:gap-5 md:p-6"
+  className="mt-4 overflow-hidden rounded-2xl border border-emerald-100 bg-gradient-to-l from-emerald-50 to-white p-5 shadow-sm transition-shadow hover:shadow-md md:flex md:items-center md:justify-between md:gap-5 md:p-6"
 >
   <div className="min-w-0">
     <div className="mb-2 flex items-center gap-2">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-500 text-white shadow-sm">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-white shadow-sm">
         <Heart size={17} />
       </span>
-      <span className="rounded-full bg-rose-100 px-2.5 py-1 text-[10px] font-bold text-rose-700">
+      <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
         الخير بيجمعنا ❤️
       </span>
     </div>
 
-    <h2 className="text-lg font-extrabold text-rose-950">
+    <h2 className="text-lg font-extrabold text-emerald-950">
       عندك شي حابب تتبرع فيه؟
     </h2>
 
-    <p className="mt-1.5 max-w-xl text-xs leading-6 text-rose-800 sm:text-sm">
+    <p className="mt-1.5 max-w-xl text-xs leading-6 text-emerald-800 sm:text-sm">
       غرض ما عدت بحاجة إله ممكن يكون سبب فرحة لشخص تاني.
       شارك أغراضك مجاناً وساهم بنشر الخير ومساعدة غيرك.
     </p>
@@ -3661,7 +3661,7 @@ const matchesCondition = selectedConditions.includes(
 
   <button
     onClick={() => navigate("/add-ad?type=donation")}
-    className="mt-4 flex shrink-0 items-center justify-center gap-2 rounded-xl bg-rose-500 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-rose-600 md:mt-0"
+    className="mt-4 flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800 md:mt-0"
   >
     <Heart size={17} />
     تبرع الآن

@@ -16,6 +16,18 @@
   --color-brand-text: #20352F;
   --color-brand-muted: #71817A;
   --color-brand-border: #E5EAE5;
+  /* Neutral surfaces and typography used across the marketplace. */
+  --color-slate-50: #FAF9F5;
+  --color-slate-100: #F0F4F0;
+  --color-slate-200: #E5EAE5;
+  --color-slate-300: #CDD9D1;
+  --color-slate-400: #8A9991;
+  --color-slate-500: #71817A;
+  --color-slate-600: #52665D;
+  --color-slate-700: #3B5147;
+  --color-slate-800: #293E35;
+  --color-slate-900: #20352F;
+  --color-slate-950: #10251D;
   /* Shared marketplace palette for existing emerald utility classes. */
   --color-emerald-50: #F0F6F3;
   --color-emerald-100: #E5F0EC;

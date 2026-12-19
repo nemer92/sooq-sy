@@ -3673,7 +3673,7 @@ const matchesCondition = selectedConditions.includes(
 
 
 
-<footer className="relative mt-6 overflow-hidden bg-slate-950 px-3 py-4 text-white md:mt-8 md:px-5 md:py-5">
+<footer className="relative mt-6 overflow-hidden bg-brand-dark px-3 py-4 text-white md:mt-8 md:px-5 md:py-5">
   <div className="pointer-events-none absolute -right-16 -top-16 h-36 w-36 rounded-full bg-emerald-500/10 blur-3xl" />
   <div className="pointer-events-none absolute -bottom-16 -left-16 h-36 w-36 rounded-full bg-emerald-400/10 blur-3xl" />
 

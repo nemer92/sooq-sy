@@ -294,7 +294,7 @@ export default function WalletPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f5f7f6] px-3 pb-10 pt-4 sm:px-5 sm:py-8"
+      className="min-h-screen bg-brand-bg px-3 pb-10 pt-4 sm:px-5 sm:py-8"
     >
       <div className="mx-auto max-w-3xl">
         <div className="mb-5 flex items-center justify-between gap-3">

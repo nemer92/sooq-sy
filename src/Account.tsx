@@ -163,7 +163,7 @@ export default function Account() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f7f9f8]"
+        className="flex min-h-screen items-center justify-center bg-brand-bg"
       >
         <div className="flex flex-col items-center gap-3">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50">
@@ -229,7 +229,7 @@ export default function Account() {
     <>
       <main
         dir="rtl"
-        className="min-h-screen bg-[#f7f9f8] px-3 pb-28 pt-5 sm:px-5 sm:pt-7"
+        className="min-h-screen bg-brand-bg px-3 pb-28 pt-5 sm:px-5 sm:pt-7"
       >
         <div className="mx-auto max-w-xl">
           {/* رأس الصفحة */}
@@ -836,7 +836,7 @@ export function NotificationsPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f7f9f8] px-3 pb-28 pt-5 sm:px-5"
+      className="min-h-screen bg-brand-bg px-3 pb-28 pt-5 sm:px-5"
     >
       <div className="mx-auto max-w-xl">
         <button
@@ -978,7 +978,7 @@ export function AppGuidePage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f7f9f8] px-3 pb-28 pt-5 sm:px-5"
+      className="min-h-screen bg-brand-bg px-3 pb-28 pt-5 sm:px-5"
     >
       <div className="mx-auto max-w-xl">
         <button

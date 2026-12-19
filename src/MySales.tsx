@@ -550,7 +550,7 @@ export default function MySales() {
     return (
       <div
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f7f9f8] px-4"
+        className="flex min-h-screen items-center justify-center bg-brand-bg px-4"
       >
         <div className="flex flex-col items-center gap-4">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50">
@@ -571,7 +571,7 @@ export default function MySales() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f7f9f8] p-5"
+        className="flex min-h-screen items-center justify-center bg-brand-bg p-5"
       >
         <div className="w-full max-w-md rounded-3xl border border-slate-100 bg-white p-8 text-center shadow-sm">
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
@@ -600,7 +600,7 @@ export default function MySales() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f7f9f8] pb-10 text-slate-800"
+      className="min-h-screen bg-brand-bg pb-10 text-slate-800"
     >
       <header className="sticky top-0 z-30 border-b border-slate-100/80 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-4xl items-center gap-3 px-4 py-3.5">

@@ -52,6 +52,41 @@
   --color-green-800: #0A4438;
   --color-green-900: #08382E;
   --color-green-950: #062B23;
+  /* Additional legacy neutral palettes */
+  --color-zinc-50: #FAF9F5;
+  --color-zinc-100: #F0F4F0;
+  --color-zinc-200: #E5EAE5;
+  --color-zinc-300: #CDD9D1;
+  --color-zinc-400: #8A9991;
+  --color-zinc-500: #71817A;
+  --color-zinc-600: #52665D;
+  --color-zinc-700: #3B5147;
+  --color-zinc-800: #293E35;
+  --color-zinc-900: #20352F;
+  --color-zinc-950: #10251D;
+  --color-stone-50: #FAF9F5;
+  --color-stone-100: #F0F4F0;
+  --color-stone-200: #E5EAE5;
+  --color-stone-300: #CDD9D1;
+  --color-stone-400: #8A9991;
+  --color-stone-500: #71817A;
+  --color-stone-600: #52665D;
+  --color-stone-700: #3B5147;
+  --color-stone-800: #293E35;
+  --color-stone-900: #20352F;
+  --color-stone-950: #10251D;
+  /* Teal accents share the primary brand green */
+  --color-teal-50: #F0F6F3;
+  --color-teal-100: #E5F0EC;
+  --color-teal-200: #C9DED5;
+  --color-teal-300: #9FC5B6;
+  --color-teal-400: #6DA994;
+  --color-teal-500: #32856D;
+  --color-teal-600: #0F5B4A;
+  --color-teal-700: #0A4438;
+  --color-teal-800: #0A4438;
+  --color-teal-900: #08382E;
+  --color-teal-950: #062B23;
   /* Shared marketplace palette for existing emerald utility classes. */
   --color-emerald-50: #F0F6F3;
   --color-emerald-100: #E5F0EC;

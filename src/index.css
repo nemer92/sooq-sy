@@ -7,12 +7,21 @@
 
 @theme {
   --font-sans: "Readex Pro", sans-serif;
+  --color-brand: #0F5B4A;
+  --color-brand-dark: #0A4438;
+  --color-brand-light: #E5F0EC;
+  --color-brand-cream: #F3EAD8;
+  --color-brand-gold: #FFD60A;
+  --color-brand-bg: #FAF9F5;
+  --color-brand-text: #20352F;
+  --color-brand-muted: #71817A;
+  --color-brand-border: #E5EAE5;
 }
 
 :root {
   font-family: "Readex Pro", sans-serif;
-  color: #1e293b;
-  background: #f7f8fa;
+  color: #20352F;
+  background: #FAF9F5;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;

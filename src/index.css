@@ -16,6 +16,18 @@
   --color-brand-text: #20352F;
   --color-brand-muted: #71817A;
   --color-brand-border: #E5EAE5;
+  /* Shared marketplace palette for existing emerald utility classes. */
+  --color-emerald-50: #F0F6F3;
+  --color-emerald-100: #E5F0EC;
+  --color-emerald-200: #C9DED5;
+  --color-emerald-300: #9FC5B6;
+  --color-emerald-400: #6DA994;
+  --color-emerald-500: #32856D;
+  --color-emerald-600: #0F5B4A;
+  --color-emerald-700: #0A4438;
+  --color-emerald-800: #0A4438;
+  --color-emerald-900: #08382E;
+  --color-emerald-950: #062B23;
 }
 
 :root {

@@ -369,7 +369,7 @@ export default function MyAds() {
   }
 
   return (
-    <main dir="rtl" className="min-h-screen bg-[#f5f8f7] pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
+    <main dir="rtl" className="min-h-screen bg-brand-bg pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
       <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
 

@@ -367,7 +367,7 @@ export default function StoreSubscription() {
   }
 
   return (
-    <main dir="rtl" className="min-h-screen bg-[#f7f9f8] pb-10">
+    <main dir="rtl" className="min-h-screen bg-brand-bg pb-10">
       <header className="sticky top-0 z-20 border-b border-slate-100 bg-white/90 px-4 py-4 backdrop-blur-md">
         <div className="mx-auto flex max-w-3xl items-center gap-3">
           <button

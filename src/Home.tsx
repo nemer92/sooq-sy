@@ -1391,7 +1391,7 @@ const matchesCondition = selectedConditions.includes(
 });
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#f7f8fa] pb-[calc(6rem+env(safe-area-inset-bottom))] text-slate-800 md:pb-0">
+    <div dir="rtl" className="min-h-screen bg-brand-bg pb-[calc(6rem+env(safe-area-inset-bottom))] text-slate-800 md:pb-0">
 
       {/* <button
   onClick={() => navigate("/device-key-test")}
@@ -1462,12 +1462,12 @@ const matchesCondition = selectedConditions.includes(
 
             <h1
               dir="ltr"
-              className="relative bg-gradient-to-r from-emerald-700 via-teal-500 to-emerald-700 bg-clip-text text-xl font-black tracking-tight text-transparent drop-shadow-sm animate-[softFloat_3s_ease-in-out_infinite] sm:text-2xl"
+              className="relative bg-gradient-to-r from-brand-dark via-brand to-brand-dark bg-clip-text text-xl font-black tracking-tight text-transparent drop-shadow-sm animate-[softFloat_3s_ease-in-out_infinite] sm:text-2xl"
             >
               {siteName}
             </h1>
 
-            <span className="absolute -right-2 -top-1 h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.7)] animate-ping" />
+            <span className="absolute -right-2 -top-1 h-2 w-2 rounded-full bg-brand-gold shadow-[0_0_10px_rgba(255,214,10,0.7)] animate-ping" />
           </div>
 
           <p className="mt-0.5 truncate text-[9px] font-medium text-emerald-600 sm:text-[10px]">
@@ -2264,7 +2264,7 @@ const matchesCondition = selectedConditions.includes(
               setIsHeroPaused(false);
             }
           }}
-          className="relative isolate touch-pan-y select-none mt-7 h-[220px] overflow-hidden rounded-[26px] border border-white/10 bg-[#062d24] text-white shadow-[0_18px_55px_rgba(2,44,34,0.18)] sm:h-[260px] md:h-[290px] md:rounded-[30px]"
+          className="relative isolate touch-pan-y select-none mt-7 h-[220px] overflow-hidden rounded-[26px] border border-white/10 bg-brand-dark text-white shadow-[0_18px_55px_rgba(2,44,34,0.18)] sm:h-[260px] md:h-[290px] md:rounded-[30px]"
         >
           {featuredAds.length > 0 ? (
             <>
@@ -3627,7 +3627,7 @@ const matchesCondition = selectedConditions.includes(
   {allowNewAds && (
     <button
       onClick={() => navigate("/add-ad")}
-      className="mt-4 flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800 md:mt-0"
+      className="mt-4 flex shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-gold px-5 py-2.5 text-sm font-bold text-brand-dark shadow-sm transition hover:bg-[#EAC500] md:mt-0"
     >
       انشر إعلانك
     </button>

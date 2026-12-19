@@ -1259,7 +1259,7 @@ export default function Messages() {
   return (
     <main
       dir="rtl"
-      className="flex h-[calc(100dvh-5.5rem-env(safe-area-inset-bottom))] min-h-0 flex-col overflow-hidden bg-[#f5f8f7] md:h-[100dvh]"
+      className="flex h-[calc(100dvh-5.5rem-env(safe-area-inset-bottom))] min-h-0 flex-col overflow-hidden bg-brand-bg md:h-[100dvh]"
     >
       {/* رأس الصفحة */}
       <header className="z-10 shrink-0 border-b border-slate-100/80 bg-white shadow-sm">

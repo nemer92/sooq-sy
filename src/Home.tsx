@@ -1458,19 +1458,17 @@ const matchesCondition = selectedConditions.includes(
         {/* اسم الموقع والوصف */}
         <div className="order-2 flex min-w-0 flex-col justify-center">
           <div className="group relative inline-flex w-fit items-center">
-            <span className="absolute -inset-2 rounded-2xl bg-emerald-400/10 blur-lg animate-pulse" />
-
-            <h1
+                        <h1
               dir="ltr"
-              className="relative bg-gradient-to-r from-brand-dark via-brand to-brand-dark bg-clip-text text-xl font-black tracking-tight text-transparent drop-shadow-sm animate-[softFloat_3s_ease-in-out_infinite] sm:text-2xl"
+              className="relative bg-gradient-to-r from-brand-dark via-brand to-brand-dark bg-clip-text text-xl font-black tracking-tight text-transparent sm:text-2xl"
             >
               {siteName}
             </h1>
 
-            <span className="absolute -right-2 -top-1 h-2 w-2 rounded-full bg-brand-gold shadow-[0_0_10px_rgba(255,214,10,0.7)] animate-ping" />
+            <span className="absolute -right-2 -top-1 h-1.5 w-1.5 rounded-full bg-brand-gold" />
           </div>
 
-          <p className="mt-0.5 truncate text-[9px] font-medium text-emerald-600 sm:text-[10px]">
+          <p className="mt-0.5 truncate text-[11px] font-medium text-emerald-600 sm:text-[11px]">
             السوق السوري للإعلانات المبوبة
           </p>
         </div>
@@ -1502,7 +1500,7 @@ const matchesCondition = selectedConditions.includes(
         />
 
         {unreadNotificationsCount > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-[19px] min-w-[19px] items-center justify-center rounded-full border-2 border-white bg-rose-500 px-1 text-[9px] font-black leading-none text-white shadow-sm">
+          <span className="absolute -right-1 -top-1 flex h-[19px] min-w-[19px] items-center justify-center rounded-full border-2 border-white bg-rose-500 px-1 text-[11px] font-black leading-none text-white shadow-sm">
             {unreadNotificationsCount > 99
               ? "99+"
               : unreadNotificationsCount}
@@ -1519,14 +1517,14 @@ const matchesCondition = selectedConditions.includes(
               </div>
               <div>
                 <h3 className="text-sm font-bold text-emerald-950">الإشعارات</h3>
-                <p className="mt-0.5 text-[10px] text-emerald-600">
+                <p className="mt-0.5 text-[11px] text-emerald-600">
                   آخر التحديثات والتنبيهات
                 </p>
               </div>
             </div>
 
             {unreadNotificationsCount > 0 && (
-              <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-bold text-rose-600">
+              <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-600">
                 {unreadNotificationsCount} جديد
               </span>
             )}
@@ -1619,7 +1617,7 @@ const matchesCondition = selectedConditions.includes(
                           {notification?.body}
                         </p>
 
-                        <p className="mt-2 text-[10px] font-medium text-emerald-500">
+                        <p className="mt-2 text-[11px] font-medium text-emerald-500">
                           {new Date(item.created_at).toLocaleString("ar")}
                         </p>
                       </div>
@@ -1735,7 +1733,7 @@ const matchesCondition = selectedConditions.includes(
 
             <span className="flex-1">
               <span className="block">شارك التطبيق واربح نقاط</span>
-              <span className="mt-0.5 block text-[10px] font-medium text-emerald-600">
+              <span className="mt-0.5 block text-[11px] font-medium text-emerald-600">
                 ادعُ أصدقاءك واكسب المكافآت
               </span>
             </span>
@@ -1762,7 +1760,7 @@ const matchesCondition = selectedConditions.includes(
             <Heart size={17} className="transition-transform group-hover:scale-110" />
             <span>مفضلتي</span>
             {favoriteAdIds.length > 0 && (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1.5 text-[10px] font-bold text-white shadow-sm shadow-rose-200">
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1.5 text-[11px] font-bold text-white shadow-sm shadow-rose-200">
                 {favoriteAdIds.length}
               </span>
             )}
@@ -2035,12 +2033,12 @@ const matchesCondition = selectedConditions.includes(
                         </p>
 
                         <div className="mt-2.5 flex items-center justify-between">
-                          <span className="text-[10px] font-medium text-emerald-500">
+                          <span className="text-[11px] font-medium text-emerald-500">
                             {new Date(item.created_at).toLocaleString("ar")}
                           </span>
 
                           {notification?.link && (
-                            <span className="text-[10px] font-bold text-emerald-700">
+                            <span className="text-[11px] font-bold text-emerald-700">
                               عرض التفاصيل ←
                             </span>
                           )}
@@ -2166,7 +2164,7 @@ const matchesCondition = selectedConditions.includes(
           <button
             type="button"
             onClick={() => setSearchQuery("")}
-            className="shrink-0 rounded-md px-1.5 py-1 text-[10px] font-semibold text-rose-500 transition hover:bg-rose-50"
+            className="shrink-0 rounded-md px-1.5 py-1 text-[11px] font-semibold text-rose-500 transition hover:bg-rose-50"
           >
             مسح
           </button>
@@ -2330,7 +2328,7 @@ const matchesCondition = selectedConditions.includes(
 
 
                     <span className="relative z-10 flex h-full w-full flex-col items-start justify-center px-12 pb-8 pt-16 sm:px-20 md:px-24">
-                      <span className="absolute right-7 top-5 inline-flex items-center text-[10px] font-bold text-amber-100 drop-shadow-md sm:right-10 sm:top-6 sm:text-[12px]">
+                      <span className="absolute right-7 top-5 inline-flex items-center text-[11px] font-bold text-amber-100 drop-shadow-md sm:right-10 sm:top-6 sm:text-[12px]">
                         {"\u{1F525} \u0639\u0631\u0636 \u064A\u0633\u062A\u062D\u0642 \u0627\u0644\u0645\u0634\u0627\u0647\u062F\u0629"}
                       </span>
 
@@ -2339,7 +2337,7 @@ const matchesCondition = selectedConditions.includes(
                       </span>
 
                       <span className="absolute bottom-5 right-7 flex items-center sm:bottom-6 sm:right-10">
-                        <span className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-emerald-200/30 bg-emerald-700/80 px-3 py-1.5 text-[9px] font-bold text-white shadow-lg backdrop-blur-md transition-all duration-300 group-hover:-translate-y-0.5 group-hover:border-emerald-100/50 group-hover:bg-emerald-600 sm:px-4 sm:text-[11px]">
+                        <span className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-emerald-200/30 bg-emerald-700/80 px-3 py-1.5 text-[11px] font-bold text-white shadow-lg backdrop-blur-md transition-all duration-300 group-hover:-translate-y-0.5 group-hover:border-emerald-100/50 group-hover:bg-emerald-600 sm:px-4 sm:text-[11px]">
                           {"\u0634\u0627\u0647\u062F \u0627\u0644\u0625\u0639\u0644\u0627\u0646"}
                           <ChevronDown
                             size={17}
@@ -2426,7 +2424,7 @@ const matchesCondition = selectedConditions.includes(
 
 
 
-<section className="relative isolate mt-5 overflow-hidden rounded-2xl border-2 border-emerald-300 bg-gradient-to-l from-emerald-100 via-white to-amber-100 px-4 py-4 shadow-[0_0_18px_rgba(16,185,129,0.25),0_0_35px_rgba(245,158,11,0.12)] sm:mt-8 sm:rounded-3xl sm:p-6 md:flex md:items-center md:justify-between md:gap-5">
+<section className="relative isolate mt-5 overflow-hidden rounded-2xl border border-brand-border bg-gradient-to-l from-brand-light via-white to-brand-cream/70 px-4 py-4 shadow-sm sm:mt-8 sm:rounded-3xl sm:p-6 md:flex md:items-center md:justify-between md:gap-5">
 
   <style>
     {`
@@ -2530,19 +2528,13 @@ const matchesCondition = selectedConditions.includes(
     `}
   </style>
 
-  {/* شعاع لمعان قوي ومتكرر */}
-  <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-    <div className="absolute -inset-y-12 left-0 w-[35%] bg-gradient-to-r from-transparent via-white to-transparent opacity-90 blur-sm animate-[premiumShine_2.2s_ease-in-out_infinite]" />
-    <div className="absolute inset-0 bg-gradient-to-r from-emerald-200/10 via-transparent to-amber-200/20" />
-  </div>
-
   <div className="flex min-w-0 items-start gap-3">
-    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-200 to-amber-100 text-emerald-800 shadow-md animate-[premiumGlow_2s_ease-in-out_infinite] sm:h-12 sm:w-12">
-      <Star size={24} className="fill-emerald-500/30 animate-[starPulse_1.8s_ease-in-out_infinite]" />
+    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-light text-brand shadow-sm sm:h-12 sm:w-12">
+      <Star size={24} className="fill-brand/20" />
     </span>
 
     <div className="min-w-0">
-      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-white/90 px-2.5 py-1 text-[10px] font-extrabold text-emerald-700 shadow-sm sm:text-xs">
+      <span className="inline-flex items-center gap-1 rounded-full border border-brand-border bg-white px-2.5 py-1 text-[11px] font-extrabold text-brand sm:text-xs">
         <Star size={12} className="fill-emerald-500 text-emerald-600" />
         باقات Sooq.Sy
       </span>
@@ -2560,9 +2552,8 @@ const matchesCondition = selectedConditions.includes(
   <button
     type="button"
     onClick={() => navigate("/subscriptions")}
-    className="group relative mt-3 flex w-full shrink-0 items-center justify-center gap-2 overflow-hidden rounded-xl border border-emerald-400/50 bg-gradient-to-l from-emerald-800 via-emerald-600 to-emerald-500 px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_0_15px_rgba(16,185,129,0.4)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_0_25px_rgba(16,185,129,0.65)] sm:mt-4 sm:w-auto sm:px-5 sm:py-3 sm:text-sm md:mt-0"
+    className="group relative mt-3 flex w-full shrink-0 items-center justify-center gap-2 overflow-hidden rounded-xl bg-brand px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition duration-300 hover:bg-brand-dark sm:mt-4 sm:w-auto sm:px-5 sm:py-3 sm:text-sm md:mt-0"
   >
-    <span className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -translate-x-full bg-gradient-to-r from-transparent via-white/60 to-transparent group-hover:translate-x-[300%] group-hover:transition-transform group-hover:duration-700" />
     <Star size={16} className="relative fill-white/30" />
     <span className="relative">استكشف الباقات</span>
   </button>
@@ -2632,14 +2623,8 @@ const matchesCondition = selectedConditions.includes(
             const isActive = selectedCategory === category.id;
 
             const colorStyles = [
-              "bg-blue-50 text-blue-600 border-blue-100",
-              "bg-purple-50 text-purple-600 border-purple-100",
-              "bg-rose-50 text-rose-600 border-rose-100",
-              "bg-amber-50 text-amber-600 border-amber-100",
-              "bg-cyan-50 text-cyan-600 border-cyan-100",
-              "bg-emerald-50 text-emerald-600 border-emerald-100",
-              "bg-orange-50 text-orange-600 border-orange-100",
-              "bg-indigo-50 text-indigo-600 border-indigo-100",
+              "bg-brand-light text-brand border-brand-border",
+              "bg-brand-cream/70 text-brand-dark border-brand-cream",
             ];
 
             const colorIndex =
@@ -2755,14 +2740,8 @@ const matchesCondition = selectedConditions.includes(
             const isActive = selectedCategory === category.id;
 
             const colorStyles = [
-              "bg-blue-50 text-blue-600 border-blue-100",
-              "bg-purple-50 text-purple-600 border-purple-100",
-              "bg-rose-50 text-rose-600 border-rose-100",
-              "bg-amber-50 text-amber-600 border-amber-100",
-              "bg-cyan-50 text-cyan-600 border-cyan-100",
-              "bg-emerald-50 text-emerald-600 border-emerald-100",
-              "bg-orange-50 text-orange-600 border-orange-100",
-              "bg-indigo-50 text-indigo-600 border-indigo-100",
+              "bg-brand-light text-brand border-brand-border",
+              "bg-brand-cream/70 text-brand-dark border-brand-cream",
             ];
 
             const colorIndex =
@@ -2804,7 +2783,7 @@ const matchesCondition = selectedConditions.includes(
                     {category.name_ar}
                   </span>
 
-                  <span className="mt-1.5 block whitespace-nowrap text-[10px] font-medium text-slate-400">
+                  <span className="mt-1.5 block whitespace-nowrap text-[11px] font-medium text-slate-400">
                     {subCategories.length > 0
                       ? `${subCategories.length} تصنيف فرعي`
                       : "تصفح الإعلانات"}
@@ -2870,7 +2849,7 @@ const matchesCondition = selectedConditions.includes(
         <h3 className="text-sm font-black text-slate-900 sm:text-base">
           تصفية وترتيب الإعلانات
         </h3>
-        <p className="mt-1 text-[10px] text-slate-500 sm:text-xs">
+        <p className="mt-1 text-[11px] text-slate-500 sm:text-xs">
           حدد الموقع والحالة وطريقة عرض النتائج
         </p>
       </div>
@@ -2892,7 +2871,7 @@ const matchesCondition = selectedConditions.includes(
             JSON.stringify(["new", "used"])
           );
         }}
-        className="shrink-0 rounded-lg bg-rose-50 px-3 py-2 text-[10px] font-bold text-rose-600 transition hover:bg-rose-100 sm:text-xs"
+        className="shrink-0 rounded-lg bg-rose-50 px-3 py-2 text-[11px] font-bold text-rose-600 transition hover:bg-rose-100 sm:text-xs"
       >
         مسح الكل
       </button>
@@ -2902,7 +2881,7 @@ const matchesCondition = selectedConditions.includes(
   {/* المحافظة والمدينة */}
   <div className="grid grid-cols-2 gap-2">
     <div className="min-w-0">
-      <label className="mb-1.5 block text-[10px] font-bold text-slate-500">
+      <label className="mb-1.5 block text-[11px] font-bold text-slate-500">
         المحافظة
       </label>
       <div className="relative">
@@ -2929,7 +2908,7 @@ const matchesCondition = selectedConditions.includes(
     </div>
 
     <div className="min-w-0">
-      <label className="mb-1.5 block text-[10px] font-bold text-slate-500">
+      <label className="mb-1.5 block text-[11px] font-bold text-slate-500">
         المدينة
       </label>
       <div className="relative">
@@ -2962,7 +2941,7 @@ const matchesCondition = selectedConditions.includes(
   {/* حالة الإعلان والترتيب */}
   <div className="mt-3 flex flex-col gap-3 border-t border-slate-100 pt-3 sm:flex-row sm:items-end sm:justify-between">
     <div className="min-w-0 flex-1">
-      <div className="mb-1.5 text-[10px] font-bold text-slate-500">
+      <div className="mb-1.5 text-[11px] font-bold text-slate-500">
         حالة الإعلان
       </div>
       <div className="grid grid-cols-2 gap-2 sm:flex">
@@ -3001,7 +2980,7 @@ const matchesCondition = selectedConditions.includes(
     </div>
 
     <div className="min-w-0 flex-1 sm:max-w-[260px]">
-      <label className="mb-1.5 block text-[10px] font-bold text-slate-500">
+      <label className="mb-1.5 block text-[11px] font-bold text-slate-500">
         ترتيب النتائج
       </label>
       <select
@@ -3034,7 +3013,7 @@ const matchesCondition = selectedConditions.includes(
 {/* الإعلانات المميزة */}
 <section
   dir="rtl"
-  className="featured-premium relative isolate mt-10 overflow-hidden rounded-2xl border border-amber-300 bg-gradient-to-bl from-amber-100 via-yellow-50 to-amber-200 p-3 shadow-sm sm:p-5"
+  className="featured-premium relative isolate mt-6 overflow-hidden sm:mt-8 rounded-2xl border border-amber-200 bg-gradient-to-bl from-amber-50 via-white to-amber-50/70 p-3 shadow-sm sm:p-5"
 >
   <style>
     {`
@@ -3085,11 +3064,11 @@ const matchesCondition = selectedConditions.includes(
           transparent 72%
         );
         background-size: 220% 100%;
-        animation: goldShine 4s ease-in-out infinite;
+        display: none;
       }
 
       .featured-premium .featured-card {
-        animation: goldGlow 4s ease-in-out infinite;
+        animation: none;
       }
 
       .featured-premium .featured-badge {
@@ -3103,12 +3082,12 @@ const matchesCondition = selectedConditions.includes(
         inset: -20% auto -20% -60%;
         width: 45%;
         background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent);
-        animation: badgeShine 3.5s ease-in-out infinite;
+        animation: badgeShine 6s ease-in-out infinite;
       }
 
       .featured-premium .featured-star {
         display: inline-block;
-        animation: starSparkle 2.5s ease-in-out infinite;
+        animation: none;
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -3129,7 +3108,7 @@ const matchesCondition = selectedConditions.includes(
         <h2 className="text-lg font-black text-amber-950">
           إعلانات مميزة
         </h2>
-        <span className="rounded-lg border border-amber-300 bg-gradient-to-l from-amber-200 to-yellow-100 px-2 py-1 text-[10px] font-bold text-amber-950">
+        <span className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-bold text-amber-900">
           مختارة بعناية
         </span>
       </div>
@@ -3226,7 +3205,7 @@ const matchesCondition = selectedConditions.includes(
                 </div>
               )}
 
-              <span className="featured-badge absolute right-2 top-2 rounded-md border border-amber-400 bg-gradient-to-l from-amber-300 to-yellow-100 px-2 py-1 text-[10px] font-bold text-amber-950 shadow-sm">
+              <span className="featured-badge absolute right-2 top-2 rounded-md border border-amber-300 bg-amber-100 px-2 py-1 text-[11px] font-bold text-amber-900 shadow-sm">
                 🔥 عرض يستحق المشاهدة
               </span>
 
@@ -3256,7 +3235,7 @@ const matchesCondition = selectedConditions.includes(
                 <span className="text-lg font-black text-emerald-700">
                   {ad.price?.toLocaleString("en-US") ?? "السعر عند التواصل"}
                 </span>
-                <span className="text-[10px] font-semibold text-slate-500">
+                <span className="text-[11px] font-semibold text-slate-500">
                   {ad.currency === "USD"
                     ? "دولار"
                     : ad.currency === "SYP"
@@ -3265,7 +3244,7 @@ const matchesCondition = selectedConditions.includes(
                 </span>
               </div>
 
-              <div className="mt-3 flex items-center justify-between border-t border-amber-100 pt-2.5 text-[10px] text-slate-400">
+              <div className="mt-3 flex items-center justify-between border-t border-amber-100 pt-2.5 text-[11px] text-slate-400">
                 <span className="flex items-center gap-1">
                   <MapPin size={12} />
                   {ad.city_name}
@@ -3284,7 +3263,7 @@ const matchesCondition = selectedConditions.includes(
 {/* المتاجر المميزة */}
 <section
   dir="rtl"
-  className="mt-8 overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-bl from-emerald-100 via-white to-teal-100 p-3 shadow-sm sm:p-5"
+  className="mt-6 overflow-hidden rounded-2xl border border-brand-border bg-white p-3 shadow-sm sm:mt-8 sm:p-5"
 >
   <div className="mb-5 flex items-center justify-between gap-3">
     <div>
@@ -3295,7 +3274,7 @@ const matchesCondition = selectedConditions.includes(
         <h2 className="text-lg font-black text-emerald-950">
           متاجر مميزة
         </h2>
-        <span className="rounded-lg border border-emerald-200 bg-white/80 px-2 py-1 text-[10px] font-bold text-emerald-800">
+        <span className="rounded-lg border border-emerald-200 bg-white/80 px-2 py-1 text-[11px] font-bold text-emerald-800">
           تسوق من المتجر مباشرة
         </span>
       </div>
@@ -3346,7 +3325,7 @@ const matchesCondition = selectedConditions.includes(
                 : undefined
             }
           >
-            <span className="absolute left-2 top-2 rounded-md bg-white/90 px-2 py-1 text-[9px] font-bold text-emerald-800 shadow-sm">
+            <span className="absolute left-2 top-2 rounded-md bg-white/90 px-2 py-1 text-[11px] font-bold text-emerald-800 shadow-sm">
               متجر
             </span>
           </div>
@@ -3392,7 +3371,7 @@ const matchesCondition = selectedConditions.includes(
 
 {/* أحدث الإعلانات */}
 <section
-  className="mt-10 rounded-2xl border border-emerald-200 bg-gradient-to-bl from-emerald-50 via-white to-teal-50 p-3 shadow-sm sm:p-5"
+  className="mt-6 rounded-2xl border border-brand-border bg-white p-3 shadow-sm sm:mt-8 sm:p-5"
   id="ads-section"
   dir="rtl"
 >
@@ -3439,7 +3418,7 @@ const matchesCondition = selectedConditions.includes(
               state: { from: "/" },
             })
           }
-          className="group w-[225px] shrink-0 snap-start cursor-pointer overflow-hidden rounded-xl border border-emerald-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:w-[245px]"
+          className="group w-[225px] shrink-0 snap-start cursor-pointer overflow-hidden rounded-2xl border border-brand-border bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:w-[245px]"
         >
           <div className="relative h-40 overflow-hidden bg-emerald-50">
             {ad.images.length > 0 ? (
@@ -3454,7 +3433,7 @@ const matchesCondition = selectedConditions.includes(
               </div>
             )}
 
-            <span className="absolute right-2 top-2 rounded-md border border-emerald-200 bg-emerald-50/95 px-2 py-1 text-[10px] font-bold text-emerald-800">
+            <span className="absolute right-2 top-2 rounded-md border border-brand-border bg-white/90 px-2 py-1 text-[11px] font-bold text-brand-dark backdrop-blur">
               إعلان للبيع
             </span>
 
@@ -3484,7 +3463,7 @@ const matchesCondition = selectedConditions.includes(
               <span className="text-lg font-black text-emerald-700">
                 {ad.price?.toLocaleString("en-US") ?? "السعر عند التواصل"}
               </span>
-              <span className="text-[10px] font-semibold text-slate-500">
+              <span className="text-[11px] font-semibold text-slate-500">
                 {ad.currency === "USD"
                   ? "دولار"
                   : ad.currency === "SYP"
@@ -3493,7 +3472,7 @@ const matchesCondition = selectedConditions.includes(
               </span>
             </div>
 
-            <div className="mt-3 flex items-center justify-between border-t border-emerald-100 pt-2.5 text-[10px] text-slate-400">
+            <div className="mt-3 flex items-center justify-between border-t border-emerald-100 pt-2.5 text-[11px] text-slate-400">
               <span className="flex items-center gap-1 truncate">
                 <MapPin size={12} />
                 {ad.city_name}
@@ -3511,7 +3490,7 @@ const matchesCondition = selectedConditions.includes(
 
 {/* أغراض مجانية للتبرع */}
 <section
-  className="mt-10 rounded-2xl border border-rose-200 bg-gradient-to-bl from-rose-50 via-white to-pink-50 p-3 shadow-sm sm:p-5"
+  className="mt-6 rounded-2xl border border-rose-100 bg-gradient-to-bl from-rose-50/60 via-white to-white p-3 shadow-sm sm:mt-8 sm:p-5"
   dir="rtl"
 >
   <div className="mb-5 flex items-center justify-between gap-3">
@@ -3521,7 +3500,7 @@ const matchesCondition = selectedConditions.includes(
           className="text-rose-500"
           size={21}
           style={{
-            animation: "heartbeat 3s ease-in-out infinite",
+            
             transformOrigin: "center",
           }}
         />
@@ -3582,7 +3561,7 @@ const matchesCondition = selectedConditions.includes(
               </div>
             )}
 
-            <span className="absolute right-2 top-2 rounded-md border border-rose-200 bg-rose-50/95 px-2 py-1 text-[10px] font-bold text-rose-800">
+            <span className="absolute right-2 top-2 rounded-md border border-rose-200 bg-rose-50/95 px-2 py-1 text-[11px] font-bold text-rose-800">
               ❤️ للتبرع مجاناً
             </span>
           </div>
@@ -3596,7 +3575,7 @@ const matchesCondition = selectedConditions.includes(
               مجاناً ❤️
             </p>
 
-            <div className="mt-3 flex items-center justify-between border-t border-rose-100 pt-2.5 text-[10px] text-slate-400">
+            <div className="mt-3 flex items-center justify-between border-t border-rose-100 pt-2.5 text-[11px] text-slate-400">
               <span className="flex items-center gap-1 truncate">
                 <MapPin size={12} />
                 {ad.city_name}
@@ -3614,7 +3593,7 @@ const matchesCondition = selectedConditions.includes(
 
 
 {/* بطاقة نشر إعلان */}
-<section className="mt-8 rounded-2xl border border-emerald-100 bg-gradient-to-l from-emerald-50 to-white p-5 shadow-sm transition-shadow hover:shadow-md md:flex md:items-center md:justify-between md:gap-5 md:p-6">
+<section className="mt-6 rounded-2xl border border-brand-border bg-white p-5 sm:mt-8 shadow-sm transition-shadow hover:shadow-md md:flex md:items-center md:justify-between md:gap-5 md:p-6">
   <div className="min-w-0">
     <h2 className="text-lg font-extrabold text-emerald-950">
       عندك شي حابب تبيعه؟
@@ -3637,14 +3616,14 @@ const matchesCondition = selectedConditions.includes(
 {/* بطاقة التبرع */}
 <section
   dir="rtl"
-  className="mt-4 overflow-hidden rounded-2xl border border-emerald-100 bg-gradient-to-l from-emerald-50 to-white p-5 shadow-sm transition-shadow hover:shadow-md md:flex md:items-center md:justify-between md:gap-5 md:p-6"
+  className="mt-4 overflow-hidden rounded-2xl border border-brand-border bg-white p-5 shadow-sm transition-shadow hover:shadow-md md:flex md:items-center md:justify-between md:gap-5 md:p-6"
 >
   <div className="min-w-0">
     <div className="mb-2 flex items-center gap-2">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-white shadow-sm">
         <Heart size={17} />
       </span>
-      <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
+      <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
         الخير بيجمعنا ❤️
       </span>
     </div>
@@ -3690,7 +3669,7 @@ const matchesCondition = selectedConditions.includes(
 
         <div className="mx-auto mt-1 h-0.5 w-9 rounded-full bg-emerald-500 sm:mr-0" />
 
-        <p className="mt-1 text-[10px] leading-5 text-slate-400">
+        <p className="mt-1 text-[11px] leading-5 text-slate-400">
           السوق السوري للإعلانات المبوبة
           <br />
           مكانك للبيع والشراء والتبرع
@@ -3707,7 +3686,7 @@ const matchesCondition = selectedConditions.includes(
           {contactEmail && (
             <a
               href={`mailto:${contactEmail}`}
-              className="flex max-w-full items-center gap-1.5 text-[10px] text-slate-400 transition hover:text-emerald-400"
+              className="flex max-w-full items-center gap-1.5 text-[11px] text-slate-400 transition hover:text-emerald-400"
             >
               <span className="text-emerald-400">✉</span>
               <span dir="ltr" className="break-all">{contactEmail}</span>
@@ -3717,7 +3696,7 @@ const matchesCondition = selectedConditions.includes(
           {contactPhone && (
             <a
               href={`tel:${contactPhone}`}
-              className="flex items-center gap-1.5 text-[10px] text-slate-400 transition hover:text-emerald-400"
+              className="flex items-center gap-1.5 text-[11px] text-slate-400 transition hover:text-emerald-400"
             >
               <span className="text-emerald-400">☎</span>
               <span dir="ltr">{contactPhone}</span>
@@ -3732,14 +3711,14 @@ const matchesCondition = selectedConditions.includes(
           حمّل تطبيق Sooq Sy
         </h3>
 
-        <p className="text-[10px] text-slate-400">
+        <p className="text-[11px] text-slate-400">
           تابع إعلاناتك بسهولة من موبايلك
         </p>
 
         <a
           href="https://nemer92.github.io/sooq-sy/app.apk"
           download="Sooq-SY.apk"
-          className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[10px] font-bold text-emerald-400 transition hover:bg-emerald-500/20 active:scale-95"
+          className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-bold text-emerald-400 transition hover:bg-emerald-500/20 active:scale-95"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -3753,7 +3732,7 @@ const matchesCondition = selectedConditions.includes(
           تحميل التطبيق ↓
         </a>
 
-        <p className="mt-1 text-[9px] text-slate-500">
+        <p className="mt-1 text-[11px] text-slate-500">
           متوفر لأجهزة Android بصيغة APK
         </p>
       </div>
@@ -3761,13 +3740,13 @@ const matchesCondition = selectedConditions.includes(
 
     {/* الحقوق بسطرين مختصرين */}
     <div className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-white/10 pt-3 text-center">
-      <p className="text-[9px] text-slate-500">
+      <p className="text-[11px] text-slate-500">
         © {new Date().getFullYear()} {siteName} - جميع الحقوق محفوظة
       </p>
 
-      <span className="text-slate-700">â€¢</span>
+      <span className="text-slate-700">•</span>
 
-      <p className="text-[9px] font-medium text-slate-500">
+      <p className="text-[11px] font-medium text-slate-500">
         صنع بكل محبة لخدمة المجتمع السوري ❤️
       </p>
     </div>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { Check, ChevronsLeft, LoaderCircle } from "lucide-react";
 
-type SwipeColor = "emerald" | "blue";
+type SwipeColor = "emerald" | "blue" | "amber";
 
 type SwipeToConfirmProps = {
   /** النص الظاهر على الشريط قبل السحب */
@@ -30,6 +30,12 @@ const COLORS: Record<
     fill: "bg-emerald-600",
     handle: "text-emerald-700",
     text: "text-emerald-800",
+  },
+  amber: {
+    track: "bg-amber-50 border-amber-200",
+    fill: "bg-amber-600",
+    handle: "text-amber-700",
+    text: "text-amber-800",
   },
   blue: {
     track: "bg-blue-50 border-blue-200",

@@ -1046,21 +1046,15 @@ export default function Profile() {
                 أرسل طلب الانضمام، وبعد مراجعة الإدارة والموافقة ستتمكن من إدارة
                 مركبتك ومناطق التغطية وطلبات التوصيل من صفحة حساب المندوب.
               </p>
-              <button
-                type="button"
-                onClick={submitDriverApplication}
-                disabled={submittingDriverApplication}
-                className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-amber-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-amber-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {submittingDriverApplication ? (
-                  <LoaderCircle size={15} className="animate-spin" />
-                ) : (
-                  <Truck size={15} />
-                )}
-                {submittingDriverApplication
-                  ? "جارٍ إرسال الطلب..."
-                  : "إرسال طلب الانضمام"}
-              </button>
+              <SwipeToConfirm
+                color="amber"
+                height={46}
+                label="اسحب للتأكيد"
+                confirmedLabel="تم التأكيد"
+                loadingLabel="جارٍ إرسال الطلب..."
+                loading={submittingDriverApplication}
+                onConfirm={() => void submitDriverApplication()}
+              />
             </div>
           </section>
         )}

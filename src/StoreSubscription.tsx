@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "./lib/supabase";
+import SwipeToConfirm from "./components/SwipeToConfirm";
 import {
   ArrowRight,
   CheckCircle2,
@@ -785,28 +786,20 @@ export default function StoreSubscription() {
                 </div>
               )}
 
-              <button
-                type="button"
-                onClick={submitStoreSubscriptionRequest}
+              <SwipeToConfirm
+                className="mt-5"
+                color="emerald"
+                height={56}
+                label="اسحب للتأكيد"
+                confirmedLabel="تم التأكيد"
+                loadingLabel="جارٍ إرسال الطلب..."
                 disabled={
                   !subscriptionsEnabled ||
-                  submitting ||
                   pointsBalance < SUBSCRIPTION_POINTS
                 }
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-l from-emerald-700 to-emerald-600 px-5 py-4 font-black text-white shadow-md shadow-emerald-100 transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
-              >
-                {submitting ? (
-                  <>
-                    <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                    جارٍ إرسال الطلب...
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle2 size={20} />
-                    إرسال طلب اشتراك المتجر
-                  </>
-                )}
-              </button>
+                loading={submitting}
+                onConfirm={() => void submitStoreSubscriptionRequest()}
+              />
 
               <p className="mt-3 text-center text-xs leading-6 text-slate-400">
                 إرسال الطلب لا يخصم النقاط من رصيدك. يتم الخصم بعد موافقة

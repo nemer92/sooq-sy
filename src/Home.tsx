@@ -1436,6 +1436,7 @@ const matchesCondition = selectedConditions.includes(
 
 
 <header className="relative sticky top-0 z-50 border-b border-emerald-100/70 bg-white/95 shadow-[0_2px_18px_rgba(15,23,42,0.035)] backdrop-blur-xl">
+<span className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-l from-transparent via-brand-gold to-transparent" />
   <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr] items-center gap-x-5 gap-y-4 px-3 py-3 sm:px-5 md:grid-cols-[auto_minmax(0,1fr)] md:gap-x-6 md:py-4">
 
     {/* الشعار */}
@@ -2537,8 +2538,8 @@ const matchesCondition = selectedConditions.includes(
   </div>
 
   <div className="flex min-w-0 items-start gap-3">
-    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-light to-brand-cream text-brand shadow-sm animate-[premiumGlow_2s_ease-in-out_infinite] sm:h-12 sm:w-12">
-      <Star size={24} className="fill-emerald-500/30 animate-[starPulse_1.8s_ease-in-out_infinite]" />
+    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand text-brand-gold shadow-sm animate-[premiumGlow_2s_ease-in-out_infinite] sm:h-12 sm:w-12">
+      <Star size={24} className="fill-brand-gold/80 animate-[starPulse_1.8s_ease-in-out_infinite]" />
     </span>
 
     <div className="min-w-0">
@@ -2563,7 +2564,7 @@ const matchesCondition = selectedConditions.includes(
     className="group relative mt-3 flex w-full shrink-0 items-center justify-center gap-2 overflow-hidden rounded-xl bg-brand px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition duration-300 hover:bg-brand-dark sm:mt-4 sm:w-auto sm:px-5 sm:py-3 sm:text-sm md:mt-0"
   >
     <span className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -translate-x-full bg-gradient-to-r from-transparent via-white/60 to-transparent group-hover:translate-x-[300%] group-hover:transition-transform group-hover:duration-700" />
-    <Star size={16} className="relative fill-white/30" />
+    <Star size={16} className="relative fill-brand-gold text-brand-gold" />
     <span className="relative">استكشف الباقات</span>
   </button>
 </section>
@@ -2580,7 +2581,7 @@ const matchesCondition = selectedConditions.includes(
     {/* رأس القسم */}
 <div className="relative mb-4 flex items-center sm:mb-6">
   <div className="w-full text-right">
-    <h2 className="text-base font-black tracking-tight text-slate-900 sm:text-xl">
+    <h2 className="border-r-4 border-brand-gold pr-2.5 text-base font-black tracking-tight text-slate-900 sm:text-xl">
       تصفح حسب التصنيف
     </h2>
     <p className="mt-1 text-[11px] text-slate-500 sm:text-sm">
@@ -3114,7 +3115,7 @@ const matchesCondition = selectedConditions.includes(
     <div>
       <div className="flex flex-wrap items-center gap-2">
         <span className="featured-star text-xl">⭐</span>
-        <h2 className="text-lg font-black text-amber-950">
+        <h2 className="border-r-4 border-brand-gold pr-2.5 text-lg font-black text-brand-dark">
           إعلانات مميزة
         </h2>
         <span className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-bold text-amber-900">
@@ -3280,7 +3281,7 @@ const matchesCondition = selectedConditions.includes(
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white">
           <StoreIcon size={19} />
         </span>
-        <h2 className="text-lg font-black text-emerald-950">
+        <h2 className="border-r-4 border-brand-gold pr-2.5 text-lg font-black text-brand-dark">
           متاجر مميزة
         </h2>
         <span className="rounded-lg border border-emerald-200 bg-white/80 px-2 py-1 text-[11px] font-bold text-emerald-800">
@@ -3386,7 +3387,7 @@ const matchesCondition = selectedConditions.includes(
 >
   <div className="mb-5 flex items-center justify-between gap-3">
     <div>
-      <h2 className="text-lg font-black text-emerald-950">
+      <h2 className="border-r-4 border-brand-gold pr-2.5 text-lg font-black text-brand-dark">
         أحدث الإعلانات
       </h2>
       <p className="mt-1 text-xs text-emerald-800 sm:text-sm">
@@ -3513,7 +3514,7 @@ const matchesCondition = selectedConditions.includes(
             transformOrigin: "center",
           }}
         />
-        <h2 className="text-lg font-black text-rose-950">
+        <h2 className="border-r-4 border-brand-gold pr-2.5 text-lg font-black text-rose-950">
           أغراض مجانية للتبرع
         </h2>
       </div>
@@ -3604,7 +3605,7 @@ const matchesCondition = selectedConditions.includes(
 {/* بطاقة نشر إعلان */}
 <section className="mt-6 rounded-2xl border border-brand-border bg-white p-5 sm:mt-8 shadow-sm transition-shadow hover:shadow-md md:flex md:items-center md:justify-between md:gap-5 md:p-6">
   <div className="min-w-0">
-    <h2 className="text-lg font-extrabold text-emerald-950">
+    <h2 className="border-r-4 border-brand-gold pr-2.5 text-lg font-extrabold text-brand-dark">
       عندك شي حابب تبيعه؟
     </h2>
     <p className="mt-1.5 text-xs leading-6 text-emerald-800 sm:text-sm">
@@ -3637,7 +3638,7 @@ const matchesCondition = selectedConditions.includes(
       </span>
     </div>
 
-    <h2 className="text-lg font-extrabold text-emerald-950">
+    <h2 className="border-r-4 border-brand-gold pr-2.5 text-lg font-extrabold text-brand-dark">
       عندك شي حابب تتبرع فيه؟
     </h2>
 
@@ -3676,7 +3677,7 @@ const matchesCondition = selectedConditions.includes(
           {siteName}
         </h2>
 
-        <div className="mx-auto mt-1 h-0.5 w-9 rounded-full bg-emerald-500 sm:mr-0" />
+        <div className="mx-auto mt-1 h-0.5 w-9 rounded-full bg-brand-gold sm:mr-0" />
 
         <p className="mt-1 text-[11px] leading-5 text-slate-400">
           السوق السوري للإعلانات المبوبة
@@ -3687,7 +3688,7 @@ const matchesCondition = selectedConditions.includes(
 
       {/* التواصل */}
       <div className="text-center sm:text-right">
-        <h3 className="mb-2 text-xs font-black text-white">
+        <h3 className="mb-2 text-xs font-black text-brand-gold">
           تواصل معنا
         </h3>
 
@@ -3716,7 +3717,7 @@ const matchesCondition = selectedConditions.includes(
 
       {/* تحميل التطبيق */}
       <div className="flex flex-col items-center text-center sm:items-start sm:text-right">
-        <h3 className="mb-1.5 text-xs font-black text-white">
+        <h3 className="mb-1.5 text-xs font-black text-brand-gold">
           حمّل تطبيق Sooq Sy
         </h3>
 

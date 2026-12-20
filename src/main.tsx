@@ -635,8 +635,9 @@ function MobileBottomNav() {
         bottom: 2px;
         width: 20%;
         border-radius: 17px;
-        background: linear-gradient(145deg, rgba(16,185,129,.13), rgba(5,150,105,.07));
-        border: 1px solid rgba(16,185,129,.08);
+        background: linear-gradient(145deg, rgba(15,91,74,.10), rgba(15,91,74,.04));
+        border: 1px solid rgba(15,91,74,.08);
+        border-bottom: 3px solid #FFD60A;
         transition: right .55s cubic-bezier(.22,1,.36,1);
         pointer-events: none;
       }
@@ -736,7 +737,7 @@ function MobileBottomNav() {
       {/* نشر إعلان */}
       <button type="button" onClick={() => nav("/add-ad")} aria-label="Add advertisement"
         className="relative z-10 -mt-6 flex min-w-0 flex-col items-center justify-center gap-1 text-emerald-700 transition-all duration-200 active:scale-[0.97]">
-        <span className={`sooq-nav-plus flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-white bg-gradient-to-br from-emerald-400 via-emerald-600 to-emerald-800 text-white shadow-[0_4px_13px_rgba(5,150,105,0.30)] ${active("/add-ad") ? "ring-2 ring-emerald-100" : ""}`}>
+        <span className={`sooq-nav-plus flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-white bg-brand-gold text-brand-dark shadow-[0_4px_13px_rgba(15,91,74,0.30)] ${active("/add-ad") ? "ring-2 ring-brand-light" : ""}`}>
           <Plus size={24} strokeWidth={2.4} />
         </span>
         <span className={`text-[10px] transition-all duration-300 ${active("/add-ad") ? "font-black" : "font-bold"}`}>&#x627;&#x646;&#x634;&#x631; &#x625;&#x639;&#x644;&#x627;&#x646;&#x643;</span>

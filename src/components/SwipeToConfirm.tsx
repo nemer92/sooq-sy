@@ -21,28 +21,20 @@ type SwipeToConfirmProps = {
   className?: string;
 };
 
+const BRAND_SWIPE = {
+  track: "bg-brand-light border-brand-border",
+  fill: "bg-brand",
+  handle: "bg-brand-gold text-brand-dark",
+  text: "text-brand-dark",
+};
+
 const COLORS: Record<
   SwipeColor,
   { track: string; fill: string; handle: string; text: string }
 > = {
-  emerald: {
-    track: "bg-emerald-50 border-emerald-200",
-    fill: "bg-emerald-600",
-    handle: "text-emerald-700",
-    text: "text-emerald-800",
-  },
-  amber: {
-    track: "bg-amber-50 border-amber-200",
-    fill: "bg-amber-600",
-    handle: "text-amber-700",
-    text: "text-amber-800",
-  },
-  blue: {
-    track: "bg-blue-50 border-blue-200",
-    fill: "bg-blue-600",
-    handle: "text-blue-700",
-    text: "text-blue-800",
-  },
+  emerald: BRAND_SWIPE,
+  blue: BRAND_SWIPE,
+  amber: BRAND_SWIPE,
 };
 
 const PADDING = 4;
@@ -229,7 +221,7 @@ export default function SwipeToConfirm({
             transform: `translateX(${-offset}px)`,
             touchAction: "none",
           }}
-          className={`absolute flex items-center justify-center rounded-full bg-white shadow-md ${
+          className={`absolute flex items-center justify-center rounded-full shadow-md ${
             palette.handle
           } ${locked ? "cursor-not-allowed" : "cursor-grab active:cursor-grabbing"} ${
             dragging ? "" : "transition-transform duration-200"

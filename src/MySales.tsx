@@ -1014,7 +1014,7 @@ export default function MySales() {
                             ) : (
                               <button
                                 onClick={() => setDriverReviewRecord(deliveryRecord)}
-                                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-3 text-sm font-bold text-white transition hover:bg-amber-600"
+                                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-3 text-sm font-bold text-brand-dark transition hover:bg-amber-400"
                               >
                                 <Star size={18} />
                                 قيّم عامل التوصيل
@@ -1074,7 +1074,7 @@ export default function MySales() {
                         <div className="border-t border-slate-100 pt-4">
                           <button
                             onClick={() => setReviewRequest(request)}
-                            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-3 text-sm font-bold text-white transition hover:bg-amber-600"
+                            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-3 text-sm font-bold text-brand-dark transition hover:bg-amber-400"
                           >
                             <Star size={19} />
                             قيّم البائع

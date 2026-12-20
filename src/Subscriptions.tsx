@@ -381,7 +381,7 @@ export default function Subscriptions() {
           <button
             type="button"
             onClick={() => navigate("/wallet")}
-            className="flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-l from-amber-500 to-orange-500 px-3.5 py-2.5 text-xs font-black text-white shadow-sm transition hover:brightness-105 active:scale-95"
+            className="flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-l from-amber-500 to-orange-500 px-3.5 py-2.5 text-xs font-black text-brand-dark shadow-sm transition hover:brightness-105 active:scale-95"
           >
             <Coins size={15} />
             شحن النقاط

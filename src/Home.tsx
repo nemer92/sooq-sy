@@ -3022,7 +3022,7 @@ const matchesCondition = selectedConditions.includes(
 {/* الإعلانات المميزة */}
 <section
   dir="rtl"
-  className="featured-premium relative isolate mt-6 overflow-hidden sm:mt-8 rounded-2xl border border-amber-200 bg-gradient-to-bl from-amber-50 via-white to-amber-50/70 p-3 shadow-sm sm:p-5"
+  className="featured-premium relative isolate mt-6 overflow-hidden sm:mt-8 rounded-2xl border border-brand-sand bg-gradient-to-bl from-brand-cream/70 via-white to-brand-cream/40 p-3 shadow-sm sm:p-5"
 >
   <style>
     {`

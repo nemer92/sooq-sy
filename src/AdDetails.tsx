@@ -1097,7 +1097,7 @@ async function startConversation() {
                       type="button"
                       onClick={requestPurchase}
                       disabled={purchaseLoading}
-                      className="flex w-full items-center justify-center gap-2.5 min-h-11 rounded-xl bg-amber-500 px-2.5 py-2 text-xs font-extrabold text-white shadow-sm shadow-amber-500/10 transition hover:-translate-y-0.5 hover:bg-amber-600 hover:shadow-md disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="flex w-full items-center justify-center gap-2.5 min-h-11 rounded-xl bg-amber-500 px-2.5 py-2 text-xs font-extrabold text-brand-dark shadow-sm shadow-amber-500/10 transition hover:-translate-y-0.5 hover:bg-amber-400 hover:shadow-md disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <ShoppingCart size={19} />
                       {purchaseLoading ? "جارٍ إرسال الطلب..." : "طلب شراء"}

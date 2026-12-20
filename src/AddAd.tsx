@@ -872,7 +872,7 @@ export default function AddAd() {
                                 <span
                                   className={`flex h-4 w-4 items-center justify-center rounded border ${
                                     requestedFeatured
-                                      ? "border-amber-500 bg-amber-500 text-white"
+                                      ? "border-amber-500 bg-amber-500 text-brand-dark"
                                       : "border-slate-300 bg-white"
                                   }`}
                                 >

@@ -8673,7 +8673,7 @@ onClick={() => {
           type="button"
           onClick={handleSavePointPackage}
           disabled={pointPackageSaving}
-          className="flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2 font-semibold text-white transition hover:bg-amber-600 disabled:opacity-50"
+          className="flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2 font-semibold text-brand-dark transition hover:bg-amber-400 disabled:opacity-50"
         >
           {pointPackageSaving ? (
             <LoaderCircle className="animate-spin" size={18} />
@@ -9469,7 +9469,7 @@ function AdsList({
         <button type="button" onClick={() => setDemoFilter("all")} className={`rounded-xl px-4 py-2 text-sm font-bold transition ${demoFilter === "all" ? "bg-slate-800 text-white" : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
           كل الإعلانات
         </button>
-        <button type="button" onClick={() => setDemoFilter("demo")} className={`rounded-xl px-4 py-2 text-sm font-bold transition ${demoFilter === "demo" ? "bg-amber-600 text-white" : "border border-amber-200 bg-white text-amber-800 hover:bg-amber-50"}`}>
+        <button type="button" onClick={() => setDemoFilter("demo")} className={`rounded-xl px-4 py-2 text-sm font-bold transition ${demoFilter === "demo" ? "bg-amber-500 text-brand-dark" : "border border-amber-200 bg-white text-amber-800 hover:bg-amber-50"}`}>
           التجريبية فقط
         </button>
         <button type="button" onClick={() => setDemoFilter("real")} className={`rounded-xl px-4 py-2 text-sm font-bold transition ${demoFilter === "real" ? "bg-emerald-700 text-white" : "border border-emerald-200 bg-white text-emerald-800 hover:bg-emerald-50"}`}>

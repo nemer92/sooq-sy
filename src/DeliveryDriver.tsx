@@ -968,7 +968,7 @@ export default function DeliveryDriver() {
                   )}
 
                   {request.status === "return_required" && (
-                    <button onClick={() => simpleAction(request.id, "mark_delivery_returning")} disabled={requestActionDisabled} className="w-full rounded-xl bg-amber-600 text-white py-3 font-bold disabled:opacity-50 disabled:cursor-not-allowed">
+                    <button onClick={() => simpleAction(request.id, "mark_delivery_returning")} disabled={requestActionDisabled} className="w-full rounded-xl bg-amber-500 text-brand-dark py-3 font-bold disabled:opacity-50 disabled:cursor-not-allowed">
                       بدء إرجاع الغرض للبائع
                     </button>
                   )}

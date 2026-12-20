@@ -1012,7 +1012,7 @@ export default function Profile() {
           </section>
         ) : deliveryApplicationStatus === "pending" || driverApplicationSubmitted ? (
           <section className="mb-3 overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm">
-            <div className="flex items-center gap-2.5 bg-gradient-to-l from-amber-700 to-orange-500 p-3 text-white">
+            <div className="flex items-center gap-2.5 bg-gradient-to-l from-amber-700 to-amber-600 p-3 text-white">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/15">
                 <Truck size={20} />
               </div>
@@ -1030,7 +1030,7 @@ export default function Profile() {
           </section>
         ) : (
           <section className="mb-3 overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm">
-            <div className="flex items-center gap-2.5 bg-gradient-to-l from-amber-700 to-orange-500 p-3 text-white">
+            <div className="flex items-center gap-2.5 bg-gradient-to-l from-amber-700 to-amber-600 p-3 text-white">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/15">
                 <Truck size={20} />
               </div>

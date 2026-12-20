@@ -506,7 +506,7 @@ export default function WalletPage() {
                     <SwipeToConfirm
                       className="mt-4"
                       color="emerald"
-                      label="اسحب لتأكيد التحويل وإرسال طلب الشحن"
+                      label="اسحب للتأكيد"
                       confirmedLabel="تم التأكيد"
                       loadingLabel="جارٍ إرسال الطلب..."
                       disabled={hasPendingRequest || !phone}

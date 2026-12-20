@@ -1496,8 +1496,8 @@ export default function Profile() {
                       ? "التجديد غير متاح حالياً"
                       : activeVerification ||
                           latestVerification?.status === "approved"
-                        ? "اسحب لطلب تجديد التوثيق"
-                        : "اسحب لإرسال طلب التوثيق"
+                        ? "اسحب للتجديد"
+                        : "اسحب للتأكيد"
                   }
                   confirmedLabel="تم التأكيد"
                   loadingLabel="جارٍ إرسال الطلب..."

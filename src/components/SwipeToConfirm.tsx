@@ -61,6 +61,7 @@ export default function SwipeToConfirm({
   const startXRef = useRef(0);
   const maxRef = useRef(0);
   const draggingRef = useRef(false);
+  const offsetRef = useRef(0);
   const resetTimerRef = useRef<number | null>(null);
 
   const [offset, setOffset] = useState(0);
@@ -84,6 +85,7 @@ export default function SwipeToConfirm({
 
   function complete() {
     const max = measureMax();
+    offsetRef.current = max;
     setOffset(max);
     setConfirmed(true);
     onConfirm();
@@ -91,6 +93,7 @@ export default function SwipeToConfirm({
     if (resetTimerRef.current) window.clearTimeout(resetTimerRef.current);
     resetTimerRef.current = window.setTimeout(() => {
       setConfirmed(false);
+      offsetRef.current = 0;
       setOffset(0);
     }, 1200);
   }
@@ -100,6 +103,7 @@ export default function SwipeToConfirm({
     event.currentTarget.setPointerCapture(event.pointerId);
     startXRef.current = event.clientX;
     maxRef.current = measureMax();
+    offsetRef.current = 0;
     draggingRef.current = true;
     setDragging(true);
   }
@@ -108,7 +112,19 @@ export default function SwipeToConfirm({
     if (!draggingRef.current) return;
     // الاتجاه عربي: السحب نحو اليسار يعني قيمة سالبة لـ clientX
     const delta = startXRef.current - event.clientX;
-    setOffset(Math.min(Math.max(delta, 0), maxRef.current));
+    const next = Math.min(Math.max(delta, 0), maxRef.current);
+    offsetRef.current = next;
+    setOffset(next);
+
+    // وصل الزر للآخر: ننفذ الأمر فوراً بدون انتظار رفع الإصبع
+    if (maxRef.current > 0 && next / maxRef.current >= 0.97) {
+      draggingRef.current = false;
+      setDragging(false);
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+      complete();
+    }
   }
 
   function handlePointerEnd(event: PointerEvent<HTMLDivElement>) {
@@ -120,9 +136,13 @@ export default function SwipeToConfirm({
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
 
-    if (maxRef.current > 0 && offset / maxRef.current >= THRESHOLD) {
+    if (
+      maxRef.current > 0 &&
+      offsetRef.current / maxRef.current >= THRESHOLD
+    ) {
       complete();
     } else {
+      offsetRef.current = 0;
       setOffset(0);
     }
   }
@@ -161,7 +181,7 @@ export default function SwipeToConfirm({
 
       {/* النص */}
       <div
-        className={`pointer-events-none absolute inset-0 flex items-center justify-center gap-2 px-14 text-sm font-black ${
+        className={`pointer-events-none absolute inset-0 flex items-center justify-center gap-2 whitespace-nowrap px-12 text-[13px] font-black ${
           showLoading || showConfirmed ? "text-white" : palette.text
         }`}
       >
@@ -178,7 +198,6 @@ export default function SwipeToConfirm({
         ) : (
           <span
             style={{ opacity: Math.max(0, 1 - offset / 120) }}
-            className="truncate"
           >
             {label}
           </span>
@@ -202,7 +221,7 @@ export default function SwipeToConfirm({
             top: PADDING,
             right: PADDING,
             transform: `translateX(${-offset}px)`,
-            touchAction: "pan-y",
+            touchAction: "none",
           }}
           className={`absolute flex items-center justify-center rounded-full bg-white shadow-md ${
             palette.handle

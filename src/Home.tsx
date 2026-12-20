@@ -1458,14 +1458,16 @@ const matchesCondition = selectedConditions.includes(
         {/* اسم الموقع والوصف */}
         <div className="order-2 flex min-w-0 flex-col justify-center">
           <div className="group relative inline-flex w-fit items-center">
+<span className="absolute -inset-2 rounded-2xl bg-emerald-400/10 blur-lg animate-pulse" />
+
                         <h1
               dir="ltr"
-              className="relative bg-gradient-to-r from-brand-dark via-brand to-brand-dark bg-clip-text text-xl font-black tracking-tight text-transparent sm:text-2xl"
+              className="relative bg-gradient-to-r from-brand-dark via-brand to-brand-dark bg-clip-text text-xl font-black tracking-tight text-transparent drop-shadow-sm animate-[softFloat_3s_ease-in-out_infinite] sm:text-2xl"
             >
               {siteName}
             </h1>
 
-            <span className="absolute -right-2 -top-1 h-1.5 w-1.5 rounded-full bg-brand-gold" />
+            <span className="absolute -right-2 -top-1 h-2 w-2 rounded-full bg-brand-gold shadow-[0_0_10px_rgba(255,214,10,0.7)] animate-ping" />
           </div>
 
           <p className="mt-0.5 truncate text-[11px] font-medium text-emerald-600 sm:text-[11px]">
@@ -2528,9 +2530,15 @@ const matchesCondition = selectedConditions.includes(
     `}
   </style>
 
+  {/* شعاع لمعان قوي ومتكرر */}
+  <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+    <div className="absolute -inset-y-12 left-0 w-[35%] bg-gradient-to-r from-transparent via-white to-transparent opacity-90 blur-sm animate-[premiumShine_2.2s_ease-in-out_infinite]" />
+    <div className="absolute inset-0 bg-gradient-to-r from-emerald-200/10 via-transparent to-amber-200/20" />
+  </div>
+
   <div className="flex min-w-0 items-start gap-3">
-    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-light text-brand shadow-sm sm:h-12 sm:w-12">
-      <Star size={24} className="fill-brand/20" />
+    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-light to-brand-cream text-brand shadow-sm animate-[premiumGlow_2s_ease-in-out_infinite] sm:h-12 sm:w-12">
+      <Star size={24} className="fill-emerald-500/30 animate-[starPulse_1.8s_ease-in-out_infinite]" />
     </span>
 
     <div className="min-w-0">
@@ -2554,6 +2562,7 @@ const matchesCondition = selectedConditions.includes(
     onClick={() => navigate("/subscriptions")}
     className="group relative mt-3 flex w-full shrink-0 items-center justify-center gap-2 overflow-hidden rounded-xl bg-brand px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition duration-300 hover:bg-brand-dark sm:mt-4 sm:w-auto sm:px-5 sm:py-3 sm:text-sm md:mt-0"
   >
+    <span className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -translate-x-full bg-gradient-to-r from-transparent via-white/60 to-transparent group-hover:translate-x-[300%] group-hover:transition-transform group-hover:duration-700" />
     <Star size={16} className="relative fill-white/30" />
     <span className="relative">استكشف الباقات</span>
   </button>
@@ -3064,11 +3073,11 @@ const matchesCondition = selectedConditions.includes(
           transparent 72%
         );
         background-size: 220% 100%;
-        display: none;
+        animation: goldShine 4s ease-in-out infinite;
       }
 
       .featured-premium .featured-card {
-        animation: none;
+        animation: goldGlow 4s ease-in-out infinite;
       }
 
       .featured-premium .featured-badge {
@@ -3082,12 +3091,12 @@ const matchesCondition = selectedConditions.includes(
         inset: -20% auto -20% -60%;
         width: 45%;
         background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent);
-        animation: badgeShine 6s ease-in-out infinite;
+        animation: badgeShine 3.5s ease-in-out infinite;
       }
 
       .featured-premium .featured-star {
         display: inline-block;
-        animation: none;
+        animation: starSparkle 2.5s ease-in-out infinite;
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -3500,7 +3509,7 @@ const matchesCondition = selectedConditions.includes(
           className="text-rose-500"
           size={21}
           style={{
-            
+            animation: "heartbeat 3s ease-in-out infinite",
             transformOrigin: "center",
           }}
         />

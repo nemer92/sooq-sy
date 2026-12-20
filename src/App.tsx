@@ -2525,13 +2525,23 @@ useEffect(() => {
     application: DeliveryApplication,
     approve: boolean
   ) => {
-    const confirmed = await window.sooqConfirm(
-      approve
-        ? `هل تريد الموافقة على طلب ${application.display_name || "هذا المستخدم"} ليصبح مندوب توصيل؟`
-        : `هل تريد رفض طلب ${application.display_name || "هذا المستخدم"}؟`
-    );
+    let adminNote: string | null = null;
 
-    if (!confirmed) return;
+    if (approve) {
+      const confirmed = await window.sooqConfirm(
+        `هل تريد الموافقة على طلب ${application.display_name || "هذا المستخدم"} ليصبح مندوب توصيل؟`
+      );
+
+      if (!confirmed) return;
+    } else {
+      const reason = await window.sooqPrompt(
+        `اكتب سبب رفض طلب ${application.display_name || "هذا المستخدم"} (اختياري، وسيصل للمستخدم في الإشعار):`
+      );
+
+      if (reason === null) return;
+
+      adminNote = reason.trim() || null;
+    }
 
     setDeliveryApplicationActionLoading(application.id);
     setDeliveryApplicationsError("");
@@ -2540,6 +2550,7 @@ useEffect(() => {
       const { error } = await supabase.rpc("review_delivery_application", {
         p_application_id: application.id,
         p_approve: approve,
+        p_admin_note: adminNote,
       });
 
       if (error) throw error;

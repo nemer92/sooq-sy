@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "./lib/supabase";
+import SwipeToConfirm from "./components/SwipeToConfirm";
 import {
   ArrowRight,
   Coins,
@@ -502,24 +503,16 @@ export default function WalletPage() {
                       </p>
                     )}
 
-                    <button
-                      type="button"
-                      onClick={() => setShowTopupConfirmation(true)}
-                      disabled={submitting || hasPendingRequest || !phone}
-                      className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-black text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {submitting ? (
-                        <LoaderCircle
-                          size={19}
-                          className="animate-spin"
-                        />
-                      ) : (
-                        <Coins size={19} />
-                      )}
-                      {submitting
-                        ? "جارٍ إرسال الطلب..."
-                        : "تأكيد التحويل وإرسال طلب الشحن"}
-                    </button>
+                    <SwipeToConfirm
+                      className="mt-4"
+                      color="emerald"
+                      label="اسحب للتأكيد"
+                      confirmedLabel="تم التأكيد"
+                      loadingLabel="جارٍ إرسال الطلب..."
+                      disabled={hasPendingRequest || !phone}
+                      loading={submitting}
+                      onConfirm={() => setShowTopupConfirmation(true)}
+                    />
                   </div>
                 </div>
               )}

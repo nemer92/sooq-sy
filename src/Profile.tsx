@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "./lib/supabase";
+import SwipeToConfirm from "./components/SwipeToConfirm";
 import {
   UserRound,
   Phone,
@@ -24,7 +25,6 @@ import {
   Eye,
   EyeOff,
   XCircle,
-  RefreshCw,
   Users,
   UserCheck,
   Truck,
@@ -1046,21 +1046,15 @@ export default function Profile() {
                 أرسل طلب الانضمام، وبعد مراجعة الإدارة والموافقة ستتمكن من إدارة
                 مركبتك ومناطق التغطية وطلبات التوصيل من صفحة حساب المندوب.
               </p>
-              <button
-                type="button"
-                onClick={submitDriverApplication}
-                disabled={submittingDriverApplication}
-                className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-amber-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-amber-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {submittingDriverApplication ? (
-                  <LoaderCircle size={15} className="animate-spin" />
-                ) : (
-                  <Truck size={15} />
-                )}
-                {submittingDriverApplication
-                  ? "جارٍ إرسال الطلب..."
-                  : "إرسال طلب الانضمام"}
-              </button>
+              <SwipeToConfirm
+                color="amber"
+                height={46}
+                label="اسحب للتأكيد"
+                confirmedLabel="تم التأكيد"
+                loadingLabel="جارٍ إرسال الطلب..."
+                loading={submittingDriverApplication}
+                onConfirm={() => void submitDriverApplication()}
+              />
             </div>
           </section>
         )}
@@ -1488,30 +1482,23 @@ export default function Profile() {
                   </p>
                 )}
 
-                <button
-                  type="button"
-                  onClick={submitVerificationRequest}
-                  disabled={submittingVerification || !canRenewVerification}
-                  className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {submittingVerification ? (
-                    <LoaderCircle className="animate-spin" size={14} />
-                  ) : activeVerification ||
-                    latestVerification?.status === "approved" ? (
-                    <RefreshCw size={14} />
-                  ) : (
-                    <ShieldCheck size={14} />
-                  )}
-
-                  {submittingVerification
-                    ? "جارٍ إرسال الطلب..."
-                    : activeVerification && verificationDaysRemaining > 30
+                <SwipeToConfirm
+                  color="blue"
+                  height={46}
+                  label={
+                    activeVerification && verificationDaysRemaining > 30
                       ? "التجديد غير متاح حالياً"
                       : activeVerification ||
                           latestVerification?.status === "approved"
-                        ? "طلب تجديد التوثيق"
-                        : "إرسال طلب التوثيق"}
-                </button>
+                        ? "اسحب للتجديد"
+                        : "اسحب للتأكيد"
+                  }
+                  confirmedLabel="تم التأكيد"
+                  loadingLabel="جارٍ إرسال الطلب..."
+                  disabled={!canRenewVerification}
+                  loading={submittingVerification}
+                  onConfirm={() => void submitVerificationRequest()}
+                />
               </div>
             )}
 

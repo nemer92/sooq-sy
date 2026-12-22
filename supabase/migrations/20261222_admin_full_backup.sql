@@ -1,0 +1,4 @@
+-- دالة admin_full_backup(): تُرجع نسخة منطقية كاملة (هيكل public + كل السجلات) كـ JSON.
+-- مقتصرة على الأدمن (public.is_admin()). تم تطبيقها مباشرة على قاعدة البيانات؛ هذا الملف للتوثيق فقط.
+-- الاستدعاء من لوحة الإدارة: supabase.rpc("admin_full_backup")
+-- لا تشمل: auth.users، ملفات Storage، sequences.

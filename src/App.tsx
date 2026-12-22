@@ -332,6 +332,9 @@ const [shamCashQrUploading, setShamCashQrUploading] = useState(false);
 
   const [settingsLoading, setSettingsLoading] = useState(false);
   const [settingsSaving, setSettingsSaving] = useState(false);
+  const [backupLoading, setBackupLoading] = useState(false);
+  const [backupMessage, setBackupMessage] = useState("");
+  const [backupError, setBackupError] = useState("");
   const [settingsError, setSettingsError] = useState("");
   const [settingsSuccess, setSettingsSuccess] = useState("");
 
@@ -815,6 +818,54 @@ async function handleLogin(
     setSubmitting(false);
   }
 }
+
+  // تنزيل نسخة احتياطية كاملة من قاعدة البيانات
+  async function handleDownloadBackup() {
+    if (backupLoading) return;
+
+    setBackupLoading(true);
+    setBackupMessage("");
+    setBackupError("");
+
+    try {
+      const { data, error } = await supabase.rpc("admin_full_backup");
+
+      if (error || !data) {
+        throw error ?? new Error("empty backup");
+      }
+
+      const json = JSON.stringify(data, null, 2);
+      const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+      const stamp = new Date()
+        .toISOString()
+        .slice(0, 19)
+        .replace("T", "_")
+        .replace(/:/g, "-");
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `sooq-sy-backup-${stamp}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+      const meta = (data as { meta?: { tables?: number; total_rows?: number } })
+        .meta;
+
+      setBackupMessage(
+        `تم تنزيل النسخة الاحتياطية (${meta?.tables ?? 0} جدول، ${meta?.total_rows ?? 0} سجل).`
+      );
+    } catch (err) {
+      console.error("Backup error:", err);
+      setBackupError(
+        "تعذر إنشاء النسخة الاحتياطية. تأكد من أنك مسجل كأدمن وحاول مرة أخرى."
+      );
+    } finally {
+      setBackupLoading(false);
+    }
+  }
 
   // تسجيل الخروج
   async function handleLogout() {
@@ -8110,6 +8161,32 @@ onClick={() => {
   <div className="admin-settings-section">
   <div className="admin-section">
     <h2>إعدادات الموقع</h2>
+
+<div className="category-card">
+  <h3>النسخ الاحتياطي</h3>
+
+  <p className="mt-2 text-sm text-slate-600">
+    تنزيل نسخة كاملة من قاعدة البيانات (هيكل الجداول وكل السجلات) كملف JSON.
+    تحتوي بيانات شخصية، فاحفظ الملف في مكان آمن. لا تشمل صور التخزين.
+  </p>
+
+  <button
+    type="button"
+    onClick={handleDownloadBackup}
+    disabled={backupLoading}
+    className="mt-4 bg-emerald-600 text-white px-6 py-3 rounded-lg disabled:opacity-50"
+  >
+    {backupLoading ? "جارٍ إنشاء النسخة..." : "تنزيل نسخة احتياطية كاملة"}
+  </button>
+
+  {backupMessage && (
+    <p className="mt-3 text-sm font-semibold text-emerald-700">{backupMessage}</p>
+  )}
+
+  {backupError && (
+    <p className="mt-3 text-sm font-semibold text-red-600">{backupError}</p>
+  )}
+</div>
 
 <div className="category-card">
   <h3>المعلومات العامة</h3>

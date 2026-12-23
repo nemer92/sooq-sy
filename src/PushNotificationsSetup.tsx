@@ -4,6 +4,7 @@ import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
 import { PushNotifications } from "@capacitor/push-notifications";
 import { supabase } from "./lib/supabase";
 import { useNavigate } from "react-router-dom";
+import { startWebPushSync } from "./webPush";
 
 export default function PushNotificationsSetup() {
   const userIdRef = useRef<string | null>(null);
@@ -13,8 +14,8 @@ export default function PushNotificationsSetup() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // الإشعارات مخصصة لتطبيق Android فقط
-    if (Capacitor.getPlatform() !== "android") return;
+    // تطبيق Android: إشعارات Firebase الأصلية. غير ذلك (ويب/آيفون PWA): إشعارات الويب
+    if (Capacitor.getPlatform() !== "android") return startWebPushSync();
 
     let active = true;
     let listenerHandles: PluginListenerHandle[] = [];

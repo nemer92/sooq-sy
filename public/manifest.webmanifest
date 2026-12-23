@@ -1,11 +1,10 @@
-
 {
   "name": "Sooq.Sy",
   "short_name": "Sooq.Sy",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#FAF9F5",
+  "theme_color": "#0F5B4A",
   "icons": [
     {
       "src": "/logo.png",
@@ -13,5 +12,9 @@
       "sizes": "1024x1024",
       "purpose": "any"
     }
-  ]
+  ],
+  "id": "/",
+  "lang": "ar",
+  "dir": "rtl",
+  "scope": "/"
 }

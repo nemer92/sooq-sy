@@ -137,7 +137,26 @@ async function sendToDevice(
   title: string,
   body: string,
   data: Record<string, string>,
+  platform = "android",
 ): Promise<{ sent: boolean; unregister: boolean }> {
+  // الويب/آيفون PWA: رسالة data فقط، وعرض الإشعار يتم داخل service worker
+  const message = platform === "web"
+    ? {
+      token,
+      data: { ...data, title, body },
+      webpush: {
+        headers: { Urgency: "high", TTL: "86400" },
+      },
+    }
+    : {
+      token,
+      notification: { title, body },
+      data,
+      android: {
+        priority: "HIGH",
+      },
+    };
+
   const response = await fetch(
     `https://fcm.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/messages:send`,
     {
@@ -146,16 +165,7 @@ async function sendToDevice(
         Authorization: `Bearer ${accessToken}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        message: {
-          token,
-          notification: { title, body },
-          data,
-          android: {
-            priority: "HIGH",
-          },
-        },
-      }),
+      body: JSON.stringify({ message }),
     },
   );
 
@@ -401,13 +411,14 @@ if (secretsMatch !== true) {
     const accessToken = await getFirebaseAccessToken(serviceAccount);
 
     const results = await Promise.all(
-      devices.map(async (device: { id: string; token: string }) => {
+      devices.map(async (device: { id: string; token: string; platform?: string }) => {
         const result = await sendToDevice(
           device.token,
           accessToken,
           title,
           body,
           data,
+          device.platform === "web" ? "web" : "android",
         );
 
         if (result.unregister) {

@@ -24,6 +24,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
+import WebPushCard from "./components/WebPushCard";
 import {
   checkForLiveUpdate,
   getLiveUpdateState,
@@ -504,6 +505,9 @@ export default function Account() {
               })()}
             </section>
           )}
+
+          {/* إشعارات الويب / الآيفون */}
+          {loggedIn && !Capacitor.isNativePlatform() && <WebPushCard />}
 
           {/* العودة إلى السوق */}
           <button

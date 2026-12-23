@@ -1117,6 +1117,23 @@ setFeaturedAdsLoading(false);
 
 useEffect(() => {
   const slideCount = featuredAds.length;
+  if (slideCount < 2) return;
+  if (activeHeroSlide !== -1 && activeHeroSlide !== slideCount) return;
+
+  const fallback = window.setTimeout(() => {
+    setIsHeroResetting(true);
+    setActiveHeroSlide(activeHeroSlide === -1 ? slideCount - 1 : 0);
+
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => setIsHeroResetting(false));
+    });
+  }, 700);
+
+  return () => window.clearTimeout(fallback);
+}, [activeHeroSlide, featuredAds.length]);
+
+useEffect(() => {
+  const slideCount = featuredAds.length;
   if (slideCount < 2 || isHeroPaused || isHeroDragging) return;
 
   const timer = window.setInterval(() => {
@@ -2236,7 +2253,7 @@ const matchesCondition = selectedConditions.includes(
 
             if (Math.abs(deltaX) >= threshold && featuredAds.length > 1) {
               setActiveHeroSlide((current) =>
-                Math.max(0, Math.min(featuredAds.length - 1, current + (deltaX < 0 ? 1 : -1)))
+                Math.max(-1, Math.min(featuredAds.length, current + (deltaX < 0 ? 1 : -1)))
               );
             }
 
@@ -2273,7 +2290,7 @@ const matchesCondition = selectedConditions.includes(
                 dir="ltr"
                 className="flex h-full w-full flex-row"
                 style={{
-                  transform: `translate3d(calc(-${activeHeroSlide * 100}% + ${heroDragX}px), 0, 0)`,
+                  transform: `translate3d(calc(-${(activeHeroSlide + (featuredAds.length > 1 ? 1 : 0)) * 100}% + ${heroDragX}px), 0, 0)`,
                   transition: isHeroDragging || isHeroResetting
                     ? "none"
                     : "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)",
@@ -2284,9 +2301,14 @@ const matchesCondition = selectedConditions.includes(
                     event.propertyName !== "transform"
                   ) return;
 
-                  if (activeHeroSlide === featuredAds.length) {
+                  const lastIndex = featuredAds.length - 1;
+
+                  if (
+                    activeHeroSlide === featuredAds.length ||
+                    activeHeroSlide === -1
+                  ) {
                     setIsHeroResetting(true);
-                    setActiveHeroSlide(0);
+                    setActiveHeroSlide(activeHeroSlide === -1 ? lastIndex : 0);
 
                     window.requestAnimationFrame(() => {
                       window.requestAnimationFrame(() => {
@@ -2296,7 +2318,10 @@ const matchesCondition = selectedConditions.includes(
                   }
                 }}
               >
-                {[...featuredAds, ...(featuredAds.length > 1 ? [featuredAds[0]] : [])].map((ad, index) => (
+                {(featuredAds.length > 1
+                  ? [featuredAds[featuredAds.length - 1], ...featuredAds, featuredAds[0]]
+                  : featuredAds
+                ).map((ad, index) => (
                   <button
                     key={`${ad.id}-${index}`}
                     type="button"
@@ -2361,8 +2386,7 @@ const matchesCondition = selectedConditions.includes(
                     type="button"
                     aria-label="Previous advertisement"
                     onPointerDown={(event) => event.stopPropagation()}
-                    onClick={() => setActiveHeroSlide((current) => Math.max(0, current - 1))}
-                    disabled={activeHeroSlide === 0}
+                    onClick={() => setActiveHeroSlide((current) => Math.max(-1, current - 1))}
                     className="absolute left-3 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/20 text-2xl text-white/80 opacity-60 shadow-lg backdrop-blur-sm transition-all duration-300 hover:bg-black/40 hover:opacity-100 disabled:pointer-events-none disabled:opacity-0 sm:left-5 sm:h-10 sm:w-10"
                   >
                     ‹
@@ -2372,8 +2396,7 @@ const matchesCondition = selectedConditions.includes(
                     type="button"
                     aria-label="Next advertisement"
                     onPointerDown={(event) => event.stopPropagation()}
-                    onClick={() => setActiveHeroSlide((current) => Math.min(featuredAds.length - 1, current + 1))}
-                    disabled={activeHeroSlide === featuredAds.length - 1}
+                    onClick={() => setActiveHeroSlide((current) => Math.min(featuredAds.length, current + 1))}
                     className="absolute right-3 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/20 text-2xl text-white/80 opacity-60 shadow-lg backdrop-blur-sm transition-all duration-300 hover:bg-black/40 hover:opacity-100 disabled:pointer-events-none disabled:opacity-0 sm:right-5 sm:h-10 sm:w-10"
                   >
                     ›

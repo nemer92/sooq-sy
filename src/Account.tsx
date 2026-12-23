@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "./lib/supabase";
 import {
@@ -24,7 +24,11 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
-import { checkForLiveUpdate, getLiveUpdateState } from "./lib/liveUpdate";
+import {
+  checkForLiveUpdate,
+  getLiveUpdateState,
+  subscribeLiveUpdate,
+} from "./lib/liveUpdate";
 
 const itemClass =
   "group flex w-full items-center gap-3.5 rounded-2xl border border-slate-100/90 bg-white p-3.5 text-right shadow-[0_2px_10px_rgba(15,23,42,0.025)] transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md active:scale-[0.99]";
@@ -37,6 +41,11 @@ export default function Account() {
   const [displayName, setDisplayName] = useState("");
   const [updateMessage, setUpdateMessage] = useState("");
   const [updating, setUpdating] = useState(false);
+  const liveUpdate = useSyncExternalStore(
+    subscribeLiveUpdate,
+    getLiveUpdateState,
+    getLiveUpdateState
+  );
   const [showProgramInfo, setShowProgramInfo] = useState(false);
 
   useEffect(() => {
@@ -419,13 +428,80 @@ export default function Account() {
                 </button>
               </div>
 
-              {updateMessage && (
-                <div className="border-t border-blue-50 bg-blue-50/60 px-4 py-3">
-                  <p className="text-xs leading-6 text-blue-800">
-                    {updateMessage}
-                  </p>
-                </div>
-              )}
+              {(() => {
+                const busy =
+                  liveUpdate.status === "checking" ||
+                  liveUpdate.status === "downloading" ||
+                  liveUpdate.status === "applying";
+                const showBar =
+                  updating &&
+                  (busy || liveUpdate.status === "upToDate");
+                const message = updating
+                  ? liveUpdate.message || updateMessage
+                  : updateMessage;
+
+                if (!message && !showBar) return null;
+
+                const indeterminate = liveUpdate.status === "checking";
+                const percent = Math.min(
+                  100,
+                  Math.max(0, Math.round(liveUpdate.progress))
+                );
+                const isError = !updating && liveUpdate.status === "error";
+
+                return (
+                  <div className="border-t border-brand-border bg-brand-light/50 px-4 py-3">
+                    {message && (
+                      <p
+                        className={`text-xs leading-6 ${
+                          isError ? "text-red-700" : "text-brand-dark"
+                        }`}
+                      >
+                        {message}
+                      </p>
+                    )}
+
+                    {showBar && (
+                      <div className="mt-2">
+                        <div
+                          role="progressbar"
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={indeterminate ? undefined : percent}
+                          className="relative h-2.5 w-full overflow-hidden rounded-full bg-white shadow-inner ring-1 ring-brand-border"
+                        >
+                          {indeterminate ? (
+                            <div className="absolute inset-y-0 w-1/3 animate-[updateBarSlide_1.2s_ease-in-out_infinite] rounded-full bg-brand" />
+                          ) : (
+                            <div
+                              className="h-full rounded-full bg-gradient-to-l from-brand-gold to-brand transition-[width] duration-300 ease-out"
+                              style={{ width: `${percent}%` }}
+                            />
+                          )}
+                        </div>
+
+                        {!indeterminate && (
+                          <div className="mt-1 flex items-center justify-between text-[11px] font-bold text-brand-dark">
+                            <span>
+                              {liveUpdate.status === "applying"
+                                ? "جارٍ التطبيق..."
+                                : "جارٍ التحميل..."}
+                            </span>
+                            <span dir="ltr">{percent}%</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <style>{`
+                      @keyframes updateBarSlide {
+                        0% { right: -35%; }
+                        100% { right: 102%; }
+                      }
+                    `}</style>
+                  </div>
+                );
+              })()}
             </section>
           )}
 

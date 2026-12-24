@@ -105,7 +105,11 @@ async function getMessagingToken(): Promise<string> {
         dir: "rtl",
         lang: "ar",
         tag: data.user_notification_id || data.message_id || data.type,
-        data: { link: data.link || "", type: data.type || "" },
+        data: {
+          link: data.link || "",
+          type: data.type || "",
+          conversation_id: data.conversation_id || "",
+        },
       });
     });
   }

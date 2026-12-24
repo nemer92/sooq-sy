@@ -5,6 +5,10 @@ import { PushNotifications } from "@capacitor/push-notifications";
 import { supabase } from "./lib/supabase";
 import { useNavigate } from "react-router-dom";
 import { startWebPushSync } from "./webPush";
+import {
+  resolveNotificationPath,
+  takePendingNotificationData,
+} from "./notificationLinks";
 
 export default function PushNotificationsSetup() {
   const userIdRef = useRef<string | null>(null);
@@ -12,6 +16,41 @@ export default function PushNotificationsSetup() {
   const registeredForUserRef = useRef<string | null>(null);
   const registeringRef = useRef(false);
   const navigate = useNavigate();
+
+  // الويب / الآيفون: فتح الصفحة المناسبة عند النقر على الإشعار
+  useEffect(() => {
+    if (Capacitor.isNativePlatform()) return;
+
+    let active = true;
+
+    const openFrom = async (fallback?: Record<string, unknown> | null) => {
+      const pending = await takePendingNotificationData();
+      const path = resolveNotificationPath(pending ?? fallback ?? null);
+
+      if (active && path) navigate(path);
+    };
+
+    void openFrom();
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void openFrom();
+    };
+
+    const onMessage = (event: MessageEvent) => {
+      if (event.data?.type === "sooq-open-link") {
+        void openFrom(event.data.data);
+      }
+    };
+
+    document.addEventListener("visibilitychange", onVisible);
+    navigator.serviceWorker?.addEventListener("message", onMessage);
+
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", onVisible);
+      navigator.serviceWorker?.removeEventListener("message", onMessage);
+    };
+  }, [navigate]);
 
   useEffect(() => {
     // تطبيق Android: إشعارات Firebase الأصلية. غير ذلك (ويب/آيفون PWA): إشعارات الويب
@@ -100,32 +139,9 @@ const actionListener = await PushNotifications.addListener(
   (action) => {
     console.log("Push notification opened:", action);
 
-    const link = action.notification.data?.link;
+    const path = resolveNotificationPath(action.notification.data);
 
-    if (!link) return;
-
-    try {
-      const url = new URL(link, window.location.origin);
-
-      const isTrustedHost =
-        url.origin === window.location.origin ||
-        (url.protocol === "https:" &&
-          ["sooq-sy.pages.dev", "nemer92.github.io"].includes(url.hostname));
-
-      if (!isTrustedHost) return;
-
-      const match = url.pathname.match(
-        /\/ad\/([^/]+)\/?$/
-      );
-
-      if (!match) return;
-
-      const adId = match[1];
-
-      navigate(`/ad/${encodeURIComponent(adId)}`);
-    } catch (error) {
-      console.error("Invalid notification link:", error);
-    }
+    if (path) navigate(path);
   }
 );
 

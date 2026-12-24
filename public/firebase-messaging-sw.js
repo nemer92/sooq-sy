@@ -25,49 +25,52 @@ messaging.onBackgroundMessage((payload) => {
     dir: "rtl",
     lang: "ar",
     tag: data.user_notification_id || data.message_id || data.type || undefined,
-    data: { link: data.link || "", type: data.type || "" },
+    data: {
+      link: data.link || "",
+      type: data.type || "",
+      conversation_id: data.conversation_id || "",
+    },
   });
 });
+
+const PENDING_CACHE = "sooq-pending-link";
+
+// نحفظ وجهة الإشعار ليقرأها التطبيق عند فتحه (على iOS لا يفتح openWindow الصفحة المطلوبة)
+async function savePending(data) {
+  try {
+    const cache = await caches.open(PENDING_CACHE);
+
+    await cache.put(
+      "/__pending-link",
+      new Response(JSON.stringify({ data, at: Date.now() }))
+    );
+  } catch (_) {
+    // نتجاهل أخطاء التخزين
+  }
+}
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
-  // نفتح روابط الإعلانات فقط من نفس الموقع، وغير ذلك الصفحة الرئيسية
-  let target = "/";
+  const data = event.notification.data || {};
 
-  try {
-    const link = event.notification.data && event.notification.data.link;
-
-    if (link) {
-      const url = new URL(link, self.location.origin);
-
-      if (url.origin === self.location.origin && /^\/ad\/[^/]+\/?$/.test(url.pathname)) {
-        target = url.pathname;
-      }
-    }
-  } catch (_) {
-    target = "/";
-  }
-
-  // نستخدم مساراً نسبياً (وليس رابطاً كاملاً): على iOS الرابط الكامل قد يُفتح في Safari
-  // بجلسة منفصلة عن التطبيق المثبّت فيطلب تسجيل الدخول.
   event.waitUntil(
-    self.clients
-      .matchAll({ type: "window", includeUncontrolled: true })
-      .then((clientList) => {
-        for (const client of clientList) {
-          if ("focus" in client) {
-            return client.focus().then((focused) => {
-              if (focused && "navigate" in focused && target !== "/") {
-                return focused.navigate(target).catch(() => undefined);
-              }
+    (async () => {
+      await savePending(data);
 
-              return undefined;
-            });
-          }
+      const clientList = await self.clients.matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      });
+
+      for (const client of clientList) {
+        if ("focus" in client) {
+          client.postMessage({ type: "sooq-open-link", data });
+          return client.focus();
         }
+      }
 
-        return self.clients.openWindow(target);
-      })
+      return self.clients.openWindow("/");
+    })()
   );
 });

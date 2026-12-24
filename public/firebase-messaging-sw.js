@@ -49,29 +49,25 @@ self.addEventListener("notificationclick", (event) => {
     target = "/";
   }
 
-  const targetUrl = new URL(target, self.location.origin).href;
-
-  // iOS: التبويب المفتوح في Safari له جلسة منفصلة عن التطبيق المثبّت (فيطلب تسجيل الدخول)،
-  // لذلك نفتح دائماً نافذة التطبيق نفسه بدل التركيز على أي تبويب موجود.
-  const isIos = /iPhone|iPad|iPod/i.test(self.navigator.userAgent || "");
-
-  if (isIos) {
-    event.waitUntil(self.clients.openWindow(targetUrl));
-    return;
-  }
-
+  // نستخدم مساراً نسبياً (وليس رابطاً كاملاً): على iOS الرابط الكامل قد يُفتح في Safari
+  // بجلسة منفصلة عن التطبيق المثبّت فيطلب تسجيل الدخول.
   event.waitUntil(
     self.clients
       .matchAll({ type: "window", includeUncontrolled: true })
       .then((clientList) => {
         for (const client of clientList) {
           if ("focus" in client) {
-            if ("navigate" in client) client.navigate(targetUrl);
-            return client.focus();
+            return client.focus().then((focused) => {
+              if (focused && "navigate" in focused && target !== "/") {
+                return focused.navigate(target).catch(() => undefined);
+              }
+
+              return undefined;
+            });
           }
         }
 
-        return self.clients.openWindow(targetUrl);
+        return self.clients.openWindow(target);
       })
   );
 });

@@ -30,6 +30,7 @@ import EditAd from "./EditAd.tsx";
 import Messages from "./Messages.tsx";
 import Favorites from "./Favorites.tsx";
 import Profile from "./Profile";
+import Settings from "./Settings";
 import WalletPage from "./Wallet.tsx";
 import AdminConversation from "./AdminConversation";
 import PushNotificationsSetup from "./PushNotificationsSetup";
@@ -826,6 +827,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/my-ads" element={<MyAds />} />
           <Route path="/favorites" element={<Favorites />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/settings" element={<Settings />} />
           <Route path="/account" element={<Account />} />
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/app-guide" element={<AppGuidePage />} />

@@ -22,9 +22,9 @@ import {
   MessageCircle,
   Sparkles,
   ShieldCheck,
+  Settings,
 } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
-import WebPushCard from "./components/WebPushCard";
 import {
   checkForLiveUpdate,
   getLiveUpdateState,
@@ -197,6 +197,13 @@ export default function Account() {
       icon: UserRound,
       color: "bg-emerald-50 text-emerald-700",
       action: () => navigate("/profile"),
+    },
+    {
+      label: "الإعدادات",
+      note: "الإشعارات وكلمة المرور وأمان الحساب",
+      icon: Settings,
+      color: "bg-slate-100 text-slate-700",
+      action: () => (loggedIn ? navigate("/settings") : navigate("/auth")),
     },
     {
       label: "المحفظة",
@@ -505,9 +512,6 @@ export default function Account() {
               })()}
             </section>
           )}
-
-          {/* إشعارات الويب / الآيفون */}
-          {loggedIn && !Capacitor.isNativePlatform() && <WebPushCard />}
 
           {/* العودة إلى السوق */}
           <button

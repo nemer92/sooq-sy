@@ -1,0 +1,6 @@
+-- تفضيلات الإشعارات لكل مستخدم + فلترة إرسال Push حسب التفضيلات.
+-- تم تطبيقه على قاعدة البيانات مباشرة؛ هذا الملف للتوثيق فقط.
+--   جدول: public.notification_preferences (push_all_enabled, push_messages_enabled, push_ads_enabled) مع RLS لكل مستخدم.
+--   دالة: public.push_allowed_for(user_id, category) حيث category = messages | ads | system
+--   تعديل: public.send_push_webhook() لا يرسل Push إذا عطّل المستخدم هذا النوع.
+--   إشعار "ads" = إشعار رابطه يبدأ بـ /ad/ أو /my-ads.

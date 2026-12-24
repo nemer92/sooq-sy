@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "./lib/supabase";
+import SwipeToConfirm from "./components/SwipeToConfirm";
 import {
   ArrowRight,
   MapPin,
@@ -589,21 +590,17 @@ export default function FeaturedCampaign() {
               </p>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={submitCampaignRequest}
-              disabled={
-                submitting ||
-                !campaignPoints ||
-                selectedCount === 0 ||
-                !hasEnoughPoints
-              }
-              className="mt-5 flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-l from-emerald-700 to-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md hover:from-emerald-800 hover:to-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
-            >
-              {submitting
-                ? "جارٍ إرسال الطلب..."
-                : `إرسال طلب الحملة — ${campaignPoints ? `${campaignPoints} نقطة` : "اختر المحافظات"}`}
-            </button>
+            <SwipeToConfirm
+              className="mt-5"
+              color="emerald"
+              height={56}
+              label="اسحب لتأكيد الطلب وخصم النقاط"
+              confirmedLabel="تم التأكيد"
+              loadingLabel="جارٍ إرسال الطلب..."
+              disabled={!campaignPoints || selectedCount === 0 || !hasEnoughPoints}
+              loading={submitting}
+              onConfirm={() => void submitCampaignRequest()}
+            />
           )}
         </section>
       </div>

@@ -5,7 +5,6 @@ import SwipeToConfirm from "./components/SwipeToConfirm";
 import {
   UserRound,
   Phone,
-  LockKeyhole,
   Save,
   ArrowRight,
   LoaderCircle,
@@ -57,7 +56,6 @@ export default function Profile() {
   const [loading, setLoading] = useState(true);
   const [savingName, setSavingName] = useState(false);
   const [savingPhone, setSavingPhone] = useState(false);
-  const [savingPassword, setSavingPassword] = useState(false);
   const [savingLocation, setSavingLocation] = useState(false);
   const [savingProfileDetails, setSavingProfileDetails] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
@@ -69,8 +67,6 @@ export default function Profile() {
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
 
   const [avatarUrl, setAvatarUrl] = useState("");
   const [lastSeenAt, setLastSeenAt] = useState<string | null>(null);
@@ -696,43 +692,6 @@ export default function Profile() {
       );
     } finally {
       setSavingPhone(false);
-    }
-  }
-
-  async function savePassword() {
-    setError("");
-    setMessage("");
-
-    if (newPassword.length < 6) {
-      setError("كلمة المرور يجب أن تتكون من 6 أحرف على الأقل.");
-      return;
-    }
-
-    if (newPassword !== confirmPassword) {
-      setError("كلمتا المرور غير متطابقتين.");
-      return;
-    }
-
-    setSavingPassword(true);
-
-    try {
-      const { error } = await supabase.auth.updateUser({
-        password: newPassword,
-      });
-
-      if (error) throw error;
-
-      setNewPassword("");
-      setConfirmPassword("");
-      setMessage("تم تغيير كلمة المرور بنجاح.");
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "تعذر تغيير كلمة المرور."
-      );
-    } finally {
-      setSavingPassword(false);
     }
   }
 
@@ -1662,57 +1621,6 @@ export default function Profile() {
           >
             <Save size={14} />
             {savingPhone ? "جارٍ التحديث..." : "تحديث رقم الموبايل"}
-          </button>
-        </section>
-
-        {/* تغيير كلمة المرور */}
-        <section className={sectionClass}>
-          <div className="mb-3 flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
-              <LockKeyhole size={17} />
-            </div>
-            <div>
-              <h2 className="text-sm font-black text-slate-800">
-                تغيير كلمة المرور
-              </h2>
-              <p className="mt-0.5 text-[10px] text-slate-400">
-                حافظ على أمان حسابك
-              </p>
-            </div>
-          </div>
-
-          <label className="mb-1.5 block text-xs font-bold text-slate-600">
-            كلمة المرور الجديدة
-          </label>
-          <input
-            type="password"
-            minLength={6}
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            className={`${inputClass} mb-3`}
-            placeholder="أدخل كلمة المرور الجديدة"
-          />
-
-          <label className="mb-1.5 block text-xs font-bold text-slate-600">
-            تأكيد كلمة المرور
-          </label>
-          <input
-            type="password"
-            minLength={6}
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            className={inputClass}
-            placeholder="أعد إدخال كلمة المرور"
-          />
-
-          <button
-            type="button"
-            onClick={savePassword}
-            disabled={savingPassword}
-            className={`${buttonClass} mt-3`}
-          >
-            <LockKeyhole size={14} />
-            {savingPassword ? "جارٍ التحديث..." : "تغيير كلمة المرور"}
           </button>
         </section>
 

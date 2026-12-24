@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "./lib/supabase";
+import SwipeToConfirm from "./components/SwipeToConfirm";
 import {
   ArrowRight,
   Check,
@@ -810,34 +811,22 @@ export default function Subscriptions() {
                   </div>
                 )}
 
-                <button
-                  type="button"
-                  onClick={submitSubscriptionRequest}
+                <SwipeToConfirm
+                  className="mt-4"
+                  color="emerald"
+                  height={56}
+                  label="اسحب لتأكيد الاشتراك وخصم النقاط"
+                  confirmedLabel="تم التأكيد"
+                  loadingLabel="جارٍ إرسال الطلب..."
                   disabled={
                     !selectedPackage ||
-                    submitting ||
                     !subscriptionsEnabled ||
                     pointsBalance <
-                      (selectedPackage
-                        ? pointsFor(selectedPackage.price)
-                        : 0)
+                      (selectedPackage ? pointsFor(selectedPackage.price) : 0)
                   }
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-emerald-700 to-emerald-600 px-4 py-4 text-sm font-black text-white shadow-md shadow-emerald-100 transition hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  {submitting ? (
-                    <>
-                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                      جارٍ إرسال الطلب...
-                    </>
-                  ) : (
-                    <>
-                      <CheckCircle2 size={18} />
-                      {!selectedPackage
-                        ? "اختر باقة أولاً"
-                        : "تأكيد الاشتراك وخصم النقاط"}
-                    </>
-                  )}
-                </button>
+                  loading={submitting}
+                  onConfirm={() => void submitSubscriptionRequest()}
+                />
 
                 {!subscriptionsEnabled && (
                   <p className="mt-3 text-center text-[11px] font-bold text-amber-700">

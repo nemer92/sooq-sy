@@ -51,6 +51,15 @@ self.addEventListener("notificationclick", (event) => {
 
   const targetUrl = new URL(target, self.location.origin).href;
 
+  // iOS: التبويب المفتوح في Safari له جلسة منفصلة عن التطبيق المثبّت (فيطلب تسجيل الدخول)،
+  // لذلك نفتح دائماً نافذة التطبيق نفسه بدل التركيز على أي تبويب موجود.
+  const isIos = /iPhone|iPad|iPod/i.test(self.navigator.userAgent || "");
+
+  if (isIos) {
+    event.waitUntil(self.clients.openWindow(targetUrl));
+    return;
+  }
+
   event.waitUntil(
     self.clients
       .matchAll({ type: "window", includeUncontrolled: true })

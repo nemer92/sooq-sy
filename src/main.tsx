@@ -21,6 +21,10 @@ import {
 
 import Auth from "./Auth.tsx";
 import "./index.css";
+import "./dark.css";
+import { initTheme } from "./lib/theme";
+
+initTheme();
 import App from "./App.tsx";
 import Home from "./Home.tsx";
 import AdDetails from "./AdDetails.tsx";

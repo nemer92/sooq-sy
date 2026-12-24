@@ -13,12 +13,17 @@ import {
   LockKeyhole,
   Megaphone,
   MessageCircle,
+  Monitor,
+  Moon,
+  Palette,
   Settings as SettingsIcon,
   Share,
   ShieldCheck,
   Smartphone,
+  Sun,
 } from "lucide-react";
 import { supabase } from "./lib/supabase";
+import { getThemeMode, setThemeMode, type ThemeMode } from "./lib/theme";
 import {
   enableWebPush,
   getWebPushStatus,
@@ -275,6 +280,7 @@ function DeviceNotifications() {
 export default function Settings() {
   const navigate = useNavigate();
 
+  const [theme, setTheme] = useState<ThemeMode>(() => getThemeMode());
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
@@ -404,7 +410,7 @@ export default function Settings() {
                 الإعدادات
               </h1>
               <p className="mt-0.5 text-[11px] text-white/75">
-                الإشعارات وأمان الحساب
+                المظهر والإشعارات وأمان الحساب
               </p>
             </div>
           </div>
@@ -416,6 +422,57 @@ export default function Settings() {
           </div>
         ) : (
           <>
+            {/* المظهر */}
+            <section className={cardClass}>
+              <SectionTitle
+                icon={<Palette size={19} />}
+                title="المظهر"
+                note="اختر الوضع المريح لعينيك"
+              />
+
+              <div className="grid grid-cols-3 gap-2 px-4 py-4">
+                {(
+                  [
+                    { mode: "light", label: "فاتح", icon: <Sun size={18} /> },
+                    { mode: "dark", label: "ليلي", icon: <Moon size={18} /> },
+                    {
+                      mode: "system",
+                      label: "تلقائي",
+                      icon: <Monitor size={18} />,
+                    },
+                  ] as { mode: ThemeMode; label: string; icon: React.ReactNode }[]
+                ).map((option) => {
+                  const active = theme === option.mode;
+
+                  return (
+                    <button
+                      key={option.mode}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => {
+                        setTheme(option.mode);
+                        setThemeMode(option.mode);
+                      }}
+                      className={`flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-xs font-bold transition ${
+                        active
+                          ? "border-brand bg-brand text-white shadow-sm"
+                          : "border-slate-200 bg-slate-50 text-slate-600 hover:border-brand/40"
+                      }`}
+                    >
+                      <span className={active ? "text-brand-gold" : ""}>
+                        {option.icon}
+                      </span>
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <p className="border-t border-brand-border/70 bg-brand-light/40 px-4 py-3 text-[11px] leading-6 text-slate-500">
+                «تلقائي» يتبع إعداد الوضع الليلي في جهازك.
+              </p>
+            </section>
+
             {/* الإشعارات */}
             <section className={cardClass}>
               <SectionTitle

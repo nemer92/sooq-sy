@@ -1,0 +1,266 @@
+/* =====================================================
+   الوضع الليلي (Dark mode) - يُفعَّل بإضافة class="dark" على <html>
+   يعيد تعريف متغيرات Tailwind بدل تعديل كل مكوّن.
+===================================================== */
+
+html.dark {
+  color-scheme: dark;
+
+  /* الأسطح والخلفيات */
+  --color-white: #161E1B;
+  --color-brand-bg: #0C1210;
+  --color-brand-text: #E2EBE7;
+  --color-brand-muted: #8FA199;
+  --color-brand-border: #26332D;
+  --color-brand-light: #173229;
+  --color-brand-cream: #24261F;
+  --color-brand-sand: #3A3A2B;
+  --color-brand: #1F8F70;
+
+  /* الرمادي (مقلوب) */
+  --color-slate-50: #1B2420;
+  --color-slate-100: #212C27;
+  --color-slate-200: #2B3832;
+  --color-slate-300: #3A4A43;
+  --color-slate-400: #7C8E87;
+  --color-slate-500: #9AABA4;
+  --color-slate-600: #B3C2BC;
+  --color-slate-700: #CAD6D1;
+  --color-slate-800: #E0E9E5;
+  --color-slate-900: #F0F5F2;
+  --color-slate-950: #F8FBF9;
+  --color-gray-50: #1B2420;
+  --color-gray-100: #212C27;
+  --color-gray-200: #2B3832;
+  --color-gray-300: #3A4A43;
+  --color-gray-400: #7C8E87;
+  --color-gray-500: #9AABA4;
+  --color-gray-600: #B3C2BC;
+  --color-gray-700: #CAD6D1;
+  --color-gray-800: #E0E9E5;
+  --color-gray-900: #F0F5F2;
+  --color-gray-950: #F8FBF9;
+  --color-zinc-50: #1B2420;
+  --color-zinc-100: #212C27;
+  --color-zinc-200: #2B3832;
+  --color-zinc-300: #3A4A43;
+  --color-zinc-400: #7C8E87;
+  --color-zinc-500: #9AABA4;
+  --color-zinc-600: #B3C2BC;
+  --color-zinc-700: #CAD6D1;
+  --color-zinc-800: #E0E9E5;
+  --color-zinc-900: #F0F5F2;
+  --color-zinc-950: #F8FBF9;
+  --color-neutral-50: #1B2420;
+  --color-neutral-100: #212C27;
+  --color-neutral-200: #2B3832;
+  --color-neutral-300: #3A4A43;
+  --color-neutral-400: #7C8E87;
+  --color-neutral-500: #9AABA4;
+  --color-neutral-600: #B3C2BC;
+  --color-neutral-700: #CAD6D1;
+  --color-neutral-800: #E0E9E5;
+  --color-neutral-900: #F0F5F2;
+  --color-neutral-950: #F8FBF9;
+
+  /* خلفيات وحدود فاتحة -> درجات داكنة */
+  --color-red-50: #2A1517;
+  --color-red-100: #3A1B1E;
+  --color-red-200: #4D2226;
+  --color-rose-50: #2A1520;
+  --color-rose-100: #3A1A29;
+  --color-rose-200: #4D2134;
+  --color-pink-50: #2A1527;
+  --color-pink-100: #3A1A35;
+  --color-pink-200: #4D2146;
+  --color-fuchsia-50: #27152A;
+  --color-fuchsia-100: #351A3A;
+  --color-fuchsia-200: #47214D;
+  --color-purple-50: #1F1530;
+  --color-purple-100: #2A1A42;
+  --color-purple-200: #37215A;
+  --color-violet-50: #1B1530;
+  --color-violet-100: #261A42;
+  --color-violet-200: #32215A;
+  --color-indigo-50: #141A30;
+  --color-indigo-100: #1A2342;
+  --color-indigo-200: #212D5A;
+  --color-blue-50: #101C2C;
+  --color-blue-100: #14263D;
+  --color-blue-200: #1B3556;
+  --color-sky-50: #0F202B;
+  --color-sky-100: #132B3A;
+  --color-sky-200: #1A3B50;
+  --color-lime-50: #18230F;
+  --color-lime-100: #20311A;
+  --color-lime-200: #2B4423;
+  --color-amber-50: #2A2410;
+  --color-amber-100: #382F12;
+  --color-amber-200: #4D4115;
+  --color-yellow-50: #2A2410;
+  --color-yellow-100: #382F12;
+  --color-yellow-200: #4D4115;
+  --color-orange-50: #2A2410;
+  --color-orange-100: #382F12;
+  --color-orange-200: #4D4115;
+  --color-emerald-50: #13231D;
+  --color-emerald-100: #173229;
+  --color-emerald-200: #1E4237;
+  --color-green-50: #13231D;
+  --color-green-100: #173229;
+  --color-green-200: #1E4237;
+  --color-teal-50: #13231D;
+  --color-teal-100: #173229;
+  --color-teal-200: #1E4237;
+}
+
+html,
+html.dark body,
+html.dark #root {
+  transition: background-color .2s ease, color .2s ease;
+}
+
+html.dark {
+  background: #0C1210 !important;
+  color: #E2EBE7;
+}
+
+html.dark body {
+  background: #0C1210 !important;
+  color: #E2EBE7 !important;
+}
+
+/* نصوص بيضاء تبقى بيضاء (فوق الأزرار والترويسات الملوّنة) */
+html.dark .text-white,
+html.dark .hover\:text-white:hover,
+html.dark .group:hover .group-hover\:text-white,
+html.dark .fill-white,
+html.dark .stroke-white { color: #fff; }
+html.dark .text-white\/90 { color: rgb(255 255 255 / .9); }
+html.dark .text-white\/80 { color: rgb(255 255 255 / .8); }
+html.dark .text-white\/75 { color: rgb(255 255 255 / .75); }
+
+/* نص بلون الهوية الغامق يصبح فاتحاً */
+html.dark .text-brand-dark { color: #CFEBE1; }
+
+/* خلفيات رمادية غامقة كانت للأزرار / الطبقات المعتمة */
+html.dark .bg-slate-700,
+html.dark .bg-slate-800,
+html.dark .bg-slate-900 { background-color: #0A0F0D; }
+html.dark .bg-slate-950\/50,
+html.dark .bg-slate-950\/40,
+html.dark .bg-slate-950\/60 { background-color: rgb(0 0 0 / .6); }
+
+/* خلفية الصفحات التي تستخدم bg-brand-bg أو رمادي فاتح */
+html.dark input,
+html.dark select,
+html.dark textarea { color-scheme: dark; }
+
+html.dark ::placeholder { color: #6E8078; opacity: 1; }
+
+html.dark ::selection { background: #FFD60A; color: #0A4438; }
+
+/* لوحة الإدارة: عناصر كانت بيضاء بشكل ثابت */
+html.dark .admin-app-scroll-layout > .sidebar,
+html.dark .admin-app-scroll-layout > .sidebar > .sidebar-footer { background: #161E1B; }
+html.dark .admin-app-scroll-layout > .main > .topbar { background: rgba(22,30,27,.94); }
+html.dark .delivery-application-card { background: #161E1B; }
+html.dark .delivery-application-user-info h3 { color: #E2EBE7; }
+
+/* ألوان النصوص (500-950) لكل عائلة لونية */
+html.dark .text-emerald-500 { color: #52B79A; }
+html.dark .text-emerald-600 { color: #4FC3A1; }
+html.dark .text-emerald-700 { color: #6FD0B1; }
+html.dark .text-emerald-800 { color: #8FDDC3; }
+html.dark .text-emerald-900 { color: #B5ECDA; }
+html.dark .text-emerald-950 { color: #D3F5E8; }
+html.dark .text-green-500 { color: #52B79A; }
+html.dark .text-green-600 { color: #4FC3A1; }
+html.dark .text-green-700 { color: #6FD0B1; }
+html.dark .text-green-800 { color: #8FDDC3; }
+html.dark .text-green-900 { color: #B5ECDA; }
+html.dark .text-green-950 { color: #D3F5E8; }
+html.dark .text-teal-500 { color: #52B79A; }
+html.dark .text-teal-600 { color: #4FC3A1; }
+html.dark .text-teal-700 { color: #6FD0B1; }
+html.dark .text-teal-800 { color: #8FDDC3; }
+html.dark .text-teal-900 { color: #B5ECDA; }
+html.dark .text-teal-950 { color: #D3F5E8; }
+html.dark .text-amber-500 { color: #FFD60A; }
+html.dark .text-amber-600 { color: #F2C500; }
+html.dark .text-amber-700 { color: #FFD60A; }
+html.dark .text-amber-800 { color: #FFE45C; }
+html.dark .text-amber-900 { color: #FFEF85; }
+html.dark .text-amber-950 { color: #FFF7BF; }
+html.dark .text-yellow-500 { color: #FFD60A; }
+html.dark .text-yellow-600 { color: #F2C500; }
+html.dark .text-yellow-700 { color: #FFD60A; }
+html.dark .text-yellow-800 { color: #FFE45C; }
+html.dark .text-yellow-900 { color: #FFEF85; }
+html.dark .text-yellow-950 { color: #FFF7BF; }
+html.dark .text-orange-500 { color: #FFD60A; }
+html.dark .text-orange-600 { color: #F2C500; }
+html.dark .text-orange-700 { color: #FFD60A; }
+html.dark .text-orange-800 { color: #FFE45C; }
+html.dark .text-orange-900 { color: #FFEF85; }
+html.dark .text-orange-950 { color: #FFF7BF; }
+html.dark .text-red-500 { color: #F87171; }
+html.dark .text-red-600 { color: #F87171; }
+html.dark .text-red-700 { color: #FCA5A5; }
+html.dark .text-red-800 { color: #FECACA; }
+html.dark .text-red-900 { color: #FEE2E2; }
+html.dark .text-red-950 { color: #FEF2F2; }
+html.dark .text-rose-500 { color: #FB7185; }
+html.dark .text-rose-600 { color: #FB7185; }
+html.dark .text-rose-700 { color: #FDA4AF; }
+html.dark .text-rose-800 { color: #FECDD3; }
+html.dark .text-rose-900 { color: #FFE4E6; }
+html.dark .text-rose-950 { color: #FFF1F2; }
+html.dark .text-pink-500 { color: #F472B6; }
+html.dark .text-pink-600 { color: #F472B6; }
+html.dark .text-pink-700 { color: #F9A8D4; }
+html.dark .text-pink-800 { color: #FBCFE8; }
+html.dark .text-pink-900 { color: #FCE7F3; }
+html.dark .text-pink-950 { color: #FDF2F8; }
+html.dark .text-fuchsia-500 { color: #E879F9; }
+html.dark .text-fuchsia-600 { color: #E879F9; }
+html.dark .text-fuchsia-700 { color: #F0ABFC; }
+html.dark .text-fuchsia-800 { color: #F5D0FE; }
+html.dark .text-fuchsia-900 { color: #FAE8FF; }
+html.dark .text-fuchsia-950 { color: #FDF4FF; }
+html.dark .text-purple-500 { color: #C084FC; }
+html.dark .text-purple-600 { color: #C084FC; }
+html.dark .text-purple-700 { color: #D8B4FE; }
+html.dark .text-purple-800 { color: #E9D5FF; }
+html.dark .text-purple-900 { color: #F3E8FF; }
+html.dark .text-purple-950 { color: #FAF5FF; }
+html.dark .text-violet-500 { color: #A78BFA; }
+html.dark .text-violet-600 { color: #A78BFA; }
+html.dark .text-violet-700 { color: #C4B5FD; }
+html.dark .text-violet-800 { color: #DDD6FE; }
+html.dark .text-violet-900 { color: #EDE9FE; }
+html.dark .text-violet-950 { color: #F5F3FF; }
+html.dark .text-indigo-500 { color: #818CF8; }
+html.dark .text-indigo-600 { color: #818CF8; }
+html.dark .text-indigo-700 { color: #A5B4FC; }
+html.dark .text-indigo-800 { color: #C7D2FE; }
+html.dark .text-indigo-900 { color: #E0E7FF; }
+html.dark .text-indigo-950 { color: #EEF2FF; }
+html.dark .text-blue-500 { color: #60A5FA; }
+html.dark .text-blue-600 { color: #60A5FA; }
+html.dark .text-blue-700 { color: #93C5FD; }
+html.dark .text-blue-800 { color: #BFDBFE; }
+html.dark .text-blue-900 { color: #DBEAFE; }
+html.dark .text-blue-950 { color: #EFF6FF; }
+html.dark .text-sky-500 { color: #38BDF8; }
+html.dark .text-sky-600 { color: #38BDF8; }
+html.dark .text-sky-700 { color: #7DD3FC; }
+html.dark .text-sky-800 { color: #BAE6FD; }
+html.dark .text-sky-900 { color: #E0F2FE; }
+html.dark .text-sky-950 { color: #F0F9FF; }
+html.dark .text-lime-500 { color: #A3E635; }
+html.dark .text-lime-600 { color: #A3E635; }
+html.dark .text-lime-700 { color: #BEF264; }
+html.dark .text-lime-800 { color: #D9F99D; }
+html.dark .text-lime-900 { color: #ECFCCB; }
+html.dark .text-lime-950 { color: #F7FEE7; }

@@ -14,12 +14,76 @@ let scheduled = false;
 const textOriginals = new Map<Text, string>();
 const attrOriginals = new Map<Element, Map<string, string>>();
 
+// نصوص فيها أرقام أو أسماء متغيّرة
+const UNITS = (text: string) =>
+  text.replace(/ من /g, " of ").replace(/بايت/g, "bytes").replace(/غير معروف/g, "unknown");
+
+const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+
+const PATTERNS: [RegExp, (m: RegExpMatchArray) => string][] = [
+  [/^أهلاً (.+)، من هون فيك تدير حسابك وتتابع خدماتك بسهولة\.$/, (m) =>
+    `${m[1] === "بك" ? "Welcome" : `Welcome ${m[1]}`}, from here you can manage your account and follow your services easily.`],
+  [/^([\d,.]+) تصنيف فرعي$/, (m) => `${m[1]} subcategories`],
+  [/^(\d+) طلب$/, (m) => `${m[1]} requests`],
+  [/^(\d+) نجوم$/, (m) => `${m[1]} stars`],
+  [/^(\d+) حركة$/, (m) => `${m[1]} transactions`],
+  [/^آخر ظهور منذ (\d+) دقيقة$/, (m) => `Last seen ${m[1]} minutes ago`],
+  [/^آخر ظهور منذ (\d+) ساعة$/, (m) => `Last seen ${m[1]} hours ago`],
+  [/^آخر ظهور منذ (\d+) يوم$/, (m) => `Last seen ${m[1]} days ago`],
+  [/^آخر ظهور بتاريخ (.+)$/, (m) => `Last seen on ${m[1]}`],
+  [/^المتابعون \((\d+)\)$/, (m) => `Followers (${m[1]})`],
+  [/^أتابع \((\d+)\)$/, (m) => `Following (${m[1]})`],
+  [/^يتابع \((\d+)\)$/, (m) => `Following (${m[1]})`],
+  [/^([\d,.]+) دولار$/, (m) => `${m[1]} USD`],
+  [/^([\d,.]+) ليرة سورية$/, (m) => `${m[1]} SYP`],
+  [/^([\d,.]+) نقطة$/, (m) => `${m[1]} points`],
+  [/^رصيدك غير كافٍ\. تحتاج إلى ([\d,.]+) نقطة، ورصيدك الحالي ([\d,.]+) نقطة\.$/, (m) =>
+    `Your balance isn't enough. You need ${m[1]} points, and your current balance is ${m[2]} points.`],
+  [/^تمييز حتى (\d+) إعلان$/, (m) => `Feature up to ${m[1]} ads`],
+  [/^لديك طلب شحن قيد المراجعة بالفعل\. رقم الطلب: (.+)$/, (m) =>
+    `You already have a top-up request under review. Request number: ${m[1]}`],
+  [/^يمكنك إضافة (\d+) صورة فقط\.$/, (m) => `You can only add ${m[1]} more photo(s).`],
+  [/^إضافة المناطق المحددة \((\d+)\)$/, (m) => `Add selected areas (${m[1]})`],
+  [/^إزالة (.+) من التغطية$/, (m) => `Remove ${EN[m[1]] ?? m[1]} from coverage`],
+  [/^تمت إضافة (\d+) مدينة إلى مناطق التغطية بنجاح\.$/, (m) => `${m[1]} cities were added to the coverage areas successfully.`],
+  [/^صورة (\d+)$/, (m) => `Image ${m[1]}`],
+  [/^(.+?)\s*\|\s*(.+)$/, (m) => {
+    const a = EN[m[1].trim()];
+    const b = EN[m[2].trim()];
+    return a || b ? `${a ?? m[1]} | ${b ?? m[2]}` : "";
+  }],
+  [/^التطبيق محدّث إلى الإصدار (.+)$/, (m) => `The app is updated to version ${m[1]}`],
+  [/^يتوفر الإصدار (.+)، جارٍ تحميله\.\.\.$/, (m) => `Version ${m[1]} is available, downloading...`],
+  [/^جارٍ تحميل الإصدار (\S+)\.\.\. (\d+)%(.*)$/, (m) => `Downloading version ${m[1]}... ${m[2]}%${UNITS(m[3])}`],
+  [/^اكتمل تحميل الإصدار (.+)، جارٍ تطبيقه\.\.\.$/, (m) => `Version ${m[1]} downloaded, applying...`],
+  [/^فشل التحديث أثناء أو بعد التحميل عند (\d+)%$/, (m) => `The update failed during or after download at ${m[1]}%`],
+  [/^تعذر جلب معلومات التحديث\. HTTP (\d+)$/, (m) => `Couldn't fetch the update info. HTTP ${m[1]}`],
+  [/^هل أنت متأكد من (.+)؟$/, (m) => `Are you sure you want to ${lower(EN[m[1]] ?? m[1])}?`],
+];
+
+function translateValue(trimmed: string): string | null {
+  const key = trimmed.replace(/\s+/g, " ");
+  const hit = EN[key];
+  if (hit !== undefined) return hit;
+
+  for (const [pattern, build] of PATTERNS) {
+    const match = key.match(pattern);
+
+    if (match) {
+      const result = build(match);
+      if (result) return result;
+    }
+  }
+
+  return null;
+}
+
 function lookup(raw: string): string | null {
   const trimmed = raw.trim();
   if (!trimmed || !ARABIC.test(trimmed)) return null;
 
-  const hit = EN[trimmed.replace(/\s+/g, " ")];
-  if (hit === undefined) return null;
+  const hit = translateValue(trimmed);
+  if (hit === null) return null;
 
   const start = raw.indexOf(trimmed);
   return raw.slice(0, start) + hit + raw.slice(start + trimmed.length);

@@ -1,4 +1,4 @@
-﻿import {
+import {
   createContext,
   useContext,
   useEffect,
@@ -6,6 +6,8 @@
   useState,
   type ReactNode,
 } from "react";
+
+import { setTranslatorLanguage } from "./translator";
 
 export type Language = "ar" | "en";
 
@@ -208,6 +210,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = language;
     document.documentElement.dir = direction;
     document.body.dir = direction;
+
+    setTranslatorLanguage(language);
   }, [language, direction]);
 
   const value = useMemo(

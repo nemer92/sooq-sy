@@ -2604,7 +2604,7 @@ const matchesCondition = selectedConditions.includes(
     {/* رأس القسم */}
 <div className="relative mb-4 flex items-center sm:mb-6">
   <div className="w-full text-right">
-    <h2 className="border-r-4 border-brand-gold pr-2.5 text-base font-black tracking-tight text-slate-900 sm:text-xl">
+    <h2 className="border-s-4 border-brand-gold ps-2.5 text-base font-black tracking-tight text-slate-900 sm:text-xl">
       تصفح حسب التصنيف
     </h2>
     <p className="mt-1 text-[11px] text-slate-500 sm:text-sm">
@@ -3138,7 +3138,7 @@ const matchesCondition = selectedConditions.includes(
     <div>
       <div className="flex flex-wrap items-center gap-2">
         <span className="featured-star text-xl">⭐</span>
-        <h2 className="border-r-4 border-brand-gold pr-2.5 text-lg font-black text-brand-dark">
+        <h2 className="border-s-4 border-brand-gold ps-2.5 text-lg font-black text-brand-dark">
           إعلانات مميزة
         </h2>
         <span className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-bold text-amber-900">
@@ -3304,7 +3304,7 @@ const matchesCondition = selectedConditions.includes(
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white">
           <StoreIcon size={19} />
         </span>
-        <h2 className="border-r-4 border-brand-gold pr-2.5 text-lg font-black text-brand-dark">
+        <h2 className="border-s-4 border-brand-gold ps-2.5 text-lg font-black text-brand-dark">
           متاجر مميزة
         </h2>
         <span className="rounded-lg border border-emerald-200 bg-white/80 px-2 py-1 text-[11px] font-bold text-emerald-800">
@@ -3410,7 +3410,7 @@ const matchesCondition = selectedConditions.includes(
 >
   <div className="mb-5 flex items-center justify-between gap-3">
     <div>
-      <h2 className="border-r-4 border-brand-gold pr-2.5 text-lg font-black text-brand-dark">
+      <h2 className="border-s-4 border-brand-gold ps-2.5 text-lg font-black text-brand-dark">
         أحدث الإعلانات
       </h2>
       <p className="mt-1 text-xs text-emerald-800 sm:text-sm">
@@ -3537,7 +3537,7 @@ const matchesCondition = selectedConditions.includes(
             transformOrigin: "center",
           }}
         />
-        <h2 className="border-r-4 border-brand-gold pr-2.5 text-lg font-black text-rose-950">
+        <h2 className="border-s-4 border-brand-gold ps-2.5 text-lg font-black text-rose-950">
           أغراض مجانية للتبرع
         </h2>
       </div>
@@ -3628,7 +3628,7 @@ const matchesCondition = selectedConditions.includes(
 {/* بطاقة نشر إعلان */}
 <section className="mt-6 rounded-2xl border border-brand-border bg-white p-5 sm:mt-8 shadow-sm transition-shadow hover:shadow-md md:flex md:items-center md:justify-between md:gap-5 md:p-6">
   <div className="min-w-0">
-    <h2 className="border-r-4 border-brand-gold pr-2.5 text-lg font-extrabold text-brand-dark">
+    <h2 className="border-s-4 border-brand-gold ps-2.5 text-lg font-extrabold text-brand-dark">
       عندك شي حابب تبيعه؟
     </h2>
     <p className="mt-1.5 text-xs leading-6 text-emerald-800 sm:text-sm">
@@ -3661,7 +3661,7 @@ const matchesCondition = selectedConditions.includes(
       </span>
     </div>
 
-    <h2 className="border-r-4 border-brand-gold pr-2.5 text-lg font-extrabold text-brand-dark">
+    <h2 className="border-s-4 border-brand-gold ps-2.5 text-lg font-extrabold text-brand-dark">
       عندك شي حابب تتبرع فيه؟
     </h2>
 

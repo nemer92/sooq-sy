@@ -17,6 +17,7 @@ import {
   Moon,
   Palette,
   Settings as SettingsIcon,
+  Languages,
   Share,
   ShieldCheck,
   Smartphone,
@@ -24,6 +25,7 @@ import {
 } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import { getThemeMode, setThemeMode, type ThemeMode } from "./lib/theme";
+import { useLanguage } from "./lib/language";
 import {
   enableWebPush,
   getWebPushStatus,
@@ -64,10 +66,10 @@ function SectionTitle({
         {icon}
       </span>
       <div className="min-w-0">
-        <h2 className="border-r-4 border-brand-gold pr-2.5 text-sm font-black text-brand-dark">
+        <h2 className="border-s-4 border-brand-gold ps-2.5 text-sm font-black text-brand-dark">
           {title}
         </h2>
-        {note && <p className="mt-1 pr-3.5 text-[11px] text-slate-500">{note}</p>}
+        {note && <p className="mt-1 ps-3.5 text-[11px] text-slate-500">{note}</p>}
       </div>
     </div>
   );
@@ -279,6 +281,7 @@ function DeviceNotifications() {
 
 export default function Settings() {
   const navigate = useNavigate();
+  const { language, direction, setLanguage } = useLanguage();
 
   const [theme, setTheme] = useState<ThemeMode>(() => getThemeMode());
   const [userId, setUserId] = useState<string | null>(null);
@@ -385,7 +388,7 @@ export default function Settings() {
 
   return (
     <main
-      dir="rtl"
+      dir={direction}
       className="min-h-screen bg-brand-bg px-3 pb-28 pt-5 sm:px-5 sm:pt-7"
     >
       <div className="mx-auto max-w-xl space-y-4">
@@ -471,6 +474,46 @@ export default function Settings() {
               <p className="border-t border-brand-border/70 bg-brand-light/40 px-4 py-3 text-[11px] leading-6 text-slate-500">
                 «تلقائي» يتبع إعداد الوضع الليلي في جهازك.
               </p>
+            </section>
+
+            {/* اللغة */}
+            <section className={cardClass}>
+              <SectionTitle
+                icon={<Languages size={19} />}
+                title="اللغة"
+                note="اختر لغة التطبيق"
+              />
+
+              <div className="grid grid-cols-2 gap-2 px-4 py-4">
+                {(
+                  [
+                    { code: "ar", label: "العربية" },
+                    { code: "en", label: "English" },
+                  ] as { code: "ar" | "en"; label: string }[]
+                ).map((option) => {
+                  const active = language === option.code;
+
+                  return (
+                    <button
+                      key={option.code}
+                      type="button"
+                      translate="no"
+                      aria-pressed={active}
+                      onClick={() => setLanguage(option.code)}
+                      className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-bold transition ${
+                        active
+                          ? "border-brand bg-brand text-white shadow-sm"
+                          : "border-slate-200 bg-slate-50 text-slate-600 hover:border-brand/40"
+                      }`}
+                    >
+                      {active && (
+                        <CheckCircle2 size={16} className="text-brand-gold" />
+                      )}
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
             </section>
 
             {/* الإشعارات */}

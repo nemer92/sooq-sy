@@ -1,4 +1,4 @@
-﻿
+
 import {
   StrictMode,
   useEffect,
@@ -22,6 +22,8 @@ import {
 import Auth from "./Auth.tsx";
 import "./index.css";
 import "./dark.css";
+import "./i18n.css";
+import { LanguageProvider } from "./lib/language";
 import { initTheme } from "./lib/theme";
 
 initTheme();
@@ -798,6 +800,7 @@ function AdUploadQueueRunner() {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
+    <LanguageProvider>
     <BrowserRouter
       basename="/"
     >
@@ -860,5 +863,6 @@ createRoot(document.getElementById("root")!).render(
 
       <CustomAlertHost />
     </BrowserRouter>
+    </LanguageProvider>
   </StrictMode>
 );

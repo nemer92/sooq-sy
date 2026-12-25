@@ -1,0 +1,10 @@
+/* اتجاه الصفحة عند اختيار الإنكليزية (LTR) */
+html[dir="ltr"],
+html[dir="ltr"] body,
+html[dir="ltr"] [dir="rtl"] {
+  direction: ltr;
+}
+
+html[dir="ltr"] body {
+  text-align: left;
+}

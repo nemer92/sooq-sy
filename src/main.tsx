@@ -62,7 +62,7 @@ import { processPendingAdUploads } from "./lib/adUploadQueue";
 
 
 // ==========================================
-// ط·آ£ط¸â€ ط¸ث†ط·آ§ط·آ¹ ط¸â€ ط¸ث†ط·آ§ط¸ظ¾ط·آ° Sooq.sy ط·آ§ط¸â€‍ط¸â€¦ط·آ®ط·آµط·آµط·آ©
+// أنواع نوافذ Sooq.sy المخصصة
 // ==========================================
 
 declare global {
@@ -106,7 +106,7 @@ function queueCustomDialog(dialog: DialogRequest) {
   }
 }
 
-// ط·آ§ط·آ³ط·ع¾ط·آ¨ط·آ¯ط·آ§ط¸â€‍ alert ط·آ§ط¸â€‍ط·آ§ط¸ظ¾ط·ع¾ط·آ±ط·آ§ط·آ¶ط¸ظ¹
+// استبدال alert الافتراضي
 window.alert = (message?: any): void => {
   queueCustomDialog({
     id: ++nextDialogId,
@@ -115,7 +115,7 @@ window.alert = (message?: any): void => {
   });
 };
 
-// ط¸â€ ط·آ§ط¸ظ¾ط·آ°ط·آ© ط·ع¾ط·آ£ط¸ئ’ط¸ظ¹ط·آ¯ ط¸â€¦ط·آ®ط·آµط·آµط·آ©
+// نافذة تأكيد مخصصة
 window.sooqConfirm = (message: string): Promise<boolean> => {
   return new Promise((resolve) => {
     queueCustomDialog({
@@ -127,7 +127,7 @@ window.sooqConfirm = (message: string): Promise<boolean> => {
   });
 };
 
-// ط¸â€ ط·آ§ط¸ظ¾ط·آ°ط·آ© ط·آ¥ط·آ¯ط·آ®ط·آ§ط¸â€‍ ط¸â€ ط·آµ ط¸â€¦ط·آ®ط·آµط·آµط·آ©
+// نافذة إدخال نص مخصصة
 window.sooqPrompt = (message: string): Promise<string | null> => {
   return new Promise((resolve) => {
     queueCustomDialog({
@@ -140,7 +140,7 @@ window.sooqPrompt = (message: string): Promise<string | null> => {
 };
 
 // ==========================================
-// ط·آ¹ط·آ±ط·آ¶ ط¸â€ ط¸ث†ط·آ§ط¸ظ¾ط·آ° ط·آ§ط¸â€‍ط·ع¾ط¸â€ ط·آ¨ط¸ظ¹ط¸â€، ط¸ث†ط·آ§ط¸â€‍ط·ع¾ط·آ£ط¸ئ’ط¸ظ¹ط·آ¯ ط¸ث†ط·آ§ط¸â€‍ط·آ¥ط·آ¯ط·آ®ط·آ§ط¸â€‍
+// عرض نوافذ التنبيه والتأكيد والإدخال
 // ==========================================
 
 function CustomAlertHost() {
@@ -378,7 +378,7 @@ function AppUrlListener() {
 }
 
 // ==========================================
-// ط·آ­ط¸ظ¾ط·آ¸ ط¸ث†ط·آ§ط·آ³ط·ع¾ط·آ¹ط·آ§ط·آ¯ط·آ© ط¸â€¦ط¸ث†ط·آ¶ط·آ¹ ط·آ§ط¸â€‍ط·ع¾ط¸â€¦ط·آ±ط¸ظ¹ط·آ± ط·آ¹ط¸â€‍ط¸â€° ط·آ£ط¸â€ ط·آ¯ط·آ±ط¸ث†ط¸ظ¹ط·آ¯ ط¸ظ¾ط¸â€ڑط·آ·
+// حفظ واستعادة موضع التمرير على أندرويد فقط
 // ==========================================
 
 function MobileScrollRestoration() {
@@ -533,7 +533,7 @@ function MobileBackButtonHandler() {
 }
 
 // ==========================================
-// ط·آ§ط¸â€‍ط·ع¾ط·آ­ط¸â€ڑط¸â€ڑ ط¸â€¦ط¸â€  ط¸ث†ط·آ¶ط·آ¹ ط·آ§ط¸â€‍ط·آµط¸ظ¹ط·آ§ط¸â€ ط·آ©
+// التحقق من وضع الصيانة
 // ==========================================
 
 function MaintenanceGuard({
@@ -595,19 +595,19 @@ function MaintenanceGuard({
         className="flex min-h-screen items-center justify-center bg-slate-50 px-4"
       >
         <div className="w-full max-w-lg rounded-3xl border bg-white p-10 text-center shadow-sm">
-          <div className="mb-5 text-5xl">ظ‹ع؛â€؛آ أ¯آ¸عˆ</div>
+          <div className="mb-5 text-5xl">🛠️</div>
 
           <h1 className="text-2xl font-black text-slate-800">
-            ط·آ§ط¸â€‍ط¸â€¦ط¸ث†ط¸â€ڑط·آ¹ ط¸â€ڑط¸ظ¹ط·آ¯ ط·آ§ط¸â€‍ط·آµط¸ظ¹ط·آ§ط¸â€ ط·آ©
+            الموقع قيد الصيانة
           </h1>
 
           <p className="mt-4 leading-8 text-slate-500">
-            ط¸â€ ط·آ¹ط¸â€¦ط¸â€‍ ط·آ­ط·آ§ط¸â€‍ط¸ظ¹ط·آ§ط¸â€¹ ط·آ¹ط¸â€‍ط¸â€° ط·آ¥ط·آ¬ط·آ±ط·آ§ط·طŒ ط·آ¨ط·آ¹ط·آ¶ ط·آ§ط¸â€‍ط·ع¾ط·آ­ط·آ³ط¸ظ¹ط¸â€ ط·آ§ط·ع¾ ط¸ث†ط·آ§ط¸â€‍ط·ع¾ط·آ­ط·آ¯ط¸ظ¹ط·آ«ط·آ§ط·ع¾.
-            ط¸â€ ط·آ¹ط·ع¾ط·آ°ط·آ± ط·آ¹ط¸â€  ط·ع¾ط¸ث†ط¸â€ڑط¸ظ¾ ط·آ§ط¸â€‍ط·آ®ط·آ¯ط¸â€¦ط·آ© ط¸â€¦ط·آ¤ط¸â€ڑط·ع¾ط·آ§ط¸â€¹ط·إ’ ط¸ث†ط·آ³ط¸â€ ط·آ¹ط¸ث†ط·آ¯ ط·آ¥ط¸â€‍ط¸ظ¹ط¸ئ’ط¸â€¦ ط¸â€ڑط·آ±ط¸ظ¹ط·آ¨ط·آ§ط¸â€¹.
+            نعمل حالياً على إجراء بعض التحسينات والتحديثات.
+            نعتذر عن توقف الخدمة مؤقتاً، وسنعود إليكم قريباً.
           </p>
 
           <p className="mt-6 text-sm font-bold text-emerald-600">
-            ط·آ´ط¸ئ’ط·آ±ط·آ§ط¸â€¹ ط¸â€‍ط·ع¾ط¸ظ¾ط¸â€،ط¸â€¦ط¸ئ’ط¸â€¦ أ¢â€Œآ¤أ¯آ¸عˆ
+            شكراً لتفهمكم ❤️
           </p>
         </div>
       </main>
@@ -645,7 +645,7 @@ function MobileBottomNav() {
         background: linear-gradient(145deg, rgba(15,91,74,.10), rgba(15,91,74,.04));
         border: 1px solid rgba(15,91,74,.08);
         border-bottom: 3px solid #FFD60A;
-        transition: right .55s cubic-bezier(.22,1,.36,1);
+        transition: inset-inline-start .55s cubic-bezier(.22,1,.36,1);
         pointer-events: none;
       }
 
@@ -717,7 +717,7 @@ function MobileBottomNav() {
     <div className="relative mx-auto grid max-w-xl grid-cols-5 items-end">
 
       <span className="sooq-nav-indicator" style={{
-        right: active("/") ? "0%" :
+        insetInlineStart: active("/") ? "0%" :
           active("/messages") ? "20%" :
           active("/add-ad") ? "40%" :
           active("/my-ads") ? "60%" : "80%"

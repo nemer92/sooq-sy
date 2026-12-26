@@ -2282,7 +2282,7 @@ const matchesCondition = selectedConditions.includes(
               setIsHeroPaused(false);
             }
           }}
-          className="relative isolate touch-pan-y select-none mt-7 h-[220px] overflow-hidden rounded-[26px] border border-white/10 bg-brand-dark text-white shadow-[0_18px_55px_rgba(2,44,34,0.18)] sm:h-[260px] md:h-[290px] md:rounded-[30px]"
+          className="relative isolate touch-pan-y select-none mt-7 h-[220px] overflow-hidden rounded-[26px] border border-white/10 bg-brand-dark text-white shadow-[0_18px_55px_rgba(2,44,34,0.18)] sm:h-[260px] md:h-[290px] md:rounded-[30px] lg:h-[360px] xl:h-[400px]"
         >
           {featuredAds.length > 0 ? (
             <>
@@ -3180,7 +3180,7 @@ const matchesCondition = selectedConditions.includes(
   )}
 
   {!featuredAdsLoading && featuredAds.length > 0 && (
-    <div className="relative z-10 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3">
+    <div className="relative z-10 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 lg:grid lg:grid-cols-4 lg:gap-4 lg:overflow-visible xl:grid-cols-5">
       {sortAds(
         featuredAds
         .filter((ad) => {
@@ -3228,7 +3228,7 @@ const matchesCondition = selectedConditions.includes(
           <article
             key={ad.id}
             onClick={() => navigate(`/ad/${ad.id}`)}
-            className="featured-card group w-[225px] shrink-0 snap-start cursor-pointer overflow-hidden rounded-xl border border-amber-300 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:w-[245px]"
+            className="featured-card group w-[225px] shrink-0 snap-start lg:w-auto cursor-pointer overflow-hidden rounded-xl border border-amber-300 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:w-[245px]"
           >
             <div className="relative h-40 overflow-hidden bg-amber-50">
               {ad.images.length > 0 ? (
@@ -3343,13 +3343,13 @@ const matchesCondition = selectedConditions.includes(
   )}
 
   {!featuredStoresLoading && featuredStores.length > 0 && (
-    <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3">
+    <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 lg:grid lg:grid-cols-4 lg:gap-4 lg:overflow-visible xl:grid-cols-5">
       {featuredStores.map((store) => (
         <button
           key={store.id}
           type="button"
           onClick={() => navigate(`/store/${store.id}`)}
-          className="group w-[210px] shrink-0 snap-start overflow-hidden rounded-xl border border-emerald-200/90 bg-white text-right shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:w-[230px]"
+          className="group w-[210px] shrink-0 snap-start lg:w-auto overflow-hidden rounded-xl border border-emerald-200/90 bg-white text-right shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:w-[230px]"
         >
           <div
             className="relative h-20 bg-gradient-to-l from-emerald-200 via-teal-100 to-slate-100"
@@ -3445,7 +3445,7 @@ const matchesCondition = selectedConditions.includes(
   )}
 
   {!adsLoading && filteredLatestAds.length > 0 && (
-    <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3">
+    <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 lg:grid lg:grid-cols-4 lg:gap-4 lg:overflow-visible xl:grid-cols-5">
       {sortAds(filteredLatestAds, homeSort, cities, userCityId, exchangeRate)
         .slice(0, 8)
         .map((ad) => (
@@ -3456,7 +3456,7 @@ const matchesCondition = selectedConditions.includes(
               state: { from: "/" },
             })
           }
-          className="group w-[225px] shrink-0 snap-start cursor-pointer overflow-hidden rounded-2xl border border-brand-border bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:w-[245px]"
+          className="group w-[225px] shrink-0 snap-start lg:w-auto cursor-pointer overflow-hidden rounded-2xl border border-brand-border bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:w-[245px]"
         >
           <div className="relative h-40 overflow-hidden bg-emerald-50">
             {ad.images.length > 0 ? (
@@ -3579,12 +3579,12 @@ const matchesCondition = selectedConditions.includes(
   )}
 
   {!donationsLoading && donations.length > 0 && (
-    <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3">
+    <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 lg:grid lg:grid-cols-4 lg:gap-4 lg:overflow-visible xl:grid-cols-5">
       {donations.slice(0, 8).map((ad) => (
         <article
           key={ad.id}
           onClick={() => navigate(`/ad/${ad.id}`)}
-          className="group w-[225px] shrink-0 snap-start cursor-pointer overflow-hidden rounded-xl border border-rose-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:w-[245px]"
+          className="group w-[225px] shrink-0 snap-start lg:w-auto cursor-pointer overflow-hidden rounded-xl border border-rose-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:w-[245px]"
         >
           <div className="relative h-40 overflow-hidden bg-rose-50">
             {ad.images.length > 0 ? (

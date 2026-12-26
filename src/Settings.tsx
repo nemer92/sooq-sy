@@ -391,9 +391,9 @@ export default function Settings() {
       dir={direction}
       className="min-h-screen bg-brand-bg px-3 pb-28 pt-5 sm:px-5 sm:pt-7"
     >
-      <div className="mx-auto max-w-xl space-y-4">
+      <div className="mx-auto max-w-xl space-y-4 md:grid md:max-w-5xl md:grid-cols-2 md:items-start md:gap-4 md:space-y-0">
         {/* الرأس */}
-        <header className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-brand-dark via-brand to-brand p-4 text-white shadow-lg">
+        <header className="relative overflow-hidden rounded-[24px] md:col-span-2 bg-gradient-to-br from-brand-dark via-brand to-brand p-4 text-white shadow-lg">
           <div className="pointer-events-none absolute -left-12 -top-16 h-40 w-40 rounded-full border-[22px] border-white/[0.06]" />
           <span className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-l from-transparent via-brand-gold to-transparent" />
 
@@ -420,7 +420,7 @@ export default function Settings() {
         </header>
 
         {loading ? (
-          <div className={`${cardClass} p-6 text-center text-sm text-slate-500`}>
+          <div className={`${cardClass} p-6 text-center text-sm text-slate-500 md:col-span-2`}>
             جارٍ التحميل...
           </div>
         ) : (
@@ -650,7 +650,7 @@ export default function Settings() {
           </>
         )}
 
-        <p className="pt-1 text-center text-[10px] text-slate-400">
+        <p className="pt-1 text-center text-[10px] text-slate-400 md:col-span-2">
           Sooq.Sy · حسابك بأمان
         </p>
       </div>

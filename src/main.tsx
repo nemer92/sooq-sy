@@ -23,6 +23,8 @@ import Auth from "./Auth.tsx";
 import "./index.css";
 import "./dark.css";
 import "./i18n.css";
+import "./desktop.css";
+import DesktopNav from "./components/DesktopNav";
 import { LanguageProvider } from "./lib/language";
 import { initTheme } from "./lib/theme";
 
@@ -773,6 +775,18 @@ function MobileBottomNav() {
 );
 }
 
+// انتقال ناعم بين الصفحات (يُعاد بناؤه عند تغيّر القسم الرئيسي فقط)
+function PageTransition({ children }: { children: React.ReactNode }) {
+  const location = useLocation();
+  const section = location.pathname.split("/")[1] || "home";
+
+  return (
+    <div key={section} className="sooq-page-enter">
+      {children}
+    </div>
+  );
+}
+
 // ==========================================
 function AdUploadQueueRunner() {
   useEffect(() => {
@@ -813,6 +827,8 @@ createRoot(document.getElementById("root")!).render(
       <PushNotificationsSetup />
 
       <MaintenanceGuard>
+        <DesktopNav />
+        <PageTransition>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/ad/:id" element={<AdDetails />} />
@@ -858,6 +874,7 @@ createRoot(document.getElementById("root")!).render(
             element={<FeaturedCampaign />}
           />
         </Routes>
+        </PageTransition>
         <MobileBottomNav />
       </MaintenanceGuard>
 

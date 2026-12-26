@@ -248,7 +248,7 @@ export default function Account() {
         dir="rtl"
         className="min-h-screen bg-brand-bg px-3 pb-28 pt-5 sm:px-5 sm:pt-7"
       >
-        <div className="mx-auto max-w-xl">
+        <div className="mx-auto max-w-xl md:max-w-3xl">
           {/* رأس الصفحة */}
 <header className="relative mb-4 overflow-hidden rounded-[24px] bg-gradient-to-br from-emerald-950 via-emerald-800 to-teal-600 p-4 text-white shadow-lg shadow-emerald-900/10 sm:p-5">
   <div className="pointer-events-none absolute -left-12 -top-16 h-40 w-40 rounded-full border-[22px] border-white/[0.06]" />
@@ -922,7 +922,7 @@ export function NotificationsPage() {
       dir="rtl"
       className="min-h-screen bg-brand-bg px-3 pb-28 pt-5 sm:px-5"
     >
-      <div className="mx-auto max-w-xl">
+      <div className="mx-auto max-w-xl md:max-w-3xl">
         <button
           type="button"
           onClick={() => navigate("/account")}
@@ -1064,7 +1064,7 @@ export function AppGuidePage() {
       dir="rtl"
       className="min-h-screen bg-brand-bg px-3 pb-28 pt-5 sm:px-5"
     >
-      <div className="mx-auto max-w-xl">
+      <div className="mx-auto max-w-xl md:max-w-3xl">
         <button
           type="button"
           onClick={() => navigate("/account")}

@@ -58,6 +58,15 @@ const PATTERNS: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^اكتمل تحميل الإصدار (.+)، جارٍ تطبيقه\.\.\.$/, (m) => `Version ${m[1]} downloaded, applying...`],
   [/^فشل التحديث أثناء أو بعد التحميل عند (\d+)%$/, (m) => `The update failed during or after download at ${m[1]}%`],
   [/^تعذر جلب معلومات التحديث\. HTTP (\d+)$/, (m) => `Couldn't fetch the update info. HTTP ${m[1]}`],
+  [/^شحن رصيد بقيمة ([\d.,]+) دولار$/, (m) => `Balance top-up of $${m[1]}`],
+  [/^خصم (\d+) نقطة مقابل طلب حملة تمييز لمدة (\d+) أيام$/, (m) => `Deducted ${m[1]} points for a featuring campaign request for ${m[2]} days`],
+  [/^مكافأة أول عملية شحن: (\d+) نقاط هدية$/, (m) => `First top-up bonus: ${m[1]} gift points`],
+  [/^(\d+ )?نقطة مقابل زيارة فريدة لإعلان عبر رابط مشاركة$/, (m) => `${m[1] ? m[1] : "1 "}point for a unique visit to an ad through a share link`],
+  [/^خصم (\d+) نقطة مقابل تقديم طلب توثيق الحساب$/, (m) => `Deducted ${m[1]} points for submitting an account verification request`],
+  [/^استرداد (\d+) نقطة بسبب رفض طلب توثيق الحساب: (.+)$/, (m) => `Refunded ${m[1]} points because the account verification request was rejected: ${m[2]}`],
+  [/^إرجاع (\d+) نقطة بسبب رفض طلب حملة التمييز$/, (m) => `Returned ${m[1]} points because the featuring campaign request was rejected`],
+  [/^اشتراك متجر: (.+)$/, (m) => `Store subscription: ${m[1]}`],
+  [/^شراء اشتراك الباقة: (.+)$/, (m) => `Package subscription purchase: ${EN[m[1]] ?? m[1]}`],
   [/^هل أنت متأكد من (.+)؟$/, (m) => `Are you sure you want to ${lower(EN[m[1]] ?? m[1])}?`],
 ];
 
@@ -93,6 +102,11 @@ function skipped(el: Element | null) {
   return !el || SKIP_TAGS.has(el.tagName) || !!el.closest('[translate="no"]');
 }
 
+// للسمات (placeholder وغيرها) نسمح بعناصر مثل textarea
+function skippedForAttributes(el: Element) {
+  return el.tagName === "SCRIPT" || el.tagName === "STYLE" || !!el.closest('[translate="no"]');
+}
+
 function translateTextNode(node: Text) {
   if (skipped(node.parentElement)) return;
 
@@ -106,7 +120,7 @@ function translateTextNode(node: Text) {
 }
 
 function translateElement(el: Element) {
-  if (skipped(el)) return;
+  if (skippedForAttributes(el)) return;
 
   for (const attr of ATTRS) {
     const value = el.getAttribute(attr);

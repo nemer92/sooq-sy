@@ -1,6 +1,8 @@
 import {
   createContext,
   useContext,
+  Fragment,
+  useCallback,
   useEffect,
   useMemo,
   useState,
@@ -8,6 +10,7 @@ import {
 } from "react";
 
 import { setTranslatorLanguage } from "./translator";
+import { setLocalePatch } from "./localePatch";
 
 export type Language = "ar" | "en";
 
@@ -194,7 +197,17 @@ function getInitialLanguage(): Language {
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>(getInitialLanguage);
+  const [language, setLanguageState] = useState<Language>(() => {
+    const initial = getInitialLanguage();
+    setLocalePatch(initial);
+    return initial;
+  });
+
+  const setLanguage = useCallback((next: Language) => {
+    // نفعّل صيغة التواريخ والأرقام قبل إعادة بناء الصفحات
+    setLocalePatch(next);
+    setLanguageState(next);
+  }, []);
 
   const direction: "rtl" | "ltr" = language === "ar" ? "rtl" : "ltr";
 
@@ -216,12 +229,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     () => ({ language, direction, setLanguage, t }),
-    [language, direction]
+    [language, direction, setLanguage]
   );
 
   return (
     <LanguageContext.Provider value={value}>
-      {children}
+      <Fragment key={language}>{children}</Fragment>
     </LanguageContext.Provider>
   );
 }

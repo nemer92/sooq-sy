@@ -1497,7 +1497,7 @@ const matchesCondition = selectedConditions.includes(
     </a>
 
     {/* الإشعارات */}
-    <div className="absolute left-3 top-3 z-[80]">
+    <div className="absolute end-3 top-3 z-[80]">
       <button
         type="button"
         onClick={toggleNotifications}
@@ -1529,7 +1529,7 @@ const matchesCondition = selectedConditions.includes(
       </button>
 
       {showNotifications && (
-        <div className={`absolute left-0 top-full z-[70] mt-3 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-2xl border border-emerald-100/80 bg-white shadow-[0_16px_50px_rgba(15,23,42,0.14)] sooq-notification-panel ${isClosingNotifications ? "is-closing" : ""}`}>
+        <div className={`absolute end-0 top-full z-[70] mt-3 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-2xl border border-emerald-100/80 bg-white shadow-[0_16px_50px_rgba(15,23,42,0.14)] sooq-notification-panel ${isClosingNotifications ? "is-closing" : ""}`}>
           <div className="flex items-center justify-between border-b border-emerald-100 bg-emerald-50/70 px-4 py-3.5">
             <div className="flex items-center gap-2">
               <div className="rounded-lg bg-emerald-100 p-2 text-emerald-700">
@@ -2531,6 +2531,11 @@ const matchesCondition = selectedConditions.includes(
           transform-origin: 20px -40px;
         }
       }
+      /* الإنكليزية: الجرس على اليمين، فنقطة انطلاق حركة اللوحة من اليمين */
+      html[dir="ltr"] .sooq-notification-panel {
+        transform-origin: calc(100% - 20px) -44px;
+      }
+
       .sooq-notification-panel.is-closing {
         animation: sooqNotifClose 220ms cubic-bezier(.4,0,1,1) both;
       }

@@ -547,7 +547,11 @@ function MaintenanceGuard({
   const location = useLocation();
   const [maintenanceMode, setMaintenanceMode] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [introFinished, setIntroFinished] = useState(false);
+  // على الكمبيوتر نتخطى فيديو البداية
+  const skipIntro =
+    !Capacitor.isNativePlatform() &&
+    window.matchMedia?.("(min-width: 1024px) and (pointer: fine)").matches === true;
+  const [introFinished, setIntroFinished] = useState(skipIntro);
   const [introStarted, setIntroStarted] = useState(false);
 
   useEffect(() => {
@@ -570,6 +574,18 @@ function MaintenanceGuard({
 
   if (location.pathname.startsWith("/admin")) {
     return <>{children}</>;
+  }
+
+  if (skipIntro && loading) {
+    return (
+      <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-brand-bg">
+        <img
+          src="/app-icon.png?v=1"
+          alt="Sooq.Sy"
+          className="h-16 w-16 animate-pulse rounded-2xl object-contain"
+        />
+      </div>
+    );
   }
 
   if (!introFinished || loading) {

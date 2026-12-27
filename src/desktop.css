@@ -96,3 +96,19 @@ html.dark .sooq-desktop-nav {
   background: rgba(12, 18, 16, 0.9);
   border-color: #26332d;
 }
+
+/* قائمة الحساب المنسدلة */
+@keyframes sooqMenuIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+.sooq-nav-menu {
+  animation: sooqMenuIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transform-origin: top;
+}
+
+html.dark .sooq-nav-menu {
+  background: #161e1b;
+  border-color: #26332d;
+}

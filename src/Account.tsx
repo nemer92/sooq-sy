@@ -319,13 +319,13 @@ export default function Account() {
           </div>
 
           {/* قائمة الخدمات */}
-          <div className="space-y-2.5">
+          <div className="space-y-2.5 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
             {options.map(({ label, note, icon: Icon, color, action }) => (
               <button
                 key={label}
                 type="button"
                 onClick={action}
-                className={itemClass}
+                className={label === "مفضلتي" ? `${itemClass} md:hidden` : itemClass}
               >
                 <span
                   className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-transform duration-200 group-hover:scale-105 ${color}`}

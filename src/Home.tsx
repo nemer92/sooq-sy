@@ -3,12 +3,9 @@ import { supabase } from "./lib/supabase";
 import { sortAds, type AdSortOption } from "./lib/adSorting";
 import { loadAdsCached, subscribeToAdsUpdates, invalidateAdsCache } from "./lib/adCache";
 import { useNavigate } from "react-router-dom";
-import { Share } from "@capacitor/share";
-import { Capacitor } from "@capacitor/core";
 import {
   Search,
   MapPin,
-  UserRound,
   Plus,
   Menu,
   Car,
@@ -35,17 +32,13 @@ import {
   Sparkles,
   Stethoscope,
   Package,
-  LogOut,
-  Gift,
-   Share2,
-    Heart,
+     Heart,
     Star,
     Trash2,
   Bell,
   SlidersHorizontal,
   ChevronDown,
   X,
-  Headset,
   Store as StoreIcon
 } from "lucide-react";
 
@@ -199,28 +192,12 @@ const toggleNotifications = () => {
   }
 };
 
-const [hasUnreadSupport, setHasUnreadSupport] = useState(false);
+const [, setHasUnreadSupport] = useState(false);
 const [deleteTarget, setDeleteTarget] = useState<{
   type: "one" | "all";
   id?: string;
 } | null>(null);
 const [isDeletingNotification, setIsDeletingNotification] = useState(false);
-
-// فتح خدمة العملاء
-const openCustomerSupport = async () => {
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-
-  if (error || !user) {
-    alert("يرجى تسجيل الدخول أولاً للتواصل مع خدمة العملاء.");
-    navigate("/auth");
-    return;
-  }
-
-  navigate("/support");
-};
 
 const loadNotifications = async (userId: string) => {
   const { data, error } = await supabase
@@ -1454,7 +1431,7 @@ const matchesCondition = selectedConditions.includes(
 
 <header className="relative sticky top-0 z-50 border-b border-emerald-100/70 bg-white/95 shadow-[0_2px_18px_rgba(15,23,42,0.035)] backdrop-blur-xl">
 <span className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-l from-transparent via-brand-gold to-transparent" />
-  <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr] items-center gap-x-5 gap-y-4 px-3 py-3 sm:px-5 md:grid-cols-[auto_minmax(0,1fr)] md:gap-x-6 md:py-4">
+  <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr] items-center gap-x-5 gap-y-4 px-3 py-3 sm:px-5 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-x-6 md:py-3.5">
 
     {/* الشعار */}
     <a
@@ -1666,180 +1643,9 @@ const matchesCondition = selectedConditions.includes(
     </div>
 
     {/* روابط الحساب - الكمبيوتر */}
-    <div className="hidden min-w-0 flex-wrap items-center justify-end gap-1.5 lg:gap-2 md:col-start-2 md:row-start-1 md:flex">
-      {isLoggedIn ? (
-        <>
-          <button
-            onClick={() => navigate("/my-ads")}
-            className="group flex items-center gap-2 whitespace-nowrap rounded-xl px-2.5 py-2.5 text-sm font-semibold text-emerald-700 transition-all duration-200 hover:bg-emerald-50 hover:text-emerald-800 lg:px-3"
-          >
-            <UserRound size={17} className="transition-transform group-hover:scale-110" />
-            إعلاناتي
-          </button>
-
-          <button
-            onClick={() => navigate("/profile")}
-            className="group flex items-center gap-2 whitespace-nowrap rounded-xl px-2.5 py-2.5 text-sm font-semibold text-emerald-700 transition-all duration-200 hover:bg-emerald-50 hover:text-emerald-800 lg:px-3"
-          >
-            <UserRound size={17} className="transition-transform group-hover:scale-110" />
-            الملف الشخصي
-          </button>
-
-          <button
-            onClick={async () => {
-              try {
-                const {
-                  data: { user },
-                  error: userError,
-                } = await supabase.auth.getUser();
-
-                if (userError || !user) {
-                  alert("يرجى تسجيل الدخول أولاً.");
-                  return;
-                }
-
-                const { data: referralData, error: referralError } =
-                  await supabase
-                    .from("referral_codes")
-                    .select("code")
-                    .eq("user_id", user.id)
-                    .single();
-
-                if (referralError || !referralData?.code) {
-                  alert("تعذر تحميل رابط الدعوة، حاول مرة أخرى.");
-                  return;
-                }
-
-                const basePath = window.location.pathname.startsWith("/sooq-sy")
-                  ? "/sooq-sy"
-                  : "";
-
-                const link = `${window.location.origin}${basePath}/auth?ref=${encodeURIComponent(referralData.code)}`;
-
-                const shareTitle = "انضم إلى Sooq.Sy";
-                const shareText =
-                  "شارك تطبيق سوق سوريا مع أصدقائك وادعهم للانضمام، واربح النقاط!";
-
-                if (Capacitor.isNativePlatform()) {
-                  await Share.share({
-                    title: shareTitle,
-                    text: `${shareText}\n${link}`,
-                    url: link,
-                    dialogTitle: "مشاركة رابط الدعوة",
-                  });
-                } else if (navigator.share) {
-                  await navigator.share({
-                    title: shareTitle,
-                    text: shareText,
-                    url: link,
-                  });
-                } else if (navigator.clipboard?.writeText) {
-                  await navigator.clipboard.writeText(link);
-                  alert("تم نسخ رابط الدعوة. يمكنك إرساله لأصدقائك.");
-                } else {
-                  window.prompt("انسخ رابط الدعوة:", link);
-                }
-              } catch (error) {
-                if (error instanceof Error && error.name === "AbortError") return;
-
-                alert("تعذرت مشاركة الرابط. حاول مرة أخرى.");
-              }
-            }}
-            className="mt-1 flex w-full items-center gap-3 rounded-xl border border-emerald-100 bg-gradient-to-l from-emerald-50 to-white px-3 py-3 text-right text-sm font-bold text-emerald-800 transition hover:border-emerald-200 hover:bg-emerald-50 active:scale-[0.99]"
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
-              <Gift size={19} />
-            </span>
-
-            <span className="flex-1">
-              <span className="block">شارك التطبيق واربح نقاط</span>
-              <span className="mt-0.5 block text-[11px] font-medium text-emerald-600">
-                ادعُ أصدقاءك واكسب المكافآت
-              </span>
-            </span>
-
-            <Share2 size={17} className="text-emerald-600" />
-          </button>
-
-          <button
-            type="button"
-            onClick={openCustomerSupport}
-            className="group relative flex items-center gap-2 whitespace-nowrap rounded-xl border border-sky-100 bg-sky-50 px-3 py-2.5 text-sm font-bold text-sky-700 transition-all hover:bg-sky-100"
-          >
-            {hasUnreadSupport && (
-              <span className="absolute -top-1 -left-1 z-50 h-3.5 w-3.5 rounded-full border-2 border-white bg-red-600" />
-            )}
-            <Headset size={17} />
-            خدمة العملاء
-          </button>
-
-          <button
-            onClick={() => navigate("/favorites")}
-            className="group flex items-center gap-2 whitespace-nowrap rounded-xl px-2.5 py-2.5 text-sm font-semibold text-rose-600 transition-all duration-200 hover:bg-rose-50 hover:text-rose-700 lg:px-3"
-          >
-            <Heart size={17} className="transition-transform group-hover:scale-110" />
-            <span>مفضلتي</span>
-            {favoriteAdIds.length > 0 && (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1.5 text-[11px] font-bold text-white shadow-sm shadow-rose-200">
-                {favoriteAdIds.length}
-              </span>
-            )}
-          </button>
-
-          <button
-            onClick={async () => {
-              const confirmed = await window.sooqConfirm(
-                "هل أنت متأكد أنك تريد تسجيل الخروج؟"
-              );
-
-              if (!confirmed) return;
-
-              const { error } = await supabase.auth.signOut();
-
-              if (error) {
-                alert("تعذر تسجيل الخروج، حاول مرة أخرى.");
-                return;
-              }
-
-              navigate("/");
-            }}
-            className="group flex items-center gap-2 whitespace-nowrap rounded-xl px-2.5 py-2.5 text-sm font-semibold text-emerald-600 transition-all duration-200 hover:bg-rose-50 hover:text-rose-600 lg:px-3"
-          >
-            <LogOut size={17} className="transition-transform group-hover:-translate-x-0.5" />
-            تسجيل الخروج
-          </button>
-        </>
-      ) : (
-        <>
-          <button
-            onClick={() => navigate("/auth")}
-            className="flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-semibold text-emerald-700 transition-all hover:bg-emerald-50 hover:text-emerald-800"
-          >
-            <UserRound size={17} />
-            تسجيل الدخول
-          </button>
-
-          <a
-            href="https://sooq-sy.pages.dev/app.apk"
-            download="Sooq-SY.apk"
-            className="group flex items-center gap-2 whitespace-nowrap rounded-xl border border-emerald-100 bg-emerald-50 px-3 py-2.5 text-sm font-bold text-emerald-700 transition-all duration-200 hover:border-emerald-200 hover:bg-emerald-100"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              className="h-5 w-5 transition-transform group-hover:-translate-y-0.5"
-            >
-              <path d="M17.6 9.48 19.44 6.3a.5.5 0 0 0-.86-.5l-1.86 3.22a11.3 11.3 0 0 0-9.44 0L5.42 5.8a.5.5 0 1 0-.86.5L6.4 9.48A10.2 10.2 0 0 0 2 17h20a10.2 10.2 0 0 0-4.4-7.52ZM7.5 13.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm9 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z" />
-            </svg>
-            تحميل تطبيق Sooq.Sy
-            <span className="mr-auto text-emerald-500">↓</span>
-          </a>
-        </>
-      )}
-
+    <div className="hidden min-w-0 items-center justify-end md:col-start-3 md:row-start-1 md:flex">
       {allowNewAds && (
-        <div className="flex items-center gap-2 border-r border-emerald-100 pr-2">
+        <div className="flex items-center gap-2.5">
           <button
             onClick={() => navigate("/add-ad?type=donation")}
             className="group flex items-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-l from-rose-500 to-rose-600 px-3.5 py-2.5 text-sm font-bold text-white shadow-sm shadow-rose-200/70 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-rose-200/80 active:translate-y-0"
@@ -1860,7 +1666,7 @@ const matchesCondition = selectedConditions.includes(
     </div>
 
     {/* البحث والفلاتر - الكمبيوتر */}
-    <div className="hidden min-w-0 items-center gap-3 md:col-span-2 md:row-start-2 md:flex">
+    <div className="hidden min-w-0 items-center gap-3 md:col-start-2 md:row-start-1 md:flex">
       <div className="flex h-12 min-w-0 flex-1 items-center overflow-hidden rounded-2xl border border-emerald-100 bg-emerald-50/50 shadow-sm transition-all duration-200 focus-within:border-emerald-400 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-50">
         <Search size={19} className="mr-4 shrink-0 text-emerald-600" />
         <input

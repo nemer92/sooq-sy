@@ -24,6 +24,7 @@ import "./index.css";
 import "./dark.css";
 import "./i18n.css";
 import "./desktop.css";
+import "./admin-desktop.css";
 import DesktopNav from "./components/DesktopNav";
 import { LanguageProvider } from "./lib/language";
 import { initTheme } from "./lib/theme";

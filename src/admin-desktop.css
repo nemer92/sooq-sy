@@ -1,0 +1,108 @@
+/* =====================================================
+   لوحة الإدارة - تحسينات للكمبيوتر (حركات وظلال وتركيز)
+   لا تغيّر الألوان، وتعمل مع الوضع الفاتح والليلي.
+===================================================== */
+
+@keyframes adminFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes adminModalIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+.app .content > * {
+  animation: adminFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.app .sidebar {
+  box-shadow: 4px 0 28px rgba(15, 60, 45, 0.045);
+}
+
+.app .menu-item {
+  position: relative;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.app .menu-item:hover {
+  transform: translateX(-2px);
+}
+
+.app .menu-item.active::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 3px;
+  background: #ffd60a;
+}
+
+.app .stat-card,
+.app .ad-card,
+.app .admin-ad-card,
+.app .user-card,
+.app .category-card {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease, border-color 0.2s ease;
+}
+
+.app .stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(30, 60, 40, 0.09);
+}
+
+.app .ad-card:hover,
+.app .admin-ad-card:hover,
+.app .user-card:hover,
+.app .category-card:hover {
+  transform: translateY(-1px);
+}
+
+.app .approve-button,
+.app .reject-button,
+.app .refresh-button,
+.app .logout-button,
+.app .icon-button {
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+    box-shadow 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+}
+
+.app .approve-button:active:not(:disabled),
+.app .reject-button:active:not(:disabled),
+.app .refresh-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.app .content input:focus,
+.app .content select:focus,
+.app .content textarea:focus,
+.app .modal-content input:focus,
+.app .modal-content select:focus,
+.app .modal-content textarea:focus {
+  outline: none;
+  border-color: #0f5b4a;
+  box-shadow: 0 0 0 3px rgba(15, 91, 74, 0.13);
+}
+
+.app .modal-content {
+  animation: adminModalIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@media (min-width: 1280px) {
+  .app .content {
+    max-width: 1520px;
+    margin-inline: auto;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .content > *,
+  .app .modal-content {
+    animation: none;
+  }
+}

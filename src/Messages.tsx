@@ -247,8 +247,8 @@ export default function Messages() {
 
         setUserId(user.id);
 
-        // صفحة قائمة المحادثات
-        if (!id) {
+        // تحميل قائمة المحادثات (صفحة القائمة، أو الشريط الجانبي على الكمبيوتر)
+        const loadList = async () => {
           const { data: conversationsData, error: conversationsError } =
             await supabase
               .from("conversations")
@@ -343,8 +343,18 @@ export default function Messages() {
           if (isMounted) {
             setConversations(enrichedConversations);
           }
+        };
 
+        if (!id) {
+          await loadList();
           return;
+        }
+
+        // على الكمبيوتر: قائمة المحادثات تظهر بجانب المحادثة
+        if (window.matchMedia?.("(min-width: 768px)").matches) {
+          void loadList().catch((listError) =>
+            console.error("Conversation list error:", listError)
+          );
         }
 
         // صفحة محادثة خاصة
@@ -966,7 +976,7 @@ export default function Messages() {
                   </Link>
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-3 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
                   {conversations.map((item) => (
                     <Link
                       key={item.id}
@@ -1257,12 +1267,77 @@ export default function Messages() {
 
   // واجهة المحادثة الخاصة
   return (
+    <div className="md:flex md:h-[calc(100dvh-3.5rem)] md:overflow-hidden">
+      {/* قائمة المحادثات (كمبيوتر فقط) */}
+      <aside
+        dir="rtl"
+        className="hidden border-e border-slate-100 bg-white md:flex md:w-[340px] md:shrink-0 md:flex-col lg:w-[380px]"
+      >
+        <div className="flex shrink-0 items-center gap-3 border-b border-slate-100 px-4 py-3.5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-light text-brand">
+            <MessagesSquare size={19} />
+          </span>
+          <div className="min-w-0">
+            <h2 className="border-s-4 border-brand-gold ps-2.5 text-sm font-black text-brand-dark">
+              المحادثات الخاصة
+            </h2>
+          </div>
+        </div>
+
+        <div className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2.5">
+          {conversations.map((item) => {
+            const active = item.id === id;
+
+            return (
+              <Link
+                key={item.id}
+                to={`/messages/${item.id}`}
+                aria-current={active ? "page" : undefined}
+                className={`group flex items-center gap-3 rounded-2xl border p-2.5 transition-all duration-200 ${
+                  active
+                    ? "border-brand-border bg-brand-light"
+                    : "border-transparent hover:border-slate-100 hover:bg-slate-50"
+                }`}
+              >
+                <img
+                  src={item.other_user?.avatar_url || "/default-avatar.png"}
+                  alt=""
+                  className="h-12 w-12 shrink-0 rounded-xl border border-slate-100 bg-slate-50 object-cover"
+                />
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <p className="truncate text-sm font-black text-slate-800">
+                      {item.other_user?.display_name || "مستخدم"}
+                    </p>
+
+                    {item.unread_count > 0 && (
+                      <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-brand px-1.5 text-[11px] font-black text-white">
+                        {item.unread_count}
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="mt-0.5 truncate text-[11px] font-semibold text-slate-400">
+                    {item.ad_title || "إعلان محذوف"}
+                  </p>
+
+                  <p className="mt-1 truncate text-xs text-slate-500">
+                    {item.last_message?.body || "لا توجد رسائل بعد"}
+                  </p>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </aside>
+
     <main
       dir="rtl"
-      className="flex h-[calc(100dvh-5.5rem-env(safe-area-inset-bottom))] min-h-0 flex-col overflow-hidden bg-brand-bg md:h-[100dvh]"
+      className="flex h-[calc(100dvh-5.5rem-env(safe-area-inset-bottom))] min-h-0 flex-col overflow-hidden bg-brand-bg md:h-full md:min-w-0 md:flex-1"
     >
       {/* رأس الصفحة */}
-      <header className="z-10 shrink-0 border-b border-slate-100/80 bg-white shadow-sm">
+      <header className="z-10 shrink-0 border-b border-slate-100/80 bg-white shadow-sm md:hidden">
         <div className="mx-auto flex h-[62px] w-full max-w-5xl items-center justify-between px-3 sm:h-[70px] sm:px-6">
           <button
             type="button"
@@ -1686,5 +1761,6 @@ export default function Messages() {
         </div>
       )}
     </main>
+    </div>
   );
 }

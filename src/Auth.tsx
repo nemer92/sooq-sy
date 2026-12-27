@@ -4,7 +4,14 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import { supabase } from "./lib/supabase";
 import DeviceKey from "./lib/deviceKey";
-import { Eye, EyeOff } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  Megaphone,
+  MessageCircle,
+  ShieldCheck,
+  Store,
+} from "lucide-react";
 
 async function invokeReferralDevice(
   action: string,
@@ -403,13 +410,58 @@ export default function Auth() {
   return (
     <main
       dir="rtl"
-      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-emerald-50 via-white to-slate-100 px-4 py-8 sm:py-12"
+      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-emerald-50 via-white to-slate-100 px-4 py-8 sm:py-12 lg:grid lg:grid-cols-[1.05fr_1fr] lg:items-stretch lg:justify-stretch lg:p-0"
     >
+      {/* لوحة الهوية (كمبيوتر فقط) */}
+      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-brand-dark via-brand to-brand p-14 text-white lg:flex lg:flex-col lg:justify-between">
+        <div className="pointer-events-none absolute -bottom-28 -left-28 h-96 w-96 rounded-full border-[44px] border-white/[0.05]" />
+        <div className="pointer-events-none absolute -right-20 top-1/3 h-72 w-72 rounded-full bg-white/[0.04] blur-2xl" />
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-gradient-to-l from-transparent via-brand-gold to-transparent" />
+
+        <Link to="/" className="relative flex items-center gap-3.5">
+          <span className="h-14 w-14 overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-white/20">
+            <img src="/app-icon.png?v=1" alt="Sooq.Sy" className="h-full w-full object-cover" />
+          </span>
+          <span dir="ltr" translate="no" className="text-3xl font-black tracking-tight">
+            Sooq<span className="text-brand-gold">.</span>Sy
+          </span>
+        </Link>
+
+        <div className="relative max-w-lg">
+          <h2 className="border-s-4 border-brand-gold ps-4 text-4xl font-black leading-snug">
+            سوق واحد... كل ما تبحث عنه
+          </h2>
+          <p className="mt-5 text-lg leading-8 text-white/80">
+            بيع واشتري بكل سهولة من أي مكان في سوريا
+          </p>
+
+          <ul className="mt-10 space-y-4 text-[15px]">
+            {[
+              { icon: <Megaphone size={19} />, text: "انشر إعلانك مجاناً في دقائق" },
+              { icon: <MessageCircle size={19} />, text: "تواصل مباشرة مع البائعين والمشترين" },
+              { icon: <Store size={19} />, text: "متاجر وتبرعات وخدمات توصيل" },
+              { icon: <ShieldCheck size={19} />, text: "حسابات موثّقة وتجربة آمنة" },
+            ].map((item) => (
+              <li key={item.text} className="flex items-center gap-3.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-brand-gold ring-1 ring-white/10">
+                  {item.icon}
+                </span>
+                {item.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <p className="relative text-xs text-white/75">
+          © {new Date().getFullYear()} Sooq.Sy
+        </p>
+      </aside>
+
       <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-200/30 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-teal-200/30 blur-3xl" />
 
-      <div className="relative w-full max-w-md">
-        <div className="mb-6 text-center">
+      <div className="relative w-full max-w-md lg:mx-auto lg:self-center lg:py-12">
+        <div className="mb-6 text-center lg:hidden">
           <Link
             to="/"
             className="inline-flex flex-col items-center"

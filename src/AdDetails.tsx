@@ -744,7 +744,7 @@ async function startConversation() {
             <span>العودة</span>
           </button>
 
-          <div className="mr-auto flex items-center gap-2">
+          <div className="mr-auto flex items-center gap-2 md:hidden">
             <Link
               to="/"
               className="text-xl font-black tracking-tight text-emerald-700"

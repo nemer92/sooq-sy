@@ -2140,4 +2140,9 @@ export const EN: Record<string, string> = {
   "إرسال الأجرة وقبول الطلب": "Send the fee and accept the request",
   "مكافأة ترحيب للمستخدم الجديد": "Welcome bonus for the new user",
   "مكافأة دعوة مستخدم جديد": "New user invitation bonus",
+  "انشر إعلانك مجاناً في دقائق": "Post your ad for free in minutes",
+  "تواصل مباشرة مع البائعين والمشترين": "Connect directly with sellers and buyers",
+  "متاجر وتبرعات وخدمات توصيل": "Stores, donations and delivery services",
+  "حسابات موثّقة وتجربة آمنة": "Verified accounts and a safe experience",
+  "بيع واشتري بكل سهولة من أي مكان في سوريا": "Buy and sell with ease from anywhere in Syria",
 };

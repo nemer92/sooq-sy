@@ -289,6 +289,7 @@ export default function Settings() {
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   const [prefsError, setPrefsError] = useState("");
 
+  const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -353,8 +354,18 @@ export default function Settings() {
     setPasswordError("");
     setPasswordMessage("");
 
+    if (!currentPassword) {
+      setPasswordError("أدخل كلمة المرور الحالية أولاً.");
+      return;
+    }
+
     if (newPassword.length < 6) {
       setPasswordError("كلمة المرور يجب أن تتكون من 6 أحرف على الأقل.");
+      return;
+    }
+
+    if (newPassword === currentPassword) {
+      setPasswordError("كلمة المرور الجديدة يجب أن تختلف عن الحالية.");
       return;
     }
 
@@ -366,12 +377,32 @@ export default function Settings() {
     setSavingPassword(true);
 
     try {
+      // نتحقق من كلمة المرور الحالية قبل التغيير
+      const { data: sessionData } = await supabase.auth.getSession();
+      const email = sessionData.session?.user.email;
+
+      if (!email) {
+        setPasswordError("انتهت الجلسة. سجّل الدخول من جديد ثم حاول مرة أخرى.");
+        return;
+      }
+
+      const { error: verifyError } = await supabase.auth.signInWithPassword({
+        email,
+        password: currentPassword,
+      });
+
+      if (verifyError) {
+        setPasswordError("كلمة المرور الحالية غير صحيحة.");
+        return;
+      }
+
       const { error } = await supabase.auth.updateUser({
         password: newPassword,
       });
 
       if (error) throw error;
 
+      setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
       setPasswordMessage("تم تغيير كلمة المرور بنجاح.");
@@ -584,17 +615,16 @@ export default function Settings() {
               <div className="space-y-3 px-4 py-4">
                 <div>
                   <label className="mb-1.5 block text-xs font-bold text-slate-600">
-                    كلمة المرور الجديدة
+                    كلمة المرور الحالية
                   </label>
                   <div className="relative">
                     <input
                       type={showPassword ? "text" : "password"}
-                      minLength={6}
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
                       className={`${inputClass} pl-11`}
-                      placeholder="أدخل كلمة المرور الجديدة"
-                      autoComplete="new-password"
+                      placeholder="أدخل كلمة المرور الحالية"
+                      autoComplete="current-password"
                     />
                     <button
                       type="button"
@@ -607,6 +637,21 @@ export default function Settings() {
                       {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
                   </div>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-bold text-slate-600">
+                    كلمة المرور الجديدة
+                  </label>
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    minLength={6}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    className={inputClass}
+                    placeholder="أدخل كلمة المرور الجديدة"
+                    autoComplete="new-password"
+                  />
                 </div>
 
                 <div>

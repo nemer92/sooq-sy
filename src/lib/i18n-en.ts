@@ -2145,4 +2145,10 @@ export const EN: Record<string, string> = {
   "متاجر وتبرعات وخدمات توصيل": "Stores, donations and delivery services",
   "حسابات موثّقة وتجربة آمنة": "Verified accounts and a safe experience",
   "بيع واشتري بكل سهولة من أي مكان في سوريا": "Buy and sell with ease from anywhere in Syria",
+  "كلمة المرور الحالية": "Current password",
+  "أدخل كلمة المرور الحالية": "Enter the current password",
+  "أدخل كلمة المرور الحالية أولاً.": "Enter your current password first.",
+  "كلمة المرور الحالية غير صحيحة.": "The current password is incorrect.",
+  "كلمة المرور الجديدة يجب أن تختلف عن الحالية.": "The new password must be different from the current one.",
+  "انتهت الجلسة. سجّل الدخول من جديد ثم حاول مرة أخرى.": "Your session expired. Log in again and try once more.",
 };

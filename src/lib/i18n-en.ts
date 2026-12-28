@@ -2151,4 +2151,5 @@ export const EN: Record<string, string> = {
   "كلمة المرور الحالية غير صحيحة.": "The current password is incorrect.",
   "كلمة المرور الجديدة يجب أن تختلف عن الحالية.": "The new password must be different from the current one.",
   "انتهت الجلسة. سجّل الدخول من جديد ثم حاول مرة أخرى.": "Your session expired. Log in again and try once more.",
+  "جاري الكتابة": "typing",
 };

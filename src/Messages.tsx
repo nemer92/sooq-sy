@@ -114,6 +114,12 @@ export default function Messages() {
 
   // مراجع التمرير
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const [otherTyping, setOtherTyping] = useState(false);
+  const typingChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  const typingSubscribedRef = useRef(false);
+  const lastTypingSentRef = useRef(0);
+  const typingStopTimerRef = useRef<number | null>(null);
+  const otherTypingTimerRef = useRef<number | null>(null);
   const publicMessagesEndRef = useRef<HTMLDivElement | null>(null);
 
   // تحميل رسائل المحادثة العامة وبيانات أصحابها
@@ -550,6 +556,102 @@ export default function Messages() {
     };
   }, [id, userId, activeTab]);
 
+  // مؤشر "جاري الكتابة" عبر قناة Broadcast خفيفة
+  useEffect(() => {
+    if (!id || !userId) return;
+
+    setOtherTyping(false);
+    typingSubscribedRef.current = false;
+
+    const channel = supabase.channel(`typing-${id}`, {
+      config: { broadcast: { self: false } },
+    });
+
+    channel
+      .on("broadcast", { event: "typing" }, ({ payload }) => {
+        if (!payload || payload.user_id === userId) return;
+
+        if (otherTypingTimerRef.current) {
+          window.clearTimeout(otherTypingTimerRef.current);
+        }
+
+        if (payload.typing) {
+          setOtherTyping(true);
+
+          // إخفاء تلقائي إذا انقطع الإرسال (مثلاً أُغلق التطبيق عنده)
+          otherTypingTimerRef.current = window.setTimeout(
+            () => setOtherTyping(false),
+            4500
+          );
+        } else {
+          setOtherTyping(false);
+        }
+      })
+      .subscribe((status) => {
+        typingSubscribedRef.current = status === "SUBSCRIBED";
+      });
+
+    typingChannelRef.current = channel;
+
+    return () => {
+      typingSubscribedRef.current = false;
+      typingChannelRef.current = null;
+
+      if (typingStopTimerRef.current) window.clearTimeout(typingStopTimerRef.current);
+      if (otherTypingTimerRef.current) window.clearTimeout(otherTypingTimerRef.current);
+
+      setOtherTyping(false);
+      void supabase.removeChannel(channel);
+    };
+  }, [id, userId]);
+
+  function sendTyping(typing: boolean) {
+    if (!typingChannelRef.current || !typingSubscribedRef.current || !userId) return;
+
+    void typingChannelRef.current.send({
+      type: "broadcast",
+      event: "typing",
+      payload: { user_id: userId, typing },
+    });
+  }
+
+  function handleTypingInput(value: string) {
+    if (typingStopTimerRef.current) window.clearTimeout(typingStopTimerRef.current);
+
+    if (!value.trim()) {
+      lastTypingSentRef.current = 0;
+      sendTyping(false);
+      return;
+    }
+
+    const now = Date.now();
+
+    if (now - lastTypingSentRef.current > 2500) {
+      lastTypingSentRef.current = now;
+      sendTyping(true);
+    }
+
+    // نرسل "توقف" إذا سكت عن الكتابة 3 ثوانٍ
+    typingStopTimerRef.current = window.setTimeout(() => {
+      lastTypingSentRef.current = 0;
+      sendTyping(false);
+    }, 3000);
+  }
+
+  // عند وصول رسالة من الطرف الآخر يختفي المؤشر
+  useEffect(() => {
+    const last = messages[messages.length - 1];
+
+    if (last && last.sender_id !== userId) setOtherTyping(false);
+  }, [messages, userId]);
+
+  // نبقي آخر المحادثة ظاهراً عند ظهور المؤشر
+  useEffect(() => {
+    if (otherTyping) {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+  }, [otherTyping]);
+
   // استقبال الرسائل الخاصة وتحديث حالة القراءة
   useEffect(() => {
     if (!id || !userId) return;
@@ -740,6 +842,10 @@ export default function Messages() {
     }
 
     setSending(true);
+
+    if (typingStopTimerRef.current) window.clearTimeout(typingStopTimerRef.current);
+    lastTypingSentRef.current = 0;
+    sendTyping(false);
 
     try {
       const { data, error: sendError } = await supabase
@@ -1404,10 +1510,21 @@ export default function Messages() {
                 {otherUser?.display_name || "المستخدم"}
               </button>
 
-              <p className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-500 sm:text-sm">
-                <ShieldAlert size={13} className="shrink-0 text-emerald-600" />
-                محادثة خاصة بشأن الإعلان
-              </p>
+              {otherTyping ? (
+                <p className="mt-1 flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 sm:text-sm">
+                  <span>جاري الكتابة</span>
+                  <span className="sooq-typing-dots" aria-hidden="true">
+                    <span className="sooq-typing-dot" />
+                    <span className="sooq-typing-dot" />
+                    <span className="sooq-typing-dot" />
+                  </span>
+                </p>
+              ) : (
+                <p className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-500 sm:text-sm">
+                  <ShieldAlert size={13} className="shrink-0 text-emerald-600" />
+                  محادثة خاصة بشأن الإعلان
+                </p>
+              )}
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -1593,6 +1710,18 @@ export default function Messages() {
               </div>
             )}
 
+            {otherTyping && (
+              <div className="sooq-typing-bubble mt-3 flex justify-end" role="status" aria-label="جاري الكتابة">
+                <div className="rounded-2xl rounded-tl-md border border-slate-100 bg-white px-4 py-3.5 text-slate-500 shadow-sm">
+                  <span className="sooq-typing-dots" aria-hidden="true">
+                    <span className="sooq-typing-dot" />
+                    <span className="sooq-typing-dot" />
+                    <span className="sooq-typing-dot" />
+                  </span>
+                </div>
+              </div>
+            )}
+
             <div ref={messagesEndRef} />
           </div>
 
@@ -1619,7 +1748,10 @@ export default function Messages() {
               <div className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-2 transition focus-within:border-emerald-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-50">
                 <textarea
                   value={messageText}
-                  onChange={(e) => setMessageText(e.target.value)}
+                  onChange={(e) => {
+                    setMessageText(e.target.value);
+                    handleTypingInput(e.target.value);
+                  }}
                   onKeyDown={(e) => {
                     if (
                       e.key === "Enter" &&

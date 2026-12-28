@@ -1,0 +1,43 @@
+/* مؤشر "جاري الكتابة" في المحادثات */
+@keyframes sooqTypingDot {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+@keyframes sooqTypingIn {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+.sooq-typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sooq-typing-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.4;
+  animation: sooqTypingDot 1.15s ease-in-out infinite;
+}
+
+.sooq-typing-dot:nth-child(2) { animation-delay: 0.16s; }
+.sooq-typing-dot:nth-child(3) { animation-delay: 0.32s; }
+
+.sooq-typing-bubble {
+  animation: sooqTypingIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sooq-typing-dot { animation: none; opacity: 0.7; }
+  .sooq-typing-bubble { animation: none; }
+}

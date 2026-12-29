@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "./lib/supabase";
+import { signAdImage } from "./lib/signedUrls";
 import {
   ArrowRight,
   MapPin,
@@ -186,9 +187,7 @@ function EditAd() {
 
         const imagesWithUrls = await Promise.all(
           (imagesResult.data || []).map(async (image) => {
-            const { data, error } = await supabase.storage
-              .from("ad-images")
-              .createSignedUrl(image.image_path, 3600);
+            const { data, error } = await signAdImage(image.image_path);
 
             if (error) {
               console.error("تعذر تحميل صورة الإعلان:", error);

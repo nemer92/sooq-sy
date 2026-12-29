@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "./lib/supabase";
+import { signAdImageThumb } from "./lib/signedUrls";
 import {
   ArrowRight,
   Eye,
@@ -123,9 +124,7 @@ export default function MyAds() {
             const signedImages = await Promise.all(
               sortedImages.map(async (image: any) => {
                 const { data: imageData, error: imageError } =
-                  await supabase.storage
-                    .from("ad-images")
-                    .createSignedUrl(image.image_path, 3600);
+                  await signAdImageThumb(image.image_path);
 
                 if (imageError) {
                   console.error("خطأ تحميل صورة الإعلان:", imageError);

@@ -1,0 +1,4 @@
+-- يسمح للأدمن برفع النسخ المصغّرة (-thumb.jpg) لصور الإعلانات القديمة من لوحة الإدارة.
+-- تم تطبيقه على قاعدة البيانات مباشرة؛ هذا الملف للتوثيق فقط.
+-- CREATE POLICY "Admins upload ad thumbnails" ON storage.objects FOR INSERT TO authenticated
+--   WITH CHECK (bucket_id = 'ad-images' AND name LIKE '%-thumb.jpg' AND public.is_admin());

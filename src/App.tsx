@@ -41,6 +41,8 @@ import {
 } from "lucide-react";
 
 import { supabase } from "./lib/supabase";
+import { createThumbnail } from "./lib/imageWatermark";
+import { thumbPathOf } from "./lib/signedUrls";
 import { addSooqWatermark } from "./lib/imageWatermark";
 import "./App.css";
 declare global {
@@ -335,6 +337,9 @@ const [shamCashQrUploading, setShamCashQrUploading] = useState(false);
   const [backupLoading, setBackupLoading] = useState(false);
   const [backupMessage, setBackupMessage] = useState("");
   const [backupError, setBackupError] = useState("");
+  const [thumbLoading, setThumbLoading] = useState(false);
+  const [thumbMessage, setThumbMessage] = useState("");
+  const [thumbError, setThumbError] = useState("");
   const [settingsError, setSettingsError] = useState("");
   const [settingsSuccess, setSettingsSuccess] = useState("");
 
@@ -864,6 +869,93 @@ async function handleLogin(
       );
     } finally {
       setBackupLoading(false);
+    }
+  }
+
+  // إنشاء صور مصغّرة للإعلانات القديمة (لتقليل استهلاك البيانات)
+  async function handleGenerateThumbnails() {
+    if (thumbLoading) return;
+
+    setThumbLoading(true);
+    setThumbError("");
+    setThumbMessage("جارٍ فحص الصور...");
+
+    try {
+      const { data: rows, error } = await supabase
+        .from("ad_images")
+        .select("image_path");
+
+      if (error) throw error;
+
+      const paths = [
+        ...new Set((rows ?? []).map((row) => row.image_path as string)),
+      ].filter((path) => /\.jpg$/i.test(path) && !/-thumb\.jpg$/i.test(path));
+
+      const existing = new Set<string>();
+
+      for (let i = 0; i < paths.length; i += 100) {
+        const chunk = paths.slice(i, i + 100).map(thumbPathOf);
+        const { data } = await supabase.storage
+          .from("ad-images")
+          .createSignedUrls(chunk, 60);
+
+        (data ?? []).forEach((item) => {
+          if (item.signedUrl && !item.error && item.path) existing.add(item.path);
+        });
+      }
+
+      const missing = paths.filter((path) => !existing.has(thumbPathOf(path)));
+
+      if (!missing.length) {
+        setThumbMessage("كل الصور لديها نسخ مصغّرة بالفعل.");
+        return;
+      }
+
+      let done = 0;
+      let failed = 0;
+
+      for (const path of missing) {
+        setThumbMessage(
+          `جارٍ إنشاء الصور المصغّرة... ${done + failed} من ${missing.length}`
+        );
+
+        try {
+          const { data: blob, error: downloadError } = await supabase.storage
+            .from("ad-images")
+            .download(path);
+
+          if (downloadError || !blob) throw downloadError ?? new Error("download");
+
+          const thumb = await createThumbnail(
+            new File([blob], "image.jpg", { type: blob.type || "image/jpeg" })
+          );
+
+          const { error: uploadError } = await supabase.storage
+            .from("ad-images")
+            .upload(thumbPathOf(path), thumb, {
+              contentType: "image/jpeg",
+              cacheControl: "31536000",
+              upsert: false,
+            });
+
+          if (uploadError) throw uploadError;
+
+          done += 1;
+        } catch (err) {
+          failed += 1;
+          console.error("Thumbnail failed:", path, err);
+        }
+      }
+
+      setThumbMessage(
+        `تم إنشاء ${done} صورة مصغّرة${failed ? `، وفشل ${failed}` : ""}.`
+      );
+    } catch (err) {
+      console.error("Thumbnails error:", err);
+      setThumbMessage("");
+      setThumbError("تعذر إنشاء الصور المصغّرة. تأكد من أنك مسجل كأدمن وحاول مرة أخرى.");
+    } finally {
+      setThumbLoading(false);
     }
   }
 
@@ -8185,6 +8277,32 @@ onClick={() => {
 
   {backupError && (
     <p className="mt-3 text-sm font-semibold text-red-600">{backupError}</p>
+  )}
+</div>
+
+<div className="category-card">
+  <h3>تقليل استهلاك البيانات (Egress)</h3>
+
+  <p className="mt-2 text-sm text-slate-600">
+    ينشئ نسخاً مصغّرة (حوالي 30 ك.ب) لصور الإعلانات القديمة، فتُحمَّل القوائم أسرع
+    وتستهلك أقل من حصة Supabase المجانية. الإعلانات الجديدة تُنشأ لها نسخ مصغّرة تلقائياً.
+  </p>
+
+  <button
+    type="button"
+    onClick={handleGenerateThumbnails}
+    disabled={thumbLoading}
+    className="mt-4 bg-emerald-600 text-white px-6 py-3 rounded-lg disabled:opacity-50"
+  >
+    {thumbLoading ? "جارٍ المعالجة..." : "إنشاء صور مصغّرة للإعلانات القديمة"}
+  </button>
+
+  {thumbMessage && (
+    <p className="mt-3 text-sm font-semibold text-emerald-700">{thumbMessage}</p>
+  )}
+
+  {thumbError && (
+    <p className="mt-3 text-sm font-semibold text-red-600">{thumbError}</p>
   )}
 </div>
 

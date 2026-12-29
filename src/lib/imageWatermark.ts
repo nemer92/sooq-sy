@@ -1,3 +1,4 @@
+const MAX_SIDE = 1280;
 
 export async function addSooqWatermark(file: File): Promise<File> {
   if (!file.type.startsWith("image/")) {
@@ -7,9 +8,11 @@ export async function addSooqWatermark(file: File): Promise<File> {
   const bitmap = await createImageBitmap(file);
 
   try {
+    // نصغّر الصورة (حتى 1280 بكسل) لتوفير المساحة وتسريع التحميل
+    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
 
     const context = canvas.getContext("2d");
 
@@ -17,7 +20,7 @@ export async function addSooqWatermark(file: File): Promise<File> {
       throw new Error("تعذرت معالجة الصورة.");
     }
 
-    context.drawImage(bitmap, 0, 0);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
 
     const minDimension = Math.min(canvas.width, canvas.height);
     const fontSize = Math.max(14, Math.round(minDimension * 0.045));
@@ -83,13 +86,50 @@ export async function addSooqWatermark(file: File): Promise<File> {
           else reject(new Error("تعذر حفظ الصورة بعد إضافة العلامة المائية."));
         },
         "image/jpeg",
-        0.92
+        0.82
       );
     });
 
     const outputName = `${file.name.replace(/\.[^/.]+$/, "")}-sooqsy.jpg`;
 
     return new File([blob], outputName, {
+      type: "image/jpeg",
+      lastModified: Date.now(),
+    });
+  } finally {
+    bitmap.close();
+  }
+}
+
+/** نسخة مصغّرة للكروت والقوائم (حوالي 20 إلى 40 ك.ب). */
+export async function createThumbnail(
+  file: File,
+  maxSide = 480,
+  quality = 0.72
+): Promise<File> {
+  const bitmap = await createImageBitmap(file);
+
+  try {
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+
+    const context = canvas.getContext("2d");
+
+    if (!context) throw new Error("تعذرت معالجة الصورة.");
+
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (result) => (result ? resolve(result) : reject(new Error("تعذر إنشاء الصورة المصغّرة."))),
+        "image/jpeg",
+        quality
+      );
+    });
+
+    return new File([blob], "thumb.jpg", {
       type: "image/jpeg",
       lastModified: Date.now(),
     });

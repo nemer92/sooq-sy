@@ -1,8 +1,7 @@
-import { supabase } from "./supabase";
-
 const CACHE_PREFIX = "sooq:ads-cache:";
 const CACHE_TTL = 45 * 60 * 1000;
-const REFRESH_INTERVAL = CACHE_TTL;
+// نحدّث القوائم كل 15 دقيقة فقط (والتبويب ظاهر) بدل Realtime، لتقليل استهلاك Supabase
+const REFRESH_INTERVAL = 15 * 60 * 1000;
 
 type CacheEntry<T> = {
   savedAt: number;
@@ -15,7 +14,6 @@ const pendingRequests = new Map<string, Promise<unknown>>();
 const cacheVersions = new Map<string, number>();
 const updateListeners = new Set<() => void>();
 
-let realtimeChannel: ReturnType<typeof supabase.channel> | null = null;
 let refreshTimer: ReturnType<typeof setInterval> | null = null;
 let visibilityListenerAttached = false;
 
@@ -132,29 +130,10 @@ export function subscribeToAdsUpdates(callback: () => void): () => void {
   console.log("ADS SUBSCRIPTION FUNCTION CALLED");
   updateListeners.add(callback);
 
-  if (!realtimeChannel) {
-    realtimeChannel = supabase
-      .channel("shared-ads-cache-updates")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "ads" },
-        () => notifyListeners(true)
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "featured_ad_campaigns" },
-        () => notifyListeners(true)
-      )
-      .subscribe((status, err) => {
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-          console.error("ADS REALTIME CONNECTION ISSUE:", status, err);
-        }
-      });
-
-    refreshTimer = setInterval(
-      () => notifyListeners(false),
-      REFRESH_INTERVAL
-    );
+  if (!refreshTimer) {
+    refreshTimer = setInterval(() => {
+      if (document.visibilityState === "visible") notifyListeners(false);
+    }, REFRESH_INTERVAL);
 
     if (!visibilityListenerAttached) {
       document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -169,11 +148,6 @@ export function subscribeToAdsUpdates(callback: () => void): () => void {
       if (refreshTimer) {
         clearInterval(refreshTimer);
         refreshTimer = null;
-      }
-
-      if (realtimeChannel) {
-        void supabase.removeChannel(realtimeChannel);
-        realtimeChannel = null;
       }
 
       if (visibilityListenerAttached) {

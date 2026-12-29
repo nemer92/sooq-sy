@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
-import { addSooqWatermark } from "./imageWatermark";
+import { addSooqWatermark, createThumbnail } from "./imageWatermark";
+import { thumbPathOf } from "./signedUrls";
 
 type QueuedImage = {
   blob: Blob;
@@ -174,6 +175,7 @@ async function uploadOneAd(ad: QueuedAd): Promise<void> {
       .from("ad-images")
       .upload(imagePath, watermarkedFile, {
         contentType: "image/jpeg",
+        cacheControl: "31536000",
         upsert: false,
       });
 
@@ -186,6 +188,21 @@ async function uploadOneAd(ad: QueuedAd): Promise<void> {
         message.includes("resource already");
 
       if (!duplicate) throw uploadError;
+    }
+
+    // نسخة مصغّرة للقوائم (فشلها لا يمنع نشر الإعلان)
+    try {
+      const thumbFile = await createThumbnail(watermarkedFile);
+
+      await supabase.storage
+        .from("ad-images")
+        .upload(thumbPathOf(imagePath), thumbFile, {
+          contentType: "image/jpeg",
+          cacheControl: "31536000",
+          upsert: false,
+        });
+    } catch (thumbError) {
+      console.warn("Thumbnail upload skipped:", thumbError);
     }
 
     imageRecords.push({

@@ -12,6 +12,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { supabase } from "./lib/supabase";
+import { signAdImageThumb } from "./lib/signedUrls";
 import { loadAdsCached, subscribeToAdsUpdates, invalidateAdsCache } from "./lib/adCache";
 
 type Store = {
@@ -193,9 +194,7 @@ const confirmCloseAd = async () => {
 
                 const images = await Promise.all(
                   sorted.map(async (image: any) => {
-                    const { data } = await supabase.storage
-                      .from("ad-images")
-                      .createSignedUrl(image.image_path, 3600);
+                    const { data } = await signAdImageThumb(image.image_path);
 
                     return data?.signedUrl ?? "";
                   })

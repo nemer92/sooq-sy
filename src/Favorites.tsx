@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "./lib/supabase";
+import { signAdImageThumb } from "./lib/signedUrls";
 import { loadAdsCached, subscribeToAdsUpdates, invalidateAdsCache } from "./lib/adCache";
 import { Heart, MapPin, Car, ArrowRight } from "lucide-react";
 
@@ -87,9 +88,7 @@ export default function Favorites() {
                 const signedImages = await Promise.all(
                   sortedImages.map(async (image: any) => {
                     const { data: imageData, error: imageError } =
-                      await supabase.storage
-                        .from("ad-images")
-                        .createSignedUrl(image.image_path, 3600);
+                      await signAdImageThumb(image.image_path);
 
                     if (imageError) return "";
                     return imageData.signedUrl;

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, MapPin, Car } from "lucide-react";
 import { supabase } from "./lib/supabase";
+import { signAdImageThumb } from "./lib/signedUrls";
 import { loadAdsCached, subscribeToAdsUpdates } from "./lib/adCache";
 import PublicAdFilters from "./PublicAdFilters";
 
@@ -66,9 +67,7 @@ export default function PublicAds() {
                 const images = await Promise.all(
                   sortedImages.map(async (image: any) => {
                     const { data: imageData, error: imageError } =
-                      await supabase.storage
-                        .from("ad-images")
-                        .createSignedUrl(image.image_path, 3600);
+                      await signAdImageThumb(image.image_path);
 
                     if (imageError) return "";
                     return imageData.signedUrl;

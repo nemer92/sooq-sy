@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useParams, Link, useNavigate } from "react-router-dom";
 import { supabase } from "./lib/supabase";
+import { signAdImage } from "./lib/signedUrls";
 import { loadAdsCached, subscribeToAdsUpdates, invalidateAdsCache } from "./lib/adCache";
 import AdPickupLocationMap from "./AdPickupLocationMap";
 import { Device } from "@capacitor/device";
@@ -119,9 +120,7 @@ export default function AdDetails() {
       const signedImages = await Promise.all(
         sortedImages.map(async (image: any) => {
           const { data: imageData, error: imageError } =
-            await supabase.storage
-              .from("ad-images")
-              .createSignedUrl(image.image_path, 3600);
+            await signAdImage(image.image_path);
 
           if (imageError) {
             console.error("خطأ تحميل الصورة:", imageError);

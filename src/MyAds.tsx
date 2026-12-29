@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "./lib/supabase";
+import { signAdImageThumb } from "./lib/signedUrls";
 import { loadAdsCached, subscribeToAdsUpdates, invalidateAdsCache } from "./lib/adCache";
 import {
   Eye,
@@ -156,9 +157,7 @@ export default function MyAds() {
 
               const imageResults = await Promise.all(
                 sortedImages.map(async (image: any) => {
-                  const { data: signedData } = await supabase.storage
-                    .from("ad-images")
-                    .createSignedUrl(image.image_path, 3600);
+                  const { data: signedData } = await signAdImageThumb(image.image_path);
 
                   return signedData?.signedUrl ?? "";
                 })

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "./lib/supabase";
+import { signAdImage, signAdImageThumb } from "./lib/signedUrls";
 import { sortAds, type AdSortOption } from "./lib/adSorting";
 import { loadAdsCached, subscribeToAdsUpdates, invalidateAdsCache } from "./lib/adCache";
 import { useNavigate } from "react-router-dom";
@@ -847,21 +848,13 @@ useEffect(() => {
               (a: any, b: any) => a.sort_order - b.sort_order
             );
 
-            const signedImages = await Promise.all(
-              sortedImages.map(async (image: any) => {
-                const { data: imageData, error: imageError } =
-                  await supabase.storage
-                    .from("ad-images")
-                    .createSignedUrl(image.image_path, 3600);
-
-                if (imageError) {
-                  console.error("خطأ تحميل الصورة:", imageError);
-                  return "";
-                }
-
-                return imageData.signedUrl;
-              })
-            );
+            const firstListImage = sortedImages[0];
+            const signedImages = firstListImage
+              ? [
+                  (await signAdImageThumb(firstListImage.image_path)).data
+                    ?.signedUrl ?? "",
+                ]
+              : [];
 
             return {
               id: ad.id,
@@ -1017,33 +1010,15 @@ useEffect(() => {
 
             if (firstImage?.image_path) {
               const { data: originalData, error: originalError } =
-                await supabase.storage
-                  .from("ad-images")
-                  .createSignedUrl(firstImage.image_path, 3600);
+                await signAdImage(firstImage.image_path);
 
               if (!originalError && originalData?.signedUrl) {
                 originalImageUrl = originalData.signedUrl;
               }
 
-              const { data: imageData, error: imageError } =
-                await supabase.storage
-                  .from("ad-images")
-                  .createSignedUrl(firstImage.image_path, 3600, {
-                    transform: {
-                      width: 1200,
-                      height: 480,
-                      resize: "cover",
-                      quality: 75,
-                    },
-                  });
-
-              if (!imageError && imageData?.signedUrl) {
-                heroImageUrl = imageData.signedUrl;
-              } else {
-                console.warn("تعذر إنشاء الصورة المحسّنة، سيتم استخدام الصورة الأصلية:", imageError);
-                heroImageUrl = originalImageUrl;
-              }
+              heroImageUrl = originalImageUrl;
             }
+
             return {
               id: ad.id,
               city_id: ad.city_id,
@@ -1170,21 +1145,13 @@ useEffect(() => {
               (a: any, b: any) => a.sort_order - b.sort_order
             );
 
-            const signedImages = await Promise.all(
-              sortedImages.map(async (image: any) => {
-                const { data: imageData, error: imageError } =
-                  await supabase.storage
-                    .from("ad-images")
-                    .createSignedUrl(image.image_path, 3600);
-
-                if (imageError) {
-                  console.error("خطأ تحميل صورة التبرع:", imageError);
-                  return "";
-                }
-
-                return imageData.signedUrl;
-              })
-            );
+            const firstListImage = sortedImages[0];
+            const signedImages = firstListImage
+              ? [
+                  (await signAdImageThumb(firstListImage.image_path)).data
+                    ?.signedUrl ?? "",
+                ]
+              : [];
 
             return {
               id: ad.id,

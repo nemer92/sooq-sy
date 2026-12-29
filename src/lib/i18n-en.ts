@@ -2152,4 +2152,11 @@ export const EN: Record<string, string> = {
   "كلمة المرور الجديدة يجب أن تختلف عن الحالية.": "The new password must be different from the current one.",
   "انتهت الجلسة. سجّل الدخول من جديد ثم حاول مرة أخرى.": "Your session expired. Log in again and try once more.",
   "جاري الكتابة": "typing",
+  "تقليل استهلاك البيانات (Egress)": "Reduce data usage (Egress)",
+  "ينشئ نسخاً مصغّرة (حوالي 30 ك.ب) لصور الإعلانات القديمة، فتُحمَّل القوائم أسرع وتستهلك أقل من حصة Supabase المجانية. الإعلانات الجديدة تُنشأ لها نسخ مصغّرة تلقائياً.": "Creates small thumbnails (about 30 KB) for old ad images so lists load faster and use less of the free Supabase quota. New ads get thumbnails automatically.",
+  "إنشاء صور مصغّرة للإعلانات القديمة": "Create thumbnails for old ads",
+  "جارٍ المعالجة...": "Processing...",
+  "جارٍ فحص الصور...": "Checking images...",
+  "كل الصور لديها نسخ مصغّرة بالفعل.": "All images already have thumbnails.",
+  "تعذر إنشاء الصور المصغّرة. تأكد من أنك مسجل كأدمن وحاول مرة أخرى.": "Couldn't create thumbnails. Make sure you're logged in as an admin and try again.",
 };
